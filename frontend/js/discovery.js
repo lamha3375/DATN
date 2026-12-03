@@ -106,8 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateProgressViews();
 
     if (state.events.length) {
-      selectJournalEvent(eventId(state.events[0]));
-      
+      $("journalChapterList").innerHTML = '<div class="discovery-loading">Chọn người viết để mở cuốn nhật ký.</div>';
     } else {
       $("journalDetail").innerHTML = '<div class="discovery-empty">Chưa có sự kiện phù hợp trong dữ liệu Neo4j.</div>';
     }
@@ -258,199 +257,76 @@ document.addEventListener("DOMContentLoaded", () => {
     completeCase();
   }
 
+
   const JOURNAL_VIEWPOINTS = {
-    resident: { label: "Người dân vùng Tây Sơn", note: "Lăng kính đọc: chú ý đời sống thường nhật, tác động của biến động và tình cảnh cư dân địa phương." },
-    soldier: { label: "Người lính trong nghĩa quân", note: "Lăng kính đọc: chú ý lực lượng tham gia, diễn biến quân sự và kết quả của sự kiện; không giả lập lời chứng cá nhân." },
-    trader: { label: "Người buôn bán", note: "Lăng kính đọc: chú ý đường giao thương, địa bàn, nguồn hàng và ảnh hưởng của chiến sự đến việc buôn bán." },
-    recorder: { label: "Người ghi chép sự kiện", note: "Lăng kính đọc: ưu tiên mốc thời gian, nhân vật, địa điểm và đối chiếu dữ kiện lịch sử." }
+    resident:{label:"Người dân vùng Tây Sơn",title:"CUỐN SỔ CỦA NGƯỜI DÂN",intro:"Ta không biết những biến động ngoài kia rồi sẽ được hậu thế gọi tên ra sao. Ta chỉ biết chúng đang đi qua con đường làng, mái nhà và những ngày tháng bình thường của người dân.",lens:"Ta nhìn sự kiện từ những đổi thay trong đời sống cư dân, nơi chốn và cảm giác bất an hoặc hy vọng trước thời cuộc.",thought:"Nếu ngày mai mọi chuyện đổi khác, điều đầu tiên ta mong được giữ lại là gì?"},
+    soldier:{label:"Người lính trong nghĩa quân",title:"CUỐN SỔ CỦA NGƯỜI LÍNH",intro:"Có những ngày ta chỉ kịp nhớ con đường vừa đi qua, tiếng gọi của đồng đội và tin tức truyền đến trước giờ lên đường. Sử sách có thể ghi tên trận đánh; người ở trong cuộc còn mang theo những điều khó gọi thành tên.",lens:"Ta nhìn sự kiện từ việc chuẩn bị, hành quân, tương quan lực lượng và hệ quả của chiến trận. Đây là lời kể hư cấu, không phải hồi ký của một người lính có thật.",thought:"Sau một biến cố, điều gì khiến ta tiếp tục bước đi?"},
+    trader:{label:"Người buôn bán",title:"CUỐN SỔ CỦA NGƯỜI BUÔN",intro:"Ta quen đo thời gian bằng những chuyến hàng, phiên chợ và quãng đường giữa hai vùng đất. Nhưng khi thời cuộc đổi thay, con đường cũ có thể không còn như trước; tin tức đôi khi đến trước cả người khách đầu tiên.",lens:"Ta nhìn sự kiện từ giao thông, trao đổi hàng hóa, sự an toàn của đường đi và nhịp sống kinh tế. Những chi tiết đời thường là góc nhìn tưởng tượng.",thought:"Một biến động lớn có thể làm thay đổi cuộc sống của người bình thường như thế nào?"},
+    recorder:{label:"Người ghi chép sự kiện",title:"CUỐN SỔ CỦA NGƯỜI GHI CHÉP",intro:"Ta mở sổ khi tin tức vừa đến. Có điều được xác nhận, có điều còn phải chờ đối chiếu. Ta muốn ghi lại điều đã xảy ra trước khi lời đồn, nỗi sợ và sự thiên lệch làm nhòe đi dấu vết.",lens:"Ta chú ý mốc thời gian, nhân vật, địa điểm, diễn biến và kết quả; phân biệt điều dữ liệu lịch sử ghi nhận với cảm nhận riêng của người viết.",thought:"Điều gì cần được kiểm chứng trước khi ghi thành một dòng trong sử?"}
   };
-
-  function journalImage(event) {
-    const value = event?.imageUrl || event?.image_url || event?.image || event?.thumbnail || "";
-    return typeof value === "string" ? value : "";
-  }
-
-  function journalQuestion(event) {
-    const year = eventYear(event);
-    const questions = {
-      "1771": {
-        prompt: "Phong trào Tây Sơn bùng nổ vào năm nào?",
-        options: ["1765", "1771", "1773", "1785"],
-        answer: "1771",
-        explanation: "Năm 1771 được xác định là mốc bùng nổ phong trào khởi nghĩa Tây Sơn."
-      },
-      "1785": {
-        prompt: "Chiến thắng Rạch Gầm – Xoài Mút gắn với cuộc kháng chiến chống lực lượng nào?",
-        options: ["Quân Xiêm", "Quân Thanh", "Quân Trịnh", "Quân Pháp"],
-        answer: "Quân Xiêm",
-        explanation: "Trận Rạch Gầm – Xoài Mút năm 1785 là chiến thắng của quân Tây Sơn trước quân Xiêm."
-      },
-      "1789": {
-        prompt: "Chiến thắng Ngọc Hồi – Đống Đa diễn ra trong cuộc kháng chiến chống quân nào?",
-        options: ["Quân Xiêm", "Quân Thanh", "Quân Trịnh", "Quân Minh"],
-        answer: "Quân Thanh",
-        explanation: "Chiến thắng mùa xuân Kỷ Dậu 1789 gắn với cuộc kháng chiến chống quân Thanh."
-      },
-      "1802": {
-        prompt: "Năm 1802 đánh dấu sự kiện nào trong lịch sử triều Tây Sơn?",
-        options: ["Phong trào Tây Sơn bùng nổ", "Chiến thắng Rạch Gầm – Xoài Mút", "Triều Tây Sơn chấm dứt", "Nguyễn Huệ lên ngôi"],
-        answer: "Triều Tây Sơn chấm dứt",
-        explanation: "Năm 1802, Nguyễn Ánh lập triều Nguyễn; triều đại Tây Sơn kết thúc."
-      }
+  const JOURNAL_REFLECTION_KEY="tay-son-su-ky.journal-reflections.v1";
+  let journalProfile="";
+  let journalReflections={};
+  try{journalReflections=JSON.parse(localStorage.getItem(JOURNAL_REFLECTION_KEY)||"{}")||{};}catch{journalReflections={};}
+  function saveJournalReflection(id,value){journalReflections[journalProfile+":"+id]=value;try{localStorage.setItem(JOURNAL_REFLECTION_KEY,JSON.stringify(journalReflections));}catch(error){console.warn("[Discovery] Không thể lưu cảm nhận:",error);}}
+  function journalDoodle(profile,year){
+    const art={
+      resident:'<path d="M45 115L110 58L175 115V160H45Z M88 160V120H130V160 M28 172Q70 150 110 172T192 172"/>',
+      soldier:'<path d="M110 35L78 90H142Z M90 90V150H130V90 M110 35V15 M100 25L110 15L120 25 M65 155L155 65"/>',
+      trader:'<path d="M48 95H172L155 155H65Z M40 95L58 58H160L180 95Z M80 58V38H140V58 M72 118H148"/>',
+      recorder:'<path d="M55 45Q110 25 165 45V155Q110 130 55 155Z M110 42V145 M70 70H98 M70 92H98 M122 70H150 M122 92H150"/>'
     };
-    if (questions[year]) return questions[year];
-    const years = [...new Set(state.events.map(eventYear).filter(value => value !== "Chưa rõ năm"))];
-    const nearby = years.filter(value => value !== year).slice(0, 3);
-    const options = [...new Set([year, ...nearby])];
-    return {
-      prompt: "Sự kiện đang đọc được ghi nhận vào năm nào?",
-      options: options.length >= 2 ? options : [year, String(Number(year) - 1), String(Number(year) + 1)],
-      answer: year,
-      explanation: "Năm được lấy từ trường thời gian của sự kiện trong dữ liệu hệ thống."
+    return '<svg class="journal-doodle" viewBox="0 0 220 190" role="img" aria-label="Minh họa nét vẽ tay năm '+escapeHTML(year)+'"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+(art[profile]||art.recorder)+'</g><g fill="currentColor"><circle cx="28" cy="42" r="2"/><circle cx="188" cy="62" r="2"/><path d="M25 80l10 -5m-5 14l10 -3M175 165l10 -8"/></g><text x="110" y="183" text-anchor="middle" fill="currentColor" font-size="10">'+escapeHTML(year)+' · GHI CHÉP BÊN LỀ</text></svg>';
+  }
+  function journalQuestion(event){
+    const q={
+      "1771":{prompt:"Phong trào Tây Sơn bùng nổ vào năm nào?",options:["1765","1771","1773","1785"],answer:"1771",explanation:"Năm 1771 là mốc bùng nổ phong trào khởi nghĩa Tây Sơn."},
+      "1785":{prompt:"Chiến thắng Rạch Gầm – Xoài Mút gắn với cuộc kháng chiến chống lực lượng nào?",options:["Quân Xiêm","Quân Thanh","Quân Trịnh","Quân Pháp"],answer:"Quân Xiêm",explanation:"Trận Rạch Gầm – Xoài Mút năm 1785 là chiến thắng của quân Tây Sơn trước quân Xiêm."},
+      "1789":{prompt:"Chiến thắng Ngọc Hồi – Đống Đa diễn ra trong cuộc kháng chiến chống quân nào?",options:["Quân Xiêm","Quân Thanh","Quân Trịnh","Quân Minh"],answer:"Quân Thanh",explanation:"Chiến thắng mùa xuân Kỷ Dậu 1789 gắn với cuộc kháng chiến chống quân Thanh."},
+      "1802":{prompt:"Năm 1802 đánh dấu sự kiện nào trong lịch sử triều Tây Sơn?",options:["Phong trào Tây Sơn bùng nổ","Chiến thắng Rạch Gầm – Xoài Mút","Triều Tây Sơn chấm dứt","Nguyễn Huệ lên ngôi"],answer:"Triều Tây Sơn chấm dứt",explanation:"Năm 1802, triều đại Tây Sơn kết thúc."}
+    };return q[eventYear(event)]||null;
+  }
+  function renderJournalList(){
+    const list=$("journalChapterList");if(!list||!journalProfile)return;
+    if(!state.events.length){list.innerHTML='<div class="discovery-empty">Chưa có dữ liệu sự kiện từ Backend.</div>';return;}
+    const term=$("journalSearch").value.trim().toLocaleLowerCase("vi");
+    const filtered=state.events.filter(e=>(eventName(e)+" "+eventYear(e)).toLocaleLowerCase("vi").includes(term));
+    if(!filtered.length){list.innerHTML='<div class="discovery-empty">Không tìm thấy dấu mốc phù hợp.</div>';return;}
+    const groups=new Map();filtered.forEach(e=>{const y=eventYear(e);if(!groups.has(y))groups.set(y,[]);groups.get(y).push(e);});
+    list.innerHTML=[...groups.entries()].map(([year,events])=>'<section class="journal-year-group"><div class="journal-year-heading"><strong>'+escapeHTML(year)+'</strong>'+(["1771","1785","1789","1802"].includes(year)?'<span>CHƯƠNG CHÍNH</span>':'')+'</div>'+events.map(e=>{const id=eventId(e),seen=state.progress.visited.includes(id);return '<button type="button" class="journal-chapter '+(id===state.selectedEventId?'active':'')+'" data-journal-event="'+escapeHTML(id)+'"><span class="journal-chapter-mark">'+(seen?'✓':'—')+'</span><span><strong>'+escapeHTML(eventName(e))+'</strong><small>'+(seen?'Đã đọc':'Mở trang nhật ký')+'</small></span></button>';}).join("")+'</section>').join("");
+  }
+  function selectJournalEvent(id,animate){
+    const event=state.events.find(e=>eventId(e)===id);if(!event||!journalProfile)return;
+    const page=$("journalDetail"),oldIndex=state.events.findIndex(e=>eventId(e)===state.selectedEventId),newIndex=state.events.findIndex(e=>eventId(e)===id);
+    const render=function(){
+      state.selectedEventId=id;
+      const p=JOURNAL_VIEWPOINTS[journalProfile],seen=state.progress.visited.includes(id),year=eventYear(event);
+      const desc=eventDescription(event),result=event.result||event.significance||"Bản ghi hiện chưa có thông tin kết quả riêng cho sự kiện này.",significance=event.significance||"Bản ghi hiện chưa có phần đánh giá ý nghĩa riêng cho sự kiện này.";
+      const key=journalProfile+":"+id,saved=journalReflections[key]||"",q=journalQuestion(event);
+      const img=event.imageUrl||event.image_url||event.image||event.thumbnail;
+      const illustration=typeof img==="string"&&img?'<img src="'+escapeHTML(img)+'" alt="Tư liệu minh họa '+escapeHTML(eventName(event))+'" loading="lazy">':journalDoodle(journalProfile,year);
+      page.innerHTML=
+        '<div class="journal-page-topline"><span>'+escapeHTML(p.title)+'</span><span>'+(seen?'ĐÃ ĐI QUA':'TRANG MỚI')+'</span></div>'+
+        '<div class="journal-page-date"><span>NĂM GHI CHÉP</span><strong>'+escapeHTML(year)+'</strong></div><h4 class="journal-page-title">'+escapeHTML(eventName(event))+'</h4>'+
+        '<div class="journal-page-meta">LỜI KỂ HƯ CẤU · DỮ KIỆN LỊCH SỬ GIỮ NGUYÊN THEO TƯ LIỆU</div><div class="journal-page-illustration '+(typeof img==="string"&&img?'has-image':'has-doodle')+'">'+illustration+'</div>'+
+        '<div class="journal-entry-prose"><p class="journal-entry-opening">'+escapeHTML(p.intro)+'</p><p>'+escapeHTML(p.lens)+'</p><p class="journal-fact-label">ĐIỀU ĐÃ XẢY RA</p><p>'+escapeHTML(desc)+'</p><p class="journal-fact-label">KẾT QUẢ VÀ DẤU VẾT CÒN LẠI</p><p>'+escapeHTML(result)+'</p><p class="journal-entry-closing">'+escapeHTML(p.thought)+'</p></div>'+
+        '<section class="journal-reflection"><div class="journal-reflection-heading"><span>PHẦN CỦA NGƯỜI ĐỌC</span><strong>Ta nghĩ gì nếu đang ở nơi ấy?</strong></div><p>Nhân vật đã ghi lại điều họ nhìn thấy. Giờ đến lượt bạn viết suy nghĩ, cảm xúc hoặc câu hỏi của mình.</p><textarea class="journal-reflection-input" id="journalReflectionInput" rows="4" maxlength="1800" placeholder="Nếu mình sống trong thời điểm ấy, mình sẽ cảm thấy, lựa chọn hay băn khoăn điều gì?">'+escapeHTML(saved)+'</textarea><div class="journal-reflection-footer"><span id="journalReflectionStatus">'+(saved?'Cảm nhận đã được lưu trên thiết bị này.':'Cảm nhận chỉ hiển thị trong nhật ký của bạn.')+'</span><button type="button" id="saveJournalReflection">Lưu cảm nhận</button></div></section>'+
+        '<div class="journal-history-note"><strong>ĐỐI CHIẾU LỊCH SỬ</strong><p>'+escapeHTML(significance)+'</p><small>Phần kể chuyện và cảm nhận là hư cấu; dữ kiện sự kiện lấy từ bản ghi hệ thống.</small></div>'+
+        (q?'<details class="journal-optional-check"><summary>Muốn tự kiểm tra một chi tiết?</summary><div class="journal-question"><h5>'+escapeHTML(q.prompt)+'</h5><div class="journal-question-options">'+q.options.map(o=>'<button type="button" class="journal-answer-option" data-journal-answer="'+escapeHTML(o)+'">'+escapeHTML(o)+'</button>').join("")+'</div><p class="journal-question-feedback" id="journalQuestionFeedback" hidden></p></div></details>':'')+
+        '<div class="journal-page-actions"><button type="button" id="previousChapter" '+(newIndex<=0?'disabled':'')+'>← Trang trước</button><button type="button" id="markJournalRead" '+(seen?'disabled':'')+'>'+(seen?'Đã ghi dấu':'Đánh dấu đã đọc')+'</button><button type="button" id="nextChapter" '+(newIndex>=state.events.length-1?'disabled':'')+'>Trang sau →</button></div><div class="journal-page-number">— '+(newIndex+1)+' —</div>';
+      page.dataset.questionAnswer=q?q.answer:"";page.dataset.questionExplanation=q?q.explanation:"";
+      renderJournalList();$("journalProgress").textContent=String(state.progress.visited.length);$("journalPageCounter").textContent="TRANG "+(newIndex+1)+" / "+state.events.length;$("journalReadCounter").textContent=state.progress.visited.length+" dấu mốc đã đọc";
+      $("previousChapter").addEventListener("click",()=>moveJournal(-1));$("nextChapter").addEventListener("click",()=>moveJournal(1));
+      $("markJournalRead").addEventListener("click",()=>{if(!state.progress.visited.includes(id)){state.progress.visited.push(id);saveProgress();updateProgressViews();selectJournalEvent(id,false);}});
+      $("saveJournalReflection").addEventListener("click",()=>{saveJournalReflection(id,$("journalReflectionInput").value);$("journalReflectionStatus").textContent="Đã lưu cảm nhận trên thiết bị này.";});
+      $("journalReflectionInput").addEventListener("input",()=>$("journalReflectionStatus").textContent="Có thay đổi chưa lưu.");
+      page.querySelectorAll("[data-journal-answer]").forEach(btn=>btn.addEventListener("click",()=>{const f=$("journalQuestionFeedback"),ok=btn.dataset.journalAnswer===page.dataset.questionAnswer;page.querySelectorAll("[data-journal-answer]").forEach(x=>{x.disabled=true;if(x.dataset.journalAnswer===page.dataset.questionAnswer)x.classList.add("is-correct");});f.textContent=ok?"Chính xác. "+page.dataset.questionExplanation:"Chưa chính xác. Đáp án đúng: "+page.dataset.questionAnswer+". "+page.dataset.questionExplanation;f.classList.add(ok?"is-correct":"is-wrong");f.hidden=false;}));
     };
+    if(animate&&oldIndex!==-1&&oldIndex!==newIndex){const leaf=document.createElement("div");leaf.className="journal-page-leaf "+(newIndex>oldIndex?"forward":"backward");leaf.innerHTML=page.innerHTML;page.appendChild(leaf);setTimeout(()=>{render();leaf.addEventListener("animationend",()=>leaf.remove(),{once:true});setTimeout(()=>leaf.remove(),850);},35);}else render();
   }
-
-  function renderJournalList() {
-    const list = $("journalChapterList");
-    if (!state.events.length) {
-      list.innerHTML = '<div class="discovery-empty">Chưa có dữ liệu sự kiện từ Backend.</div>';
-      return;
-    }
-    const keyword = $("journalSearch").value.trim().toLocaleLowerCase("vi");
-    const filtered = state.events.filter(event =>
-      (eventName(event) + " " + eventYear(event)).toLocaleLowerCase("vi").includes(keyword)
-    );
-    if (!filtered.length) {
-      list.innerHTML = '<div class="discovery-empty">Không tìm thấy dấu mốc phù hợp.</div>';
-      return;
-    }
-    const groups = new Map();
-    filtered.forEach(event => {
-      const year = eventYear(event);
-      if (!groups.has(year)) groups.set(year, []);
-      groups.get(year).push(event);
-    });
-    list.innerHTML = [...groups.entries()].map(([year, events]) => {
-      const featured = ["1771", "1785", "1789", "1802"].includes(year);
-      return `
-        <section class="journal-year-group">
-          <div class="journal-year-heading"><strong>${escapeHTML(year)}</strong>${featured ? '<span>CHƯƠNG CHÍNH</span>' : ""}</div>
-          ${events.map(event => {
-            const id = eventId(event);
-            const visited = state.progress.visited.includes(id);
-            return `<button type="button" class="journal-chapter ${id === state.selectedEventId ? "active" : ""}" data-journal-event="${escapeHTML(id)}">
-              <span class="journal-chapter-mark">${visited ? "✓" : "—"}</span>
-              <span><strong>${escapeHTML(eventName(event))}</strong><small>${visited ? "Đã đọc" : "Mở trang nhật ký"}</small></span>
-            </button>`;
-          }).join("")}
-        </section>`;
-    }).join("");
-  }
-
-  function selectJournalEvent(id, animate = false) {
-    const event = state.events.find(item => eventId(item) === id);
-    if (!event) return;
-    const page = $("journalDetail");
-    const previousIndex = state.events.findIndex(item => eventId(item) === state.selectedEventId);
-    const nextIndex = state.events.findIndex(item => eventId(item) === id);
-    const render = () => {
-      state.selectedEventId = id;
-      const visited = state.progress.visited.includes(id);
-      const index = nextIndex;
-      const description = eventDescription(event);
-      const significance = event.significance || event.result || "Dữ liệu hiện chưa có phần ý nghĩa riêng cho dấu mốc này.";
-      const period = event.period || "Phong trào và triều đại Tây Sơn (1771–1802)";
-      const imageUrl = journalImage(event);
-      const viewpoint = $("journalViewpoint")?.value || "recorder";
-      const viewpointInfo = JOURNAL_VIEWPOINTS[viewpoint] || JOURNAL_VIEWPOINTS.recorder;
-      const question = journalQuestion(event);
-      page.innerHTML = `
-        <div class="journal-page-topline"><span>NHẬT KÝ CỦA NGƯỜI DU HÀNH</span><span>${visited ? "ĐÃ GHI VÀO SỔ" : "TRANG CHƯA ĐỌC"}</span></div>
-        <div class="journal-page-date"><span>NGÀY GHI CHÉP</span><strong>${escapeHTML(eventYear(event))}</strong></div>
-        <h4 class="journal-page-title">${escapeHTML(eventName(event))}</h4>
-        <div class="journal-page-meta">${escapeHTML(event.eventType || event.event_type || "DẤU MỐC LỊCH SỬ")} · ${escapeHTML(period)}</div>
-        <div class="journal-page-illustration ${imageUrl ? "has-image" : ""}">
-          ${imageUrl ? `<img src="${escapeHTML(imageUrl)}" alt="Hình minh họa cho ${escapeHTML(eventName(event))}" loading="lazy" onerror="this.parentElement.classList.remove('has-image');this.remove();">` : ""}
-          <div class="journal-illustration-placeholder"><span class="journal-illustration-seal">✥</span><strong>${escapeHTML(eventYear(event))}</strong><small>MINH HỌA TƯ LIỆU</small><span class="journal-illustration-caption">Hành trình qua những dấu mốc Tây Sơn</span></div>
-        </div>
-        <div class="journal-viewpoint-row">
-          <label for="journalViewpoint">GÓC NHÌN HÀNH TRÌNH</label>
-          <select id="journalViewpoint" class="form-select">
-            ${Object.entries(JOURNAL_VIEWPOINTS).map(([key, value]) => `<option value="${key}" ${key === viewpoint ? "selected" : ""}>${escapeHTML(value.label)}</option>`).join("")}
-          </select>
-        </div>
-        <p class="journal-viewpoint-note" id="journalViewpointNote">${escapeHTML(viewpointInfo.note)}</p>
-        <div class="journal-story-copy"><p>${escapeHTML(description)}</p></div>
-        <div class="journal-knowledge-note"><span>GHI CHÉP LỊCH SỬ</span><p>${escapeHTML(significance)}</p></div>
-        <section class="journal-question" data-journal-question>
-          <div class="journal-question-kicker">DỪNG BÚT · KIỂM TRA KIẾN THỨC</div>
-          <h5>${escapeHTML(question.prompt)}</h5>
-          <div class="journal-question-options">
-            ${question.options.map(option => `<button type="button" class="journal-answer-option" data-journal-answer="${escapeHTML(option)}">${escapeHTML(option)}</button>`).join("")}
-          </div>
-          <p class="journal-question-feedback" id="journalQuestionFeedback" hidden></p>
-        </section>
-        <div class="journal-page-actions">
-          <button type="button" id="previousChapter" ${index <= 0 ? "disabled" : ""}>← Trang trước</button>
-          <button type="button" id="markJournalRead" ${visited ? "disabled" : ""}>${visited ? "Đã ghi nhận đã đọc" : "Ghi dấu trang này"}</button>
-          <button type="button" id="nextChapter" ${index >= state.events.length - 1 ? "disabled" : ""}>Trang sau →</button>
-        </div>
-        <div class="journal-page-number">— ${index + 1} —</div>
-      `;
-      page.dataset.questionAnswer = question.answer;
-      page.dataset.questionExplanation = question.explanation;
-      renderJournalList();
-      $("journalProgress").textContent = String(state.progress.visited.length);
-      $("journalPageCounter").textContent = `TRANG ${index + 1} / ${state.events.length}`;
-      $("journalReadCounter").textContent = `${state.progress.visited.length} dấu mốc đã đọc`;
-      $("previousChapter")?.addEventListener("click", () => moveJournal(-1));
-      $("nextChapter")?.addEventListener("click", () => moveJournal(1));
-      $("markJournalRead")?.addEventListener("click", () => {
-        if (!state.progress.visited.includes(id)) {
-          state.progress.visited.push(id);
-          saveProgress();
-          selectJournalEvent(id);
-        }
-      });
-      $("journalViewpoint")?.addEventListener("change", event => {
-        const info = JOURNAL_VIEWPOINTS[event.target.value] || JOURNAL_VIEWPOINTS.recorder;
-        $("journalViewpointNote").textContent = info.note;
-      });
-      page.querySelectorAll("[data-journal-answer]").forEach(button => {
-        button.addEventListener("click", () => {
-          const feedback = $("journalQuestionFeedback");
-          const correct = button.dataset.journalAnswer === page.dataset.questionAnswer;
-          page.querySelectorAll("[data-journal-answer]").forEach(option => {
-            option.disabled = true;
-            if (option.dataset.journalAnswer === page.dataset.questionAnswer) option.classList.add("is-correct");
-          });
-          if (correct) {
-            feedback.textContent = "Chính xác. " + page.dataset.questionExplanation;
-            feedback.classList.add("is-correct");
-          } else {
-            feedback.textContent = "Chưa chính xác. Đáp án đúng: " + page.dataset.questionAnswer + ". " + page.dataset.questionExplanation;
-            feedback.classList.add("is-wrong");
-            button.classList.add("is-wrong");
-          }
-          feedback.hidden = false;
-        });
-      });
-    };
-    if (animate && previousIndex !== -1 && previousIndex !== nextIndex) {
-      page.classList.remove("is-turning-forward", "is-turning-back");
-      page.classList.add(nextIndex > previousIndex ? "is-turning-forward" : "is-turning-back");
-      window.setTimeout(() => {
-        render();
-        page.classList.remove("is-turning-forward", "is-turning-back");
-      }, 180);
-    } else render();
-  }
-
-  function moveJournal(direction) {
-    const index = state.events.findIndex(item => eventId(item) === state.selectedEventId);
-    const next = state.events[index + direction];
-    if (next) selectJournalEvent(eventId(next), true);
-  }
+  function moveJournal(direction){const i=state.events.findIndex(e=>eventId(e)===state.selectedEventId),next=state.events[i+direction];if(next)selectJournalEvent(eventId(next),true);}
+  function openJournalProfile(key){if(!JOURNAL_VIEWPOINTS[key])return;journalProfile=key;$("journalCover").hidden=true;$("journalBookExperience").hidden=false;$("journalBookTitle").textContent=JOURNAL_VIEWPOINTS[key].label.toLocaleUpperCase("vi");$("journalSearch").value="";renderJournalList();const current=state.events.find(e=>eventId(e)===state.selectedEventId)||state.events[0];if(current)selectJournalEvent(eventId(current),false);}
+  function closeJournalToCover(){$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
 
   function renderAchievements() {
     const missionCount = (state.progress.lettersCompleted || []).length;
@@ -533,6 +409,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("letterModal").hidden) closeLetterModal(); if (event.key === "Enter" && !$("letterModal").hidden && $("letterModal").dataset.solved !== "true" && ["letterAnswerInput","letterAnswerSelect"].includes(event.target.id)) handleLetterAnswer(); });
 
+  $("journalPersonas").addEventListener("click", event => { const p=event.target.closest("[data-journal-profile]"); if(p)openJournalProfile(p.dataset.journalProfile); });
+  $("journalChangeProfile").addEventListener("click", closeJournalToCover);
   $("journalChapterList").addEventListener("click", event => {
     const button = event.target.closest("[data-journal-event]");
     if (button) selectJournalEvent(button.dataset.journalEvent, true);
