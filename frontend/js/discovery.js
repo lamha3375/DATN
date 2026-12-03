@@ -33,10 +33,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return {
         missions: Array.isArray(saved.missions) ? saved.missions : [],
         visited: Array.isArray(saved.visited) ? saved.visited : [],
-        caseStage: Number.isInteger(saved.caseStage) ? Math.min(4, Math.max(0, saved.caseStage)) : 0
+        caseStage: Number.isInteger(saved.caseStage) ? Math.min(4, Math.max(0, saved.caseStage)) : 0,
+        lettersCompleted: Array.isArray(saved.lettersCompleted) ? saved.lettersCompleted : []
       };
     } catch {
-      return { missions: [], visited: [], caseStage: 0 };
+      return { missions: [], visited: [], caseStage: 0, lettersCompleted: [] };
     }
   }
 
@@ -98,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
     const ids = new Set(state.events.map(eventId));
-    state.availableMissions = missions.filter(mission => ids.has(mission.eventId));
+    state.availableMissions = (window.DOSSIER_CONTENT?.letters || []).filter(letter => ids.has(letter.eventId));
     renderMissions();
     renderJournalList();
     updateProgressViews();
@@ -112,113 +113,56 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderMissions() {
     const list = $("missionList");
-    const mission = state.availableMissions[0];
-    if (!mission) {
-      list.innerHTML = '<div class="discovery-empty">Không tìm thấy sự kiện EVT_001 trong dữ liệu Neo4j. Hồ sơ này cần sự kiện gốc để hiển thị đúng căn cứ lịch sử.</div>';
-      return;
-    }
+    const letters = window.DOSSIER_CONTENT?.letters || [];
+    const available = letters.filter(letter => state.events.some(event => eventId(event) === letter.eventId));
+    state.availableMissions = available;
+    if (!available.length) { list.innerHTML = '<div class="discovery-empty">Chưa tìm thấy sự kiện tương ứng trong dữ liệu.</div>'; return; }
+    let html = '<div class="letter-catalog-intro"><div><span class="case-eyebrow">KHO THƯ TÂY SƠN · 1771–1802</span><h3>Những phong thư chưa mở</h3><p>Mỗi phong thư lưu giữ một dấu mốc. Chọn thư để mở, đọc nội dung và giải mã câu hỏi cuối thư.</p></div><div class="letter-catalog-count"><strong>' + available.length + '</strong><span>phong thư</span></div></div><div class="letter-grid">';
+    available.forEach(letter => {
+      const done = (state.progress.lettersCompleted || []).includes(letter.id);
+      html += '<button type="button" class="letter-envelope ' + (done ? "is-complete" : "") + '" data-letter-open="' + escapeHTML(letter.id) + '" aria-label="Mở ' + escapeHTML(letter.title) + '"><span class="envelope-topline"><span>HỒ SƠ ' + letter.number + '</span><span>' + (done ? "ĐÃ GIẢI MÃ" : "CHƯA MỞ") + '</span></span><span class="envelope-art" aria-hidden="true"><span class="envelope-back"></span><span class="envelope-paper"><i></i><i></i><i></i></span><span class="envelope-flap"></span><span class="envelope-front"></span><span class="envelope-seal">✦</span></span><span class="envelope-copy"><strong>' + escapeHTML(letter.title) + '</strong><small>' + escapeHTML(letter.subtitle) + '</small><span class="envelope-meta">' + escapeHTML(letter.date) + ' · ' + escapeHTML(letter.category) + '</span></span></button>';
+    });
+    html += '</div><p class="letter-catalog-note">Lời dẫn trong thư được biên soạn để tạo trải nghiệm khám phá, không phải thư lịch sử nguyên bản. Dữ kiện lịch sử lấy từ bản ghi sự kiện tương ứng.</p>';
+    list.innerHTML = html;
+    $("missionProgress").textContent = (state.progress.lettersCompleted || []).length + "/" + available.length;
+  }
 
-    const event = state.events.find(item => eventId(item) === mission.eventId);
-    const stage = state.progress.caseStage || 0;
-    const completed = state.progress.missions.includes(mission.id);
-    const description = event?.description || "Dữ liệu sự kiện hiện chưa có phần mô tả.";
-    const result = event?.result || "Dữ liệu hiện chưa có thông tin kết quả.";
-    const significance = event?.significance || "Dữ liệu hiện chưa có thông tin ý nghĩa lịch sử.";
-    const location = event?.location || event?.place || "Tây Sơn Thượng đạo";
-    const actors = ["Nguyễn Nhạc", "Nguyễn Huệ", "Nguyễn Lữ"];
-    const steps = ["Tiếp nhận hồ sơ", "Đọc dấu vết sử liệu", "Kết nối dữ kiện", "Xác định mốc thời gian", "Kết luận hồ sơ"];
+  function openLetter(letterId) {
+    const letter = (window.DOSSIER_CONTENT?.letters || []).find(item => item.id === letterId);
+    const event = state.events.find(item => eventId(item) === (letter && letter.eventId));
+    if (!letter || !event) return;
+    const done = (state.progress.lettersCompleted || []).includes(letter.id);
+    let html = '<div class="letter-modal-top"><span class="case-eyebrow">THƯ LƯU TRỮ · ' + letter.number + '</span><span class="letter-modal-date">' + escapeHTML(letter.date) + ' · ' + escapeHTML(letter.category) + '</span></div><div class="letter-paper"><div class="letter-paper-stamp">' + escapeHTML(letter.stamp) + '</div><div class="letter-handwriting"><p class="letter-salutation">Gửi người đang lần tìm dấu tích xưa,</p>';
+    letter.paragraphs.forEach(p => { html += '<p>' + escapeHTML(p) + '</p>'; });
+    html += '<p class="letter-signature">Người giữ kho tư liệu</p></div></div>';
+    html += '<section class="letter-history-facts"><div class="letter-section-heading"><span>01</span><div><small>ĐỐI CHIẾU DỮ KIỆN</small><h3>' + escapeHTML(eventName(event)) + '</h3></div></div><div class="letter-fact"><small>Thời gian</small><strong>' + escapeHTML(eventYear(event)) + '</strong></div><div class="letter-fact"><small>Diễn biến được ghi trong dữ liệu</small><p>' + escapeHTML(eventDescription(event)) + '</p></div><div class="letter-fact-pair"><div class="letter-fact"><small>Kết quả</small><p>' + escapeHTML(event.result || "Chưa có dữ liệu kết quả.") + '</p></div><div class="letter-fact"><small>Ý nghĩa</small><p>' + escapeHTML(event.significance || "Chưa có dữ liệu ý nghĩa.") + '</p></div></div><div class="letter-image-placeholder"><span>VỊ TRÍ ẢNH TƯ LIỆU</span><strong>' + escapeHTML(letter.imagePlaceholder) + '</strong><small>Để trống đến khi có hình ảnh đúng sự kiện và xác định được nguồn.</small></div></section>';
+    html += '<section class="letter-challenge"><div class="letter-section-heading"><span>02</span><div><small>THỬ THÁCH CUỐI THƯ</small><h3>' + escapeHTML(letter.task) + '</h3></div></div><p>' + escapeHTML(letter.question) + '</p><div class="letter-answer-options">';
+    letter.options.forEach(option => { html += '<button type="button" class="letter-answer ' + (done && option === letter.answer ? "is-correct" : "") + '" data-letter-answer="' + escapeHTML(option) + '" ' + (done ? "disabled" : "") + '>' + escapeHTML(option) + '</button>'; });
+    html += '</div><p class="letter-feedback" id="letterFeedback" aria-live="polite">' + (done ? "Phong thư này đã được giải mã." : "") + '</p><button type="button" class="letter-hint" id="letterHint">Xem gợi ý</button><p class="letter-hint-text" id="letterHintText" hidden>' + escapeHTML(letter.hint) + '</p>' + (done ? '<span class="letter-complete-mark">ĐÃ HOÀN THÀNH</span>' : "") + '</section>';
+    $("letterModalContent").innerHTML = html;
+    $("letterModal").dataset.activeLetter = letter.id;
+    $("letterModal").hidden = false;
+    document.body.classList.add("letter-modal-open");
+    requestAnimationFrame(() => $("letterModal").classList.add("is-visible"));
+    $("letterModal").querySelector(".letter-modal-dialog").scrollTop = 0;
+  }
 
-    let body = "";
-    if (completed || stage === 4) {
-      body = `
-        <div class="case-conclusion">
-          <span class="case-eyebrow">KẾT LUẬN HỒ SƠ</span>
-          <h3>${escapeHTML(eventName(event))}</h3>
-          <p>${escapeHTML(description)}</p>
-          <div class="case-fact-grid">
-            <div><small>Kết quả được ghi nhận</small><p>${escapeHTML(result)}</p></div>
-            <div><small>Ý nghĩa lịch sử</small><p>${escapeHTML(significance)}</p></div>
-          </div>
-          <p class="case-source-note">Kết luận được tổng hợp từ dữ liệu sự kiện ${escapeHTML(mission.eventId)}. Các trang nguồn được liệt kê trong hồ sơ là thông tin ánh xạ của bộ dữ liệu, không thay thế việc đối chiếu bản PDF gốc.</p>
-          <a class="case-related-link" href="knowledge-graph.html">Tiếp tục khám phá Bản đồ tri thức</a>
-        </div>`;
-    } else if (stage === 0) {
-      body = `
-        <div class="case-letter">
-          <div class="case-letter-meta">PHIẾU DẪN NHẬP · TƯ LIỆU MÔ PHỎNG</div>
-          <h3>Một phong trào bắt đầu từ đâu?</h3>
-          <p>Trong kho tư liệu về giai đoạn 1771–1802, một hồ sơ ghi lại dấu mốc mở đầu của phong trào Tây Sơn. Nhưng để hiểu sự kiện này, chỉ nhớ một năm là chưa đủ: cần xác định những người khởi xướng, địa điểm được nhắc đến và ý nghĩa của dấu mốc ấy.</p>
-          <p>Hãy đọc dữ liệu sự kiện, lần theo các nguồn được ánh xạ, rồi tự kết nối những thông tin còn rời rạc.</p>
-          <div class="case-letter-question">Câu hỏi trung tâm: Những dữ kiện nào giúp xác định sự khởi đầu của phong trào Tây Sơn?</div>
-          <p class="case-disclaimer">Đây là lời dẫn được biên soạn cho hoạt động học tập, không phải thư hoặc lời kể có thật của nhân vật lịch sử.</p>
-          <button type="button" class="case-primary-btn" data-case-action="next">Mở hồ sơ tư liệu</button>
-        </div>`;
-    } else if (stage === 1) {
-      body = `
-        <div class="case-stage-content">
-          <h3>Đọc dấu vết sử liệu</h3>
-          <p class="case-instruction">Bộ dữ liệu hiện ánh xạ sự kiện EVT_001 với sáu mã nguồn. Đây là thông tin thư mục được ghi trong CSV, chưa phải sáu trích đoạn độc lập đã được kiểm chứng.</p>
-          <blockquote class="case-quote">${escapeHTML(mission.sourceEvidence)}</blockquote>
-          <div class="case-source-list">
-            ${mission.sources.map((source,index)=>`
-              <article class="case-source-row">
-                <span class="case-source-index">0${index+1}</span>
-                <div><strong>${escapeHTML(source.title)}</strong><small>${escapeHTML(source.author)}</small><small>${escapeHTML(source.pages)} · Mã nguồn: ${escapeHTML(source.id)}</small></div>
-              </article>`).join("")}
-          </div>
-          <p class="case-disclaimer">Lưu ý kiểm chứng: sáu dòng ánh xạ hiện lặp lại cùng một câu tóm tắt. Tên một số tài liệu và số trang cũng có dấu hiệu không thống nhất (đặc biệt SRC_005/SRC_006). Không trích dẫn như nguyên văn hoặc coi trang đã xác thực cho đến khi mở PDF gốc.</p>
-          <button type="button" class="case-primary-btn" data-case-action="next">Đã xem thông tin nguồn</button>
-        </div>`;
-    } else if (stage === 2) {
-      body = `
-        <div class="case-stage-content">
-          <h3>Kết nối những dữ kiện còn rời rạc</h3>
-          <p class="case-instruction">Theo mô tả của sự kiện trong dữ liệu, hãy chọn đúng ba anh em được nhắc đến và xác định căn cứ ban đầu.</p>
-          <div class="case-question-block">
-            <strong>1. Những nhân vật nào cùng dấy binh khởi nghĩa?</strong>
-            <div class="case-option-grid">
-              ${["Nguyễn Nhạc","Nguyễn Huệ","Nguyễn Lữ","Hồ Phi Phúc","Trương Phúc Loan"].map(name=>`
-                <label class="case-option"><input type="checkbox" name="caseActors" value="${escapeHTML(name)}"><span>${escapeHTML(name)}</span></label>`).join("")}
-            </div>
-          </div>
-          <div class="case-question-block">
-            <strong>2. Địa điểm căn cứ được nêu trong hồ sơ là?</strong>
-            <div class="case-option-grid case-location-options">
-              ${["Tây Sơn Thượng đạo","Thành Quy Nhơn","Phú Xuân","Gia Định"].map(name=>`
-                <label class="case-option"><input type="radio" name="caseLocation" value="${escapeHTML(name)}"><span>${escapeHTML(name)}</span></label>`).join("")}
-            </div>
-          </div>
-          <p id="caseStageFeedback" class="case-stage-feedback" aria-live="polite"></p>
-          <button type="button" class="case-primary-btn" data-case-action="check-connections">Đối chiếu kết nối</button>
-        </div>`;
-    } else {
-      body = `
-        <div class="case-stage-content">
-          <h3>Xác định mốc thời gian</h3>
-          <p class="case-instruction">Bạn đã xác định được nhóm nhân vật và địa điểm. Bây giờ hãy đối chiếu mốc năm mở đầu được ghi nhận trong sự kiện.</p>
-          <div class="case-year-question">
-            <strong>Phong trào Tây Sơn bùng nổ vào năm nào?</strong>
-            <div class="case-year-options">
-              ${["1769","1771","1773","1775"].map(year=>`
-                <button type="button" class="case-year-option" data-case-year="${year}">${year}</button>`).join("")}
-            </div>
-          </div>
-          <p id="caseStageFeedback" class="case-stage-feedback" aria-live="polite"></p>
-          <p class="case-disclaimer">Đáp án được đối chiếu với thuộc tính thời gian và bằng chứng của EVT_001 trong bộ dữ liệu sự kiện.</p>
-        </div>`;
-    }
+  function closeLetterModal() {
+    const modal = $("letterModal"); modal.classList.remove("is-visible"); document.body.classList.remove("letter-modal-open");
+    window.setTimeout(() => { modal.hidden = true; }, 260);
+  }
 
-    list.innerHTML = `
-      <article class="case-file">
-        <header class="case-file-header">
-          <div><span class="case-eyebrow">HỒ SƠ KHÁM PHÁ · 01 / 01</span><h3>${escapeHTML(mission.title)}</h3><p>${escapeHTML(eventName(event))} · ${escapeHTML(eventYear(event))}</p></div>
-          <span class="case-file-status">${completed ? "Đã hoàn tất" : "Đang mở"}</span>
-        </header>
-        <nav class="case-stepper" aria-label="Tiến trình hồ sơ">
-          ${steps.map((label,index)=>`<div class="case-step ${index===stage?"current":index<stage||completed?"done":""}"><span>0${index+1}</span><small>${label}</small></div>`).join("")}
-        </nav>
-        <div class="case-reading-slot">${window.DOSSIER_CONTENT?.origin1771?.readingHtml || ""}</div><div class="case-file-body">${body}</div>
-      </article>`;
+  function handleLetterAnswer(answer) {
+    const modal = $("letterModal"); const id = modal.dataset.activeLetter;
+    const letter = (window.DOSSIER_CONTENT?.letters || []).find(item => item.id === id);
+    const feedback = $("letterFeedback"); if (!letter || !feedback) return;
+    if (answer !== letter.answer) { feedback.textContent = "Chưa đúng. Hãy đọc lại nội dung và thử đối chiếu thêm một lần."; feedback.classList.add("is-error"); return; }
+    state.progress.lettersCompleted = state.progress.lettersCompleted || [];
+    if (!state.progress.lettersCompleted.includes(id)) state.progress.lettersCompleted.push(id);
+    saveProgress(); feedback.textContent = "Chính xác. Bạn đã giải mã phong thư này."; feedback.classList.remove("is-error");
+    modal.querySelectorAll("[data-letter-answer]").forEach(button => { button.disabled = true; if (button.dataset.letterAnswer === letter.answer) button.classList.add("is-correct"); });
+    if (!modal.querySelector(".letter-complete-mark")) $("letterFeedback").insertAdjacentHTML("afterend", '<span class="letter-complete-mark">ĐÃ HOÀN THÀNH</span>');
+    renderMissions();
   }
 
   function advanceCase() {
@@ -366,7 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateProgressViews() {
     const missionTotal = state.availableMissions.length;
-    const missionCount = state.progress.missions.filter(id =>
+    const missionCount = (state.progress.lettersCompleted || []).filter(id =>
       state.availableMissions.some(item => item.id === id)
     ).length;
     const visitedCount = state.progress.visited.filter(id =>
@@ -405,11 +349,16 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("missionList").addEventListener("click", event => {
-    const action = event.target.closest("[data-case-action]");
-    const year = event.target.closest("[data-case-year]");
-    if (action) handleCaseAction(action.dataset.caseAction);
-    if (year) handleCaseYear(year.dataset.caseYear);
+    const envelope = event.target.closest("[data-letter-open]");
+    if (envelope) { envelope.classList.add("is-opening"); window.setTimeout(() => openLetter(envelope.dataset.letterOpen), 420); }
   });
+  $("letterModal").addEventListener("click", event => {
+    if (event.target.closest("[data-letter-close]") || event.target === $("letterModal")) closeLetterModal();
+    const answer = event.target.closest("[data-letter-answer]");
+    if (answer && !answer.disabled) handleLetterAnswer(answer.dataset.letterAnswer);
+    if (event.target.closest("#letterHint")) { $("letterHintText").hidden = !$("letterHintText").hidden; $("letterHint").textContent = $("letterHintText").hidden ? "Xem gợi ý" : "Ẩn gợi ý"; }
+  });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("letterModal").hidden) closeLetterModal(); });
 
   $("journalChapterList").addEventListener("click", event => {
     const button = event.target.closest("[data-journal-event]");
@@ -420,7 +369,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("resetProgress").addEventListener("click", () => {
     if (!window.confirm("Bạn có chắc muốn xóa toàn bộ tiến độ đã lưu trên trình duyệt này?")) return;
-    state.progress = { missions: [], visited: [], caseStage: 0 };
+    state.progress = { missions: [], visited: [], caseStage: 0, lettersCompleted: [] };
     try { localStorage.removeItem(STORAGE_KEY); } catch (error) {
       console.warn("[Discovery] Không thể xóa tiến độ:", error);
     }
