@@ -1,4 +1,3 @@
-
 import json
 from typing import Any, Dict, List
 
@@ -23,36 +22,28 @@ class AnswerGenerationService:
                 timeout=settings.GEMINI_TIMEOUT
             )
         )
-
         self.model = settings.GEMINI_MODEL
 
     def _build_sources(
         self,
         vector_context: List[Dict[str, Any]]
     ) -> List[AnswerSource]:
-
         sources = []
         seen = set()
 
         for item in vector_context:
             document_name = item.get("document_name")
-
             if not document_name:
                 continue
 
             document_id = item.get("document_id")
             page_number = item.get("page_number")
-
-            source_key = (
-                document_id or document_name,
-                page_number
-            )
+            source_key = (document_id or document_name, page_number)
 
             if source_key in seen:
                 continue
 
             seen.add(source_key)
-
             sources.append(
                 AnswerSource(
                     document_name=document_name,
@@ -69,39 +60,29 @@ class AnswerGenerationService:
         query: str,
         context: Dict[str, Any]
     ) -> AnswerResponse:
-
         query = query.strip() if query else ""
-
         if not query:
             raise ValueError("Câu hỏi không được để trống.")
-
         if not isinstance(context, dict):
             raise ValueError("Context phải có kiểu dữ liệu dict.")
 
-        combined_context = context.get(
-            "combined_context", ""
-        )
-
-        vector_context = context.get(
-            "vector_context", []
-        )
-
+        combined_context = context.get("combined_context", "")
+        vector_context = context.get("vector_context", [])
         if not isinstance(vector_context, list):
             vector_context = []
 
         sources = self._build_sources(vector_context)
 
-        # Không gọi Gemini nếu không có dữ liệu truy xuất.
         if not combined_context.strip():
-
             return AnswerResponse(
                 query=query,
                 answer=(
-                    "Hiện tại hệ thống chưa tìm thấy "
-                    "dữ liệu lịch sử phù hợp để trả lời câu hỏi."
+                    "Hiện tại hệ thống chưa tìm thấy dữ liệu lịch sử "
+                    "phù hợp để trả lời câu hỏi."
                 ),
-                sources=sources,
-                has_sufficient_context=False
+                sources=[],
+                has_sufficient_context=False,
+                is_history_related=True
             )
 
         prompt = AnswerPrompt.build_prompt(
@@ -110,7 +91,6 @@ class AnswerGenerationService:
         )
 
         try:
-
             response = self.client.models.generate_content(
                 model=self.model,
                 contents=prompt,
@@ -122,13 +102,17 @@ class AnswerGenerationService:
             )
 
             if not response.text:
-                raise RuntimeError(
-                    "Gemini không trả về nội dung."
-                )
+                raise RuntimeError("Gemini không trả về nội dung.")
 
             generated_data = GeneratedAnswer.model_validate(
                 json.loads(response.text)
             )
+
+            is_history_related = generated_data.is_history_related
+
+            # Không hiển thị nguồn lịch sử truy xuất tình cờ cho câu hỏi ngoài phạm vi.
+            if not is_history_related:
+                sources = []
 
             return AnswerResponse(
                 query=query,
@@ -136,11 +120,12 @@ class AnswerGenerationService:
                 sources=sources,
                 has_sufficient_context=(
                     generated_data.has_sufficient_context
-                )
+                    if is_history_related else False
+                ),
+                is_history_related=is_history_related
             )
 
         except Exception as exc:
-
             raise RuntimeError(
                 f"Lỗi khi tạo câu trả lời bằng Gemini: {exc}"
             ) from exc
