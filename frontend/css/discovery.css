@@ -356,8 +356,8 @@ body.letter-modal-open { overflow:hidden; }
 .letter-paper { position:relative; max-width:760px; margin:0 auto 30px; padding:40px clamp(22px,5vw,58px) 34px; border:1px solid #e0d4be; background:repeating-linear-gradient(to bottom,#fffdf6 0,#fffdf6 31px,#eee6d7 32px); box-shadow:0 7px 20px rgba(65,49,30,.09); transform:rotate(-.25deg); }
 .letter-paper:before { content:""; position:absolute; inset:10px; border:1px solid rgba(181,153,111,.23); pointer-events:none; }
 .letter-paper-stamp { position:absolute; top:20px; right:24px; display:grid; place-items:center; width:55px; height:55px; border:2px solid rgba(145,48,38,.68); border-radius:50%; color:#96372d; font:700 10px 'Be Vietnam Pro',sans-serif; transform:rotate(12deg); opacity:.78; }
-.letter-handwriting { position:relative; z-index:1; max-width:650px; margin:0 auto; color:#51483c; font-family:'Kalam','Segoe Print',cursive; font-size:17px; line-height:1.95; }
-.letter-handwriting p { margin:0 0 17px; color:#51483c; font-family:'Kalam','Segoe Print',cursive; font-size:17px; line-height:1.95; text-align:justify; text-justify:inter-word; }
+.letter-handwriting { position:relative; z-index:1; max-width:650px; margin:0 auto; color:#51483c; font-family:'Itim','Segoe Print',cursive; font-size:17px; line-height:1.95; }
+.letter-handwriting p { margin:0 0 17px; color:#51483c; font-family:'Itim','Segoe Print',cursive; font-size:17px; line-height:1.95; text-align:justify; text-justify:inter-word; }
 .letter-handwriting .letter-salutation { margin-bottom:18px; font-weight:700; }
 .letter-handwriting .letter-signature { margin:22px 0 0; text-align:right; font-size:19px; }
 .letter-history-facts,.letter-challenge { max-width:760px; margin:0 auto 28px; }
