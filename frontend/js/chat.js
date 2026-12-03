@@ -16,6 +16,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const historyEmpty = document.getElementById("historyEmpty");
     const newChatBtn = document.getElementById("newChatBtn");
     const sidebarToggle = document.getElementById("sidebarToggle");
+    const railExpandBtn = document.getElementById("railExpandBtn");
+    const openLibraryBtn = document.getElementById("openLibraryBtn");
+    const closeLibraryBtn = document.getElementById("closeLibraryBtn");
+    const libraryPanel = document.getElementById("chatLibraryPanel");
+    const libraryList = document.getElementById("libraryList");
+    const libraryStatus = document.getElementById("libraryStatus");
+    const librarySearch = document.getElementById("librarySearch");
     const characterCounter = document.getElementById("characterCounter");
 
     let isSending = false;
@@ -233,6 +240,149 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+
+    /* ---------- REFERENCE LIBRARY ---------- */
+
+    let librarySources = [];
+    let libraryLoaded = false;
+
+    function getSourceTitle(source) {
+        return source.name || source.title || source.document_name ||
+            source.file || source.filename || source.id || "Tài liệu chưa có tên";
+    }
+
+    function getSourceUrl(source) {
+        const candidates = [
+            source.original_url, source.source_url, source.external_url,
+            source.website_url, source.reference_url, source.url, source.link
+        ];
+
+        for (const value of candidates) {
+            if (typeof value !== "string" || !value.trim()) continue;
+            try {
+                const url = new URL(value.trim());
+                if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+            } catch {
+                // Không tự suy đoán URL không hợp lệ.
+            }
+        }
+        return null;
+    }
+
+    function renderLibrary() {
+        if (!libraryList) return;
+        const keyword = (librarySearch?.value || "").trim().toLocaleLowerCase("vi");
+        const filtered = librarySources.filter(source => {
+            const searchable = [
+                getSourceTitle(source), source.author, source.publisher,
+                source.file, source.filename, source.id, source.description
+            ].filter(Boolean).join(" ").toLocaleLowerCase("vi");
+            return searchable.includes(keyword);
+        });
+
+        libraryList.replaceChildren();
+        if (!librarySources.length) {
+            libraryStatus.textContent = "Chưa tìm thấy tài liệu trong danh mục nguồn.";
+            return;
+        }
+
+        libraryStatus.textContent = filtered.length === librarySources.length
+            ? `${librarySources.length} tài liệu trong thư viện`
+            : `${filtered.length} / ${librarySources.length} tài liệu phù hợp`;
+
+        if (!filtered.length) {
+            const empty = document.createElement("div");
+            empty.className = "library-empty";
+            empty.textContent = "Không tìm thấy tài liệu phù hợp.";
+            libraryList.appendChild(empty);
+            return;
+        }
+
+        filtered.forEach(source => {
+            const card = document.createElement("article");
+            card.className = "library-document";
+
+            const icon = document.createElement("div");
+            icon.className = "library-document-icon";
+            icon.innerHTML = '<i class="bi bi-file-earmark-text"></i>';
+
+            const info = document.createElement("div");
+            info.className = "library-document-info";
+
+            const title = document.createElement("h3");
+            title.textContent = getSourceTitle(source);
+
+            const metadata = document.createElement("p");
+            const details = [
+                source.author ? `Tác giả: ${source.author}` : null,
+                source.publisher ? `NXB: ${source.publisher}` : null,
+                source.year || source.publication_year ? `Năm: ${source.year || source.publication_year}` : null,
+                source.file || source.filename ? `Tệp: ${source.file || source.filename}` : null
+            ].filter(Boolean);
+            metadata.textContent = details.join(" · ") ||
+                "Tài liệu thuộc danh mục nguồn lịch sử của hệ thống.";
+
+            info.append(title, metadata);
+
+            const action = document.createElement("div");
+            action.className = "library-document-action";
+            const url = getSourceUrl(source);
+
+            if (url) {
+                const link = document.createElement("a");
+                link.href = url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "Mở nguồn gốc ";
+                const linkIcon = document.createElement("i");
+                linkIcon.className = "bi bi-box-arrow-up-right";
+                link.appendChild(linkIcon);
+                action.appendChild(link);
+            } else {
+                const missing = document.createElement("span");
+                missing.className = "library-no-link";
+                missing.textContent = "Chưa có link gốc";
+                action.appendChild(missing);
+            }
+
+            card.append(icon, info, action);
+            libraryList.appendChild(card);
+        });
+    }
+
+    async function loadLibrary() {
+        if (!libraryStatus) return;
+        libraryStatus.textContent = "Đang tải danh mục tài liệu...";
+        try {
+            const response = await window.ApiClient.get("/api/sources/", {
+                skip: 0, limit: 100
+            });
+            const payload = response?.data ?? response;
+            librarySources = Array.isArray(payload)
+                ? payload
+                : Array.isArray(payload?.data) ? payload.data : [];
+            libraryLoaded = true;
+            renderLibrary();
+        } catch (error) {
+            libraryStatus.textContent =
+                "Không thể tải thư viện. Hãy kiểm tra Backend và API /api/sources/.";
+            libraryList.replaceChildren();
+            console.error("[TaySonLibrary] Không tải được danh mục nguồn:", error);
+        }
+    }
+
+    function openLibrary() {
+        libraryPanel.hidden = false;
+        chatMessages.hidden = true;
+        if (!libraryLoaded) loadLibrary();
+        else renderLibrary();
+    }
+
+    function closeLibrary() {
+        libraryPanel.hidden = true;
+        chatMessages.hidden = false;
+    }
+
     /* ---------- HISTORY SIDEBAR ---------- */
 
     function renderHistory() {
@@ -432,6 +582,14 @@ document.addEventListener("DOMContentLoaded", () => {
     sidebarToggle.addEventListener("click", () => {
         app.classList.toggle("sidebar-collapsed");
     });
+
+    railExpandBtn?.addEventListener("click", () => {
+        app.classList.remove("sidebar-collapsed");
+    });
+
+    openLibraryBtn?.addEventListener("click", openLibrary);
+    closeLibraryBtn?.addEventListener("click", closeLibrary);
+    librarySearch?.addEventListener("input", renderLibrary);
 
     document.querySelectorAll(".suggestion-card").forEach(button => {
         button.addEventListener("click", () => {
