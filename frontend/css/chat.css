@@ -992,3 +992,121 @@
         min-height: 0;
     }
 }
+
+/* =========================================
+   FINAL CHAT VIEWPORT & INDEPENDENT SCROLL
+========================================= */
+
+/* The page itself must not scroll; the two content panes scroll independently. */
+html:has(body.chat-page-body) {
+    height: 100%;
+    overflow: hidden;
+}
+
+body.chat-page-body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+body.chat-page-body > .site-navbar {
+    position: relative;
+    top: auto;
+    flex: 0 0 auto;
+}
+
+body.chat-page-body > .chat-app {
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.chat-app > .chat-sidebar {
+    display: flex;
+    flex: 0 0 275px;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.chat-sidebar > .sidebar-top,
+.chat-sidebar > .sidebar-bottom {
+    flex: 0 0 auto;
+}
+
+.chat-sidebar > .sidebar-history {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+.chat-app > .chat-main {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.chat-main > .chat-main-header,
+.chat-main > .chat-composer-area {
+    flex: 0 0 auto;
+}
+
+.chat-main > .chat-conversation {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+.chat-main > .chat-composer-area {
+    position: relative;
+    bottom: auto;
+}
+
+/* Inline citations remain in the assistant's answer; hide the old duplicate source panel. */
+.message-sources {
+    display: none !important;
+}
+
+@media (max-width: 767.98px) {
+    body.chat-page-body > .chat-app {
+        position: relative;
+    }
+
+    .chat-app > .chat-sidebar {
+        position: absolute;
+        z-index: 10;
+        inset: 0 auto 0 0;
+        width: min(290px, 85vw);
+        height: 100%;
+        min-height: 0;
+    }
+
+    .chat-app.sidebar-collapsed > .chat-sidebar {
+        display: none;
+    }
+
+    .chat-app > .chat-main {
+        width: 100%;
+        min-height: 0;
+    }
+}
+
