@@ -34,7 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
         missions: Array.isArray(saved.missions) ? saved.missions : [],
         visited: Array.isArray(saved.visited) ? saved.visited : [],
         caseStage: Number.isInteger(saved.caseStage) ? Math.min(4, Math.max(0, saved.caseStage)) : 0,
-        lettersCompleted: Array.isArray(saved.lettersCompleted) ? saved.lettersCompleted : [],\n        pendingLetter: typeof saved.pendingLetter === "string" ? saved.pendingLetter : ""
+        lettersCompleted: Array.isArray(saved.lettersCompleted) ? saved.lettersCompleted : [],
+        pendingLetter: typeof saved.pendingLetter === "string" ? saved.pendingLetter : ""
       };
     } catch {
       return { missions: [], visited: [], caseStage: 0, lettersCompleted: [], pendingLetter: "" };
@@ -106,6 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (state.events.length) {
       selectJournalEvent(eventId(state.events[0]));
+      if (state.progress.pendingLetter && state.availableMissions.some(item => item.id === state.progress.pendingLetter)) openLetter(state.progress.pendingLetter);
     } else {
       $("journalDetail").innerHTML = '<div class="discovery-empty">Chưa có sự kiện phù hợp trong dữ liệu Neo4j.</div>';
     }
@@ -143,6 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("letterModalContent").innerHTML = html;
     $("letterModal").dataset.activeLetter = letter.id;
     $("letterModal").dataset.solved = String(done);
+    if (!done && state.progress.pendingLetter !== letter.id) { state.progress.pendingLetter = letter.id; saveProgress(); }
     $("letterModal").querySelector("[data-letter-close]").hidden = !done;
     $("letterModal").hidden = false;
     document.body.classList.add("letter-modal-open");
@@ -188,6 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     state.progress.lettersCompleted = state.progress.lettersCompleted || [];
     if (!state.progress.lettersCompleted.includes(id)) state.progress.lettersCompleted.push(id);
+    state.progress.pendingLetter = "";
     saveProgress();
     modal.dataset.solved = "true";
     feedback.textContent = "Chính xác. Bạn đã giải mã được nội dung bức thư.";
