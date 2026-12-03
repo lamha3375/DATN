@@ -1,111 +1,54 @@
-/* Nội dung biên soạn cho Hồ sơ 01.
- * Phân biệt rõ dữ liệu CSV, tổng hợp tham khảo và tư liệu gốc chưa đối chiếu.
- * Không dùng các đoạn dưới đây như trích dẫn nguyên văn.
- */
-window.DOSSIER_CONTENT = window.DOSSIER_CONTENT || {};
-
-window.DOSSIER_CONTENT.origin1771 = {
-  readingHtml: String.raw`
-    <section class="dossier-reading" aria-labelledby="dossier-reading-title">
-      <div class="dossier-reading-head">
-        <div>
-          <span class="case-eyebrow">CHUYÊN ĐỀ LỊCH SỬ · HỒ SƠ 01</span>
-          <h3 id="dossier-reading-title">Dấu vết khởi nghĩa: từ khủng hoảng Đàng Trong đến căn cứ Tây Sơn</h3>
-          <p class="dossier-lead">Năm 1771 không chỉ là một mốc thời gian để ghi nhớ. Đó là điểm khởi đầu của một phong trào phát triển từ địa bàn miền núi Quy Nhơn, tập hợp nhiều lực lượng xã hội và dần làm thay đổi cục diện chính trị Đại Việt cuối thế kỷ XVIII.</p>
-        </div>
-        <div class="dossier-reading-meta">
-          <span>Giai đoạn: 1771</span>
-          <span>Địa bàn: Tây Sơn Thượng đạo</span>
-          <span>Chủ đề: Nguồn gốc phong trào</span>
-        </div>
-      </div>
-
-      <div class="dossier-reading-layout">
-        <article class="dossier-article">
-          <section>
-            <h4>1. Bối cảnh: một chính quyền suy yếu và xã hội nhiều bất ổn</h4>
-            <p>Đến giữa thế kỷ XVIII, chính quyền chúa Nguyễn ở Đàng Trong không còn duy trì được trạng thái ổn định như giai đoạn mở rộng lãnh thổ trước đó. Bộ máy cai trị xuất hiện tình trạng tranh chấp quyền lực, quan lại lộng quyền và việc điều hành đất nước ngày càng xa rời những khó khăn trong đời sống dân chúng. Sau khi Nguyễn Phúc Khoát qua đời năm 1765, Nguyễn Phúc Thuần lên ngôi khi còn nhỏ; quyền lực trong triều bị chi phối mạnh bởi quyền thần Trương Phúc Loan. Sự tập trung quyền lực vào một nhóm quan lại làm gia tăng bất mãn đối với chính quyền.</p>
-            <p>Khủng hoảng chính trị diễn ra đồng thời với sức ép kinh tế. Thuế khóa, các khoản đóng góp và nghĩa vụ lao dịch khiến đời sống nhiều tầng lớp nhân dân thêm khó khăn. Ở một số vùng, tình trạng chiếm đoạt ruộng đất và sự áp đặt của quan lại, cường hào làm nảy sinh mâu thuẫn giữa người sản xuất với tầng lớp có quyền thế. Những khó khăn ấy không đồng đều ở mọi địa phương, nhưng cùng góp phần tạo nên bầu không khí bất ổn rộng lớn tại Đàng Trong.</p>
-            <p>Trước năm 1771, khu vực này từng chứng kiến nhiều cuộc nổi dậy của dân nghèo. Các cuộc đấu tranh trước đó cho thấy sự bất bình đã tích tụ từ lâu, nhưng chưa tạo được một lực lượng đủ sức duy trì phong trào trên phạm vi rộng. Vì vậy, khi tìm hiểu nguồn gốc Tây Sơn, cần nhìn sự kiện trong một quá trình: khủng hoảng của chính quyền, khó khăn của cư dân và sự xuất hiện của những thủ lĩnh có khả năng liên kết lực lượng.</p>
-          </section>
-
-          <section>
-            <h4>2. Những người khởi xướng và sự hình thành lực lượng</h4>
-            <p>Phong trào gắn với ba anh em Nguyễn Nhạc, Nguyễn Huệ và Nguyễn Lữ, thường được gọi chung là Tây Sơn tam kiệt. Dữ liệu nhân vật của đề tài ghi nhận Nguyễn Nhạc là thủ lĩnh khởi nghĩa; Nguyễn Huệ và Nguyễn Lữ là hai người em cùng tham gia phong trào. Bản ghi sự kiện EVT_001 cũng liệt kê Hồ Phi Phúc trong nhóm nhân vật liên quan. Tuy nhiên, việc một nhân vật xuất hiện trong trường “nhân vật liên quan” không tự động chứng minh người đó giữ cùng vai trò lãnh đạo hoặc trực tiếp tham gia mọi hoạt động của nghĩa quân.</p>
-            <p>Ba anh em hoạt động trong một không gian xã hội có quan hệ giữa vùng đồng bằng, miền núi và các cộng đồng cư dân khác nhau. Những mối liên hệ địa phương, hoạt động trao đổi hàng hóa và sự hiểu biết về địa hình có thể tạo điều kiện để họ tiếp xúc với nhiều nhóm cư dân. Bài viết của Bảo tàng Lịch sử Quốc gia nhấn mạnh vai trò của quan hệ giữa Nguyễn Nhạc với cư dân miền thượng và quá trình tập hợp những người cùng chí hướng. Đây là góc nhìn có ích để giải thích vì sao phong trào không chỉ dựa vào một nhóm thân thuộc, mà có khả năng mở rộng mạng lưới ủng hộ.</p>
-            <p>Khi đọc về các nhân vật buổi đầu, cần tránh cách kể giản lược rằng cả ba anh em có vai trò giống hệt nhau trong mọi quyết định. Vai trò của từng người thay đổi theo từng giai đoạn. Hồ sơ này chỉ xác định họ là những nhân vật gắn với buổi đầu phong trào theo dữ liệu hiện có; những nhận định chi tiết hơn về phân công chỉ huy cần được đối chiếu với từng sự kiện và tư liệu cụ thể.</p>
-          </section>
-
-          <section>
-            <h4>3. Tây Sơn Thượng đạo: địa bàn khởi phát</h4>
-            <p>Tây Sơn là tên gọi gắn với một vùng đất rộng quanh khu vực đèo An Khê. Trong cách phân biệt địa hình thường dùng khi nghiên cứu phong trào, phần phía tây đèo được gọi là Tây Sơn Thượng đạo, còn vùng phía đông là Tây Sơn Hạ đạo. Cách gọi này giúp người học hình dung địa bàn miền núi và vùng đồng bằng có quan hệ với nhau, thay vì xem “Tây Sơn” chỉ là một điểm dân cư đơn lẻ trên bản đồ hiện nay.</p>
-            <p>Tây Sơn Thượng đạo có địa hình đồi núi, rừng và các tuyến đường nối vùng cao nguyên với duyên hải. Địa hình này vừa tạo ra thách thức về giao thông, hậu cần, vừa có thể đem lại lợi thế cho việc xây dựng căn cứ và tổ chức lực lượng. Vị trí ở khu vực chuyển tiếp giữa miền núi và đồng bằng cũng giúp phong trào tiếp xúc với các cộng đồng cư dân và những tuyến trao đổi hàng hóa khác nhau.</p>
-            <p>Địa danh lịch sử không nên được đồng nhất máy móc với địa giới hành chính hiện đại. Dữ liệu địa điểm của đề tài hiện ghi Tây Sơn Thượng đạo gắn với khu vực An Khê, Gia Lai; tài liệu lịch sử có thể mô tả phạm vi rộng hơn và sử dụng tên gọi theo đơn vị hành chính của thế kỷ XVIII. Khi xem bản đồ, người học nên coi địa danh ngày nay là chỉ dẫn định vị tương đối, không phải ranh giới chính xác của căn cứ xưa.</p>
-          </section>
-
-          <section>
-            <h4>4. Năm 1771: dựng cờ khởi nghĩa</h4>
-            <p>Theo mốc thời gian trong dữ liệu đề tài và các tài liệu khái quát được tham khảo, mùa xuân năm 1771, ba anh em Nguyễn Nhạc, Nguyễn Huệ và Nguyễn Lữ dựng cờ khởi nghĩa tại khu vực Tây Sơn Thượng đạo, chống lại chính quyền chúa Nguyễn. Đây là dấu mốc mở đầu cho phong trào Tây Sơn. Bản ghi EVT_001 mô tả việc lập căn cứ tại Tây Sơn Thượng đạo và sự tham gia của nhiều lực lượng; các chi tiết về khẩu hiệu, thành phần tham gia và từng hoạt động ban đầu cần được kiểm tra theo từng nguồn, không nên gộp thành một lời kể duy nhất.</p>
-            <p>Khởi nghĩa không đồng nghĩa với việc ngay lập tức kiểm soát một vùng lãnh thổ rộng lớn. Ở giai đoạn đầu, nhiệm vụ quan trọng là xây dựng căn cứ, tập hợp người tham gia, tạo mạng lưới liên lạc và duy trì khả năng hoạt động. Sự phát triển của phong trào trong những năm tiếp theo mới cho thấy năng lực mở rộng lực lượng và chuyển từ một cuộc nổi dậy địa phương thành phong trào có ảnh hưởng lớn hơn.</p>
-            <p>Trong một số tài liệu phổ thông, khẩu hiệu “lấy của người giàu chia cho người nghèo” thường được nhắc đến khi giải thích sức thu hút của Tây Sơn. Khi sử dụng chi tiết này, cần chú ý bối cảnh và xuất xứ của cách diễn đạt; không nên mặc nhiên xem đó là một câu khẩu hiệu nguyên văn được ghi nhận đồng nhất trong mọi nguồn đương thời. Tương tự, bản ghi EVT_001 hiện có cụm “phò Lê diệt Trịnh” trong phần mô tả. Cụm này không nên được dùng để mô tả mục tiêu ban đầu năm 1771 khi sự kiện được xác định là cuộc khởi nghĩa chống chính quyền chúa Nguyễn; dữ liệu cần được người quản trị kiểm tra và hiệu chỉnh trước khi đưa vào phần kết luận chính thức.</p>
-          </section>
-
-          <section>
-            <h4>5. Từ căn cứ địa phương đến phong trào rộng lớn</h4>
-            <p>Ý nghĩa của năm 1771 chỉ thực sự rõ khi đặt cạnh những bước phát triển sau đó. Năm 1773, nghĩa quân đánh chiếm thành Quy Nhơn, tạo ra bước ngoặt về địa bàn và nguồn lực. Trong những năm tiếp theo, phong trào mở rộng hoạt động, tham gia vào những cuộc xung đột lớn giữa các tập đoàn chính trị ở Đàng Trong và Đàng Ngoài. Đến năm 1785, quân Tây Sơn dưới sự chỉ huy của Nguyễn Huệ giành thắng lợi ở Rạch Gầm – Xoài Mút trước quân Xiêm; năm 1789, lực lượng do Quang Trung chỉ huy đánh bại quân Thanh trong chiến dịch Ngọc Hồi – Đống Đa.</p>
-            <p>Những sự kiện về sau không nên được đưa ngược trở lại như thể chúng đã là mục tiêu hoặc kết quả có sẵn từ năm 1771. Chúng là những chặng phát triển khác nhau, diễn ra trong hoàn cảnh chính trị và quân sự thay đổi. Khi học lịch sử, phân biệt được “điểm khởi đầu”, “quá trình phát triển” và “kết quả về sau” giúp tránh lối giải thích định mệnh, coi mọi diễn biến đã được định trước ngay từ buổi đầu.</p>
-          </section>
-
-          <section>
-            <h4>6. Nhận định: vì sao mốc 1771 quan trọng?</h4>
-            <p>Trước hết, năm 1771 đánh dấu sự xuất hiện của một phong trào có khả năng tập hợp lực lượng trong bối cảnh chính quyền chúa Nguyễn suy yếu và mâu thuẫn xã hội gia tăng. Thứ hai, căn cứ Tây Sơn Thượng đạo cho thấy vai trò của không gian địa lý và các mối liên hệ giữa cư dân miền núi với vùng đồng bằng. Thứ ba, phong trào không dừng ở một cuộc nổi dậy địa phương mà tiếp tục biến đổi, mở rộng quy mô và tác động sâu sắc đến cục diện chính trị Đại Việt cuối thế kỷ XVIII.</p>
-            <p>Nhìn nhận khách quan cũng đòi hỏi không chỉ kể những thắng lợi. Phong trào Tây Sơn trải qua nhiều biến động, xung đột và thay đổi trong quan hệ giữa các lực lượng. Lịch sử của phong trào vì thế cần được tìm hiểu qua nhiều loại nguồn, trong đó có tài liệu của các bên khác nhau, thay vì chỉ dựa vào một bản tóm tắt duy nhất. Đối chiếu nguồn giúp người học nhận ra sự khác biệt về cách ghi chép, thuật ngữ và đánh giá.</p>
-          </section>
-
-          <section class="dossier-takeaways">
-            <h4>Ghi nhớ sau khi đọc</h4>
-            <ul>
-              <li>Mốc mở đầu phong trào Tây Sơn được xác định là năm 1771.</li>
-              <li>Ba nhân vật gắn với buổi đầu phong trào là Nguyễn Nhạc, Nguyễn Huệ và Nguyễn Lữ.</li>
-              <li>Căn cứ khởi phát được ghi nhận ở khu vực Tây Sơn Thượng đạo, gắn với vùng An Khê ngày nay.</li>
-              <li>Bối cảnh cần xem xét gồm khủng hoảng chính quyền chúa Nguyễn và những bất ổn kinh tế – xã hội ở Đàng Trong.</li>
-              <li>Không được nhầm mục tiêu buổi đầu năm 1771 với những diễn biến chính trị và quân sự của các năm sau.</li>
-            </ul>
-          </section>
-        </article>
-
-        <aside class="dossier-side-notes">
-          <div class="dossier-side-card">
-            <span class="case-eyebrow">DỮ KIỆN TRỌNG TÂM</span>
-            <strong>1771</strong>
-            <p>Mốc khởi đầu phong trào Tây Sơn theo dữ liệu sự kiện EVT_001.</p>
-          </div>
-          <div class="dossier-side-card">
-            <span class="case-eyebrow">NHÂN VẬT</span>
-            <ul><li>Nguyễn Nhạc</li><li>Nguyễn Huệ</li><li>Nguyễn Lữ</li></ul>
-          </div>
-          <div class="dossier-side-card">
-            <span class="case-eyebrow">ĐỊA ĐIỂM</span>
-            <strong class="side-place">Tây Sơn Thượng đạo</strong>
-            <p>Khu vực căn cứ buổi đầu, gắn với vùng An Khê ngày nay.</p>
-            <a href="knowledge-graph.html">Mở Bản đồ tri thức</a>
-          </div>
-          <div class="dossier-side-card dossier-source-status">
-            <span class="case-eyebrow">LƯU Ý NGUỒN</span>
-            <p>Nội dung là bài tổng hợp biên soạn, không phải bản chép nguyên văn từ một tài liệu đơn lẻ. Các số trang trong CSV mới là dữ liệu ánh xạ, chưa được xác nhận bằng việc mở và đối chiếu từng PDF.</p>
-          </div>
-        </aside>
-      </div>
-
-      <section class="dossier-references">
-        <h4>Tài liệu tham khảo và đối chiếu</h4>
-        <ol>
-          <li><a href="https://baotanglichsu.vn/vi/Articles/3097/19624/vai-net-ve-khoi-nghia-nong-dan-tay-son-mua-xuan-nam-1771.html" target="_blank" rel="noopener">Bảo tàng Lịch sử Quốc gia – “Vài nét về Khởi nghĩa nông dân Tây Sơn mùa xuân năm 1771”</a>. Nguồn tham khảo cho bối cảnh, địa bàn và quá trình tập hợp lực lượng.</li>
-          <li><a href="https://tulieuvankien.dangcongsan.vn/van-kien-tu-lieu-ve-dang/book/sach-chinh-tri/lich-su-tu-tuong-quan-su-viet-nam-tap-2-tu-nam-1428-den-nam-1858-326" target="_blank" rel="noopener">Tư liệu Văn kiện Đảng – “Lịch sử tư tưởng quân sự Việt Nam”, tập 2</a>. Nguồn tham khảo về năm 1771, địa bàn Tây Sơn và quá trình xây dựng lực lượng.</li>
-          <li><a href="https://www.thivien.org/lich-su-11-ct/ly-thuyet-bai-8-mot-so-cuoc-khoi-nghia-va-chien-tranh-giai-phong-trong-lich-su-viet-nam.jsp" target="_blank" rel="noopener">Tài liệu học tập Lịch sử 11 – phần phong trào Tây Sơn</a>. Dùng để đối chiếu khung kiến thức phổ thông, không thay thế nghiên cứu chuyên khảo.</li>
-        </ol>
-        <p class="dossier-reference-note">Các nguồn trực tuyến trên được dùng để bổ sung bối cảnh khi biên soạn hồ sơ. Chúng không được gán thành trích dẫn từ sáu mã SRC_001–SRC_006 trong CSV.</p>
-      </section>
-    </section>
-  `
+window.DOSSIER_CONTENT = {
+  letters: [
+    { id:"letter-1771", eventId:"EVT_001", number:"01", title:"Lá thư từ miền Thượng đạo", subtitle:"Dấu mốc khởi đầu phong trào Tây Sơn", date:"1771", category:"Khởi nguồn", stamp:"MẬT", imagePlaceholder:"Không gian Tây Sơn Thượng đạo", paragraphs:[
+      "Người nhận thân mến, có những biến chuyển lớn của lịch sử bắt đầu từ một địa bàn tưởng như xa trung tâm quyền lực. Muốn hiểu phong trào Tây Sơn, trước hết hãy lần về vùng đất Tây Sơn Thượng đạo và những bất ổn đang diễn ra ở Đàng Trong vào nửa sau thế kỷ XVIII.",
+      "Bản ghi sự kiện của chúng ta xác định năm 1771 là mốc ba anh em Nguyễn Nhạc, Nguyễn Huệ và Nguyễn Lữ dựng cờ khởi nghĩa. Họ xây dựng căn cứ tại Tây Sơn Thượng đạo, nơi địa hình miền núi và các tuyến liên hệ với vùng duyên hải có vai trò đáng chú ý.",
+      "Đừng chỉ ghi nhớ một con số. Hãy tự hỏi vì sao một phong trào có thể hình thành, lực lượng nào tham gia và địa bàn ban đầu đã hỗ trợ phong trào ra sao. Những câu hỏi ấy sẽ dẫn ta từ một sự kiện đơn lẻ đến bối cảnh lịch sử rộng hơn."
+    ], question:"Phong trào Tây Sơn bắt đầu vào năm nào?", options:["1765","1771","1773","1776"], answer:"1771", hint:"Đây là mốc mở đầu phong trào, trước sự kiện đánh chiếm thành Quy Nhơn.", task:"Xác định mốc khởi đầu" },
+    { id:"letter-1773", eventId:"EVT_002", number:"02", title:"Tin báo từ thành Quy Nhơn", subtitle:"Bước ngoặt mở rộng địa bàn", date:"1773", category:"Mở rộng lực lượng", stamp:"KHẨN", imagePlaceholder:"Thành Quy Nhơn / thành Đồ Bàn", paragraphs:[
+      "Một tin báo vừa được chuyển về kho lưu trữ: hoạt động của nghĩa quân đã vượt khỏi phạm vi căn cứ buổi đầu. Thành Quy Nhơn trở thành mục tiêu quan trọng, bởi đây là trung tâm hành chính và quân sự của khu vực.",
+      "Dữ liệu sự kiện ghi nhận vào mùa thu năm 1773, quân Tây Sơn đánh chiếm thành Quy Nhơn. Bản mô tả nhắc đến kế nghi binh của Nguyễn Nhạc và sự phối hợp với lực lượng bên ngoài thành. Chi tiết cụ thể cần được đối chiếu từng nguồn, nhưng ý nghĩa của bước ngoặt đã rõ: phong trào có thêm địa bàn và nguồn lực để phát triển.",
+      "Hãy xem việc chiếm thành như một bước chuyển từ xây dựng căn cứ sang kiểm soát một trung tâm quan trọng. Một phong trào muốn mở rộng không chỉ cần người tham gia, mà còn cần địa bàn, hậu cần và khả năng tổ chức."
+    ], question:"Sự kiện nào đánh dấu bước mở rộng quan trọng của Tây Sơn năm 1773?", options:["Chiếm thành Quy Nhơn","Đại phá quân Xiêm","Lên ngôi Hoàng đế","Tiến ra Thăng Long"], answer:"Chiếm thành Quy Nhơn", hint:"Đó là một thành trì quan trọng ở phủ Quy Nhơn.", task:"Nhận diện bước ngoặt" },
+    { id:"letter-1776", eventId:"EVT_003", number:"03", title:"Một vương hiệu mới", subtitle:"Nguyễn Nhạc xưng Tây Sơn vương", date:"1776", category:"Chuyển biến chính trị", stamp:"LƯU", imagePlaceholder:"Thành Đồ Bàn / dấu tích thành cổ", paragraphs:[
+      "Người đọc thư cần chú ý: phong trào Tây Sơn không chỉ phát triển về mặt quân sự. Khi lực lượng và địa bàn thay đổi, cách tổ chức quyền lực cũng dần biến chuyển.",
+      "Theo bản ghi EVT_003, năm 1776 Nguyễn Nhạc tự xưng Tây Sơn vương, đồng thời phân định chức vụ cho Nguyễn Huệ và Nguyễn Lữ. Sự kiện này cho thấy bộ máy lãnh đạo đang chuyển từ tổ chức khởi nghĩa sang một hình thức quyền lực có tính chất chính thể.",
+      "Khi đọc các danh xưng như Tây Sơn vương, Bắc Bình vương hay Đông Định vương, hãy đặt chúng đúng vào thời điểm. Không nên dùng danh xưng xuất hiện ở giai đoạn sau để gọi nhân vật trong mọi sự kiện trước đó."
+    ], question:"Năm 1776, Nguyễn Nhạc xưng danh hiệu nào?", options:["Bắc Bình vương","Tây Sơn vương","Hoàng đế Quang Trung","Đông Định vương"], answer:"Tây Sơn vương", hint:"Danh hiệu này gắn trực tiếp với tên phong trào.", task:"Giải mã danh xưng" },
+    { id:"letter-1776-gd", eventId:"EVT_004", number:"04", title:"Thư từ cửa ngõ Gia Định", subtitle:"Chiến dịch Tây Sơn tiến vào phía Nam", date:"1776", category:"Chiến dịch quân sự", stamp:"KHẨN", imagePlaceholder:"Bản đồ Gia Định thế kỷ XVIII", paragraphs:[
+      "Từ căn cứ ở miền Trung, hoạt động quân sự của Tây Sơn dần hướng xuống phía Nam. Gia Định là địa bàn có ý nghĩa chiến lược, gắn với thế lực chúa Nguyễn và các tuyến giao thông đường thủy.",
+      "Bản ghi EVT_004 cho biết năm 1776, Nguyễn Lữ được giao chỉ huy lực lượng tiến vào Gia Định. Diễn biến trong dữ liệu cho thấy việc kiểm soát địa bàn có thể thay đổi nhanh chóng: lực lượng Tây Sơn chiếm được kho lương rồi rút, sau đó đối phương phản công.",
+      "Một chiến dịch không chỉ được đánh giá bằng việc chiếm giữ một địa điểm trong thời gian ngắn. Cần xem xét mục tiêu, kết quả thực tế, khả năng duy trì kiểm soát và phản ứng của các lực lượng khác."
+    ], question:"Nhân vật được giao chỉ huy chiến dịch tiến vào Gia Định năm 1776 là ai?", options:["Nguyễn Lữ","Nguyễn Ánh","Trần Quang Diệu","Vũ Văn Dũng"], answer:"Nguyễn Lữ", hint:"Đây là người em út trong ba anh em Tây Sơn.", task:"Xác định người chỉ huy" },
+    { id:"letter-1785", eventId:"EVT_009", number:"05", title:"Mật thư bên dòng sông Tiền", subtitle:"Rạch Gầm – Xoài Mút năm 1785", date:"1785", category:"Trận đánh tiêu biểu", stamp:"MẬT", imagePlaceholder:"Sơ đồ khu vực Rạch Gầm – Xoài Mút", paragraphs:[
+      "Bức thư này đưa người đọc đến vùng sông nước Nam Bộ. Năm 1785, lực lượng Tây Sơn dưới sự chỉ huy của Nguyễn Huệ đối đầu với quân Xiêm và lực lượng Nguyễn Ánh trong trận Rạch Gầm – Xoài Mút.",
+      "Dữ liệu sự kiện mô tả việc lựa chọn khúc sông từ Rạch Gầm đến Xoài Mút làm khu vực quyết chiến. Địa hình sông nước, cách bố trí lực lượng và thời điểm tiến công là những yếu tố cần được nghiên cứu khi tìm hiểu thắng lợi này.",
+      "Lưu ý khi đọc tư liệu: không nhầm đối thủ trong trận Rạch Gầm – Xoài Mút năm 1785 với quân Thanh trong chiến dịch năm 1789. Đây là hai sự kiện khác nhau, diễn ra ở những thời điểm và bối cảnh khác nhau."
+    ], question:"Đối thủ chính của quân Tây Sơn trong trận Rạch Gầm – Xoài Mút là lực lượng nào?", options:["Quân Xiêm","Quân Thanh","Quân Trịnh","Quân Pháp"], answer:"Quân Xiêm", hint:"Đây là lực lượng từ Xiêm La can thiệp vào cuộc xung đột.", task:"Phân biệt đối thủ lịch sử" },
+    { id:"letter-1786-phuxuan", eventId:"EVT_010", number:"06", title:"Lệnh báo từ Phú Xuân", subtitle:"Tây Sơn hạ thành Phú Xuân", date:"1786", category:"Tiến trình Bắc tiến", stamp:"KHẨN", imagePlaceholder:"Thành Phú Xuân / bản đồ Thuận Hóa", paragraphs:[
+      "Một bước ngoặt khác diễn ra vào năm 1786, khi lực lượng Tây Sơn tiến ra Thuận Hóa. Thành Phú Xuân giữ vị trí quan trọng trong hệ thống phòng thủ và kiểm soát khu vực phía nam sông Gianh.",
+      "Theo dữ liệu EVT_010, Nguyễn Huệ chỉ huy quân Tây Sơn tiến đánh và hạ thành Phú Xuân trong tháng 6 năm 1786. Kết quả là lực lượng Tây Sơn làm chủ Thuận Hóa, tạo bàn đạp cho những diễn biến tiếp theo ở Bắc Hà.",
+      "Khi nghiên cứu sự kiện này, hãy chú ý mối liên hệ giữa địa bàn Phú Xuân, cục diện Đàng Trong và quyết định tiến quân ra Bắc. Một sự kiện quân sự thường tạo ra hệ quả chính trị vượt xa phạm vi của trận đánh."
+    ], question:"Thành nào được quân Tây Sơn hạ vào tháng 6 năm 1786?", options:["Thành Quy Nhơn","Thành Phú Xuân","Thành Gia Định","Thành Thăng Long"], answer:"Thành Phú Xuân", hint:"Đây là kinh đô cũ của các chúa Nguyễn ở Đàng Trong.", task:"Xác định địa điểm" },
+    { id:"letter-1786-bac", eventId:"EVT_011", number:"07", title:"Tin tức từ Bắc Hà", subtitle:"Nguyễn Huệ tiến ra Thăng Long", date:"1786", category:"Biến chuyển chính trị", stamp:"LƯU", imagePlaceholder:"Bản đồ đường tiến quân ra Bắc", paragraphs:[
+      "Sau khi làm chủ Phú Xuân, quân Tây Sơn tiếp tục tiến ra Bắc Hà. Đây là vùng đất nằm dưới quyền kiểm soát của chúa Trịnh, trong khi danh nghĩa nhà Lê vẫn tồn tại.",
+      "Bản ghi EVT_011 mô tả cuộc tiến quân của Nguyễn Huệ năm 1786 với danh nghĩa “Phò Lê diệt Trịnh”. Quân Tây Sơn đánh bại lực lượng chúa Trịnh và tiến vào Thăng Long, làm thay đổi sâu sắc cục diện chính trị Đàng Ngoài.",
+      "Cụm từ “Phò Lê diệt Trịnh” gắn với chiến dịch năm 1786 trong dữ liệu sự kiện. Không nên đưa cụm từ này ngược về thời điểm khởi nghĩa năm 1771, bởi bối cảnh và mục tiêu chính trị ở hai giai đoạn không giống nhau."
+    ], question:"Danh nghĩa Nguyễn Huệ sử dụng trong cuộc tiến quân ra Bắc năm 1786 là gì?", options:["Phò Lê diệt Trịnh","Phò Nguyễn diệt Xiêm","Bình định Gia Định","Diệt Thanh phục Lê"], answer:"Phò Lê diệt Trịnh", hint:"Cụm từ gồm hai vế: ủng hộ nhà Lê và lật đổ họ Trịnh.", task:"Đọc hiểu khẩu hiệu chính trị" },
+    { id:"letter-1789", eventId:"EVT_016", number:"08", title:"Bức thư mùa xuân Kỷ Dậu", subtitle:"Ngọc Hồi – Đống Đa năm 1789", date:"1789", category:"Bảo vệ độc lập", stamp:"MẬT", imagePlaceholder:"Sơ đồ chiến dịch Ngọc Hồi – Đống Đa", paragraphs:[
+      "Mùa xuân năm Kỷ Dậu 1789 là một dấu mốc đặc biệt trong lịch sử Việt Nam. Sau khi quân Thanh tiến vào Thăng Long, Nguyễn Huệ lên ngôi Hoàng đế, lấy niên hiệu Quang Trung và tổ chức cuộc tiến quân ra Bắc.",
+      "Dữ liệu EVT_016 ghi nhận trận Ngọc Hồi – Đống Đa diễn ra ngày 30 tháng 1 năm 1789. Các hướng tiến công tại Ngọc Hồi và Đống Đa góp phần đánh bại lực lượng Thanh, mở đường để Quang Trung tiến vào Thăng Long.",
+      "Để hiểu chiến thắng, cần đặt nó trong toàn bộ chiến dịch: tình hình trước khi xuất quân, quá trình tổ chức lực lượng, các trận đánh và kết quả chính trị – quân sự. Không nên chỉ ghi nhớ một địa danh hoặc một con số tách rời."
+    ], question:"Trận Ngọc Hồi – Đống Đa gắn với năm nào?", options:["1785","1786","1789","1792"], answer:"1789", hint:"Đó là năm Kỷ Dậu, mùa xuân Quang Trung đại phá quân Thanh.", task:"Xác định niên đại" },
+    { id:"letter-1789-policy", eventId:"EVT_017", number:"09", title:"Chiếu thư về ruộng đồng", subtitle:"Chính sách khuyến nông năm 1789", date:"1789", category:"Đời sống và cải cách", stamp:"LƯU", imagePlaceholder:"Tranh tư liệu về sản xuất nông nghiệp", paragraphs:[
+      "Sau chiến tranh, một trong những nhiệm vụ cấp thiết của chính quyền là khôi phục đời sống và sản xuất. Ruộng đất bị bỏ hoang, dân lưu tán và tình trạng thiếu ổn định kéo dài khiến việc phục hồi nông nghiệp trở thành vấn đề quan trọng.",
+      "Bản ghi EVT_017 cho biết năm 1789, Quang Trung ban hành Chiếu khuyến nông, kêu gọi dân lưu tán trở về quê khai khẩn ruộng đất và ổn định sản xuất. Đây là nội dung cho thấy hoạt động của triều Tây Sơn không chỉ giới hạn trong lĩnh vực quân sự.",
+      "Khi đánh giá một chính sách, cần phân biệt mục tiêu được nêu ra với kết quả thực hiện trên thực tế. Hồ sơ hiện tóm tắt mục tiêu và ý nghĩa của chiếu, chưa cung cấp đủ dữ liệu để định lượng mức độ phục hồi sản xuất."
+    ], question:"Chính sách nào được ban hành nhằm khuyến khích phục hồi nông nghiệp năm 1789?", options:["Chiếu khuyến nông","Chiếu dời đô","Hịch tướng sĩ","Luật Hồng Đức"], answer:"Chiếu khuyến nông", hint:"Tên chính sách nói trực tiếp đến việc khuyến khích sản xuất nông nghiệp.", task:"Nhận diện chính sách" },
+    { id:"letter-1792", eventId:"EVT_018", number:"10", title:"Tin buồn từ Phú Xuân", subtitle:"Quang Trung qua đời năm 1792", date:"1792", category:"Bước ngoặt triều đại", stamp:"LƯU", imagePlaceholder:"Kinh thành Phú Xuân cuối thế kỷ XVIII", paragraphs:[
+      "Lịch sử của một triều đại không chỉ được tạo nên bởi những chiến thắng. Sự chuyển giao quyền lực, tuổi tác của người kế vị và những thay đổi trong nội bộ triều đình cũng có thể tác động sâu sắc đến vận mệnh quốc gia.",
+      "Dữ liệu EVT_018 ghi nhận Hoàng đế Quang Trung qua đời ngày 16 tháng 9 năm 1792. Thái tử Quang Toản nối ngôi, lấy niên hiệu Cảnh Thịnh. Bản ghi cũng đề cập vai trò ngày càng lớn của Bùi Đắc Tuyên trong triều đình.",
+      "Đây là một bước ngoặt cần được nghiên cứu thận trọng. Không nên giải thích toàn bộ quá trình suy yếu của Tây Sơn chỉ bằng một nguyên nhân; cần xem xét cả các biến động nội bộ, tình hình quân sự và tương quan lực lượng trong những năm tiếp theo."
+    ], question:"Quang Trung qua đời vào năm nào?", options:["1789","1792","1795","1801"], answer:"1792", hint:"Sự kiện diễn ra vào cuối thế kỷ XVIII, trước biến loạn nội bộ năm 1795.", task:"Xác định bước ngoặt triều đại" }
+  ]
 };
