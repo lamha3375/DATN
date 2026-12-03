@@ -1,4 +1,3 @@
-
 import logging
 
 from fastapi import APIRouter, HTTPException
@@ -17,7 +16,6 @@ logger = logging.getLogger(__name__)
 
 @router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest):
-
     query = request.query.strip()
 
     if not query:
@@ -40,18 +38,15 @@ def chat(request: ChatRequest):
             answer=answer["answer"],
             sources=answer["sources"],
             has_sufficient_context=answer["has_sufficient_context"],
+            is_history_related=answer.get("is_history_related", True),
             metadata=result["metadata"]
         )
 
     except ValueError as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=str(exc)
-        )
+        raise HTTPException(status_code=400, detail=str(exc))
 
     except Exception:
         logger.exception("Lỗi khi xử lý yêu cầu Chat")
-
         raise HTTPException(
             status_code=502,
             detail="Không thể xử lý câu hỏi hiện tại. Vui lòng thử lại."
