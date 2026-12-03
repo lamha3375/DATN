@@ -388,10 +388,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (envelope) { envelope.classList.add("is-opening"); window.setTimeout(() => openLetter(envelope.dataset.letterOpen), 420); }
   });
   $("letterModal").addEventListener("click", event => {
-    if (event.target.closest("[data-letter-close]") || event.target === $("letterModal")) closeLetterModal();
-    const answer = event.target.closest("[data-letter-answer]");
-    if (answer && !answer.disabled) handleLetterAnswer(answer.dataset.letterAnswer);
-    if (event.target.closest("#letterHint")) { $("letterHintText").hidden = !$("letterHintText").hidden; $("letterHint").textContent = $("letterHintText").hidden ? "Xem gợi ý" : "Ẩn gợi ý"; }
+    if (event.target.closest("[data-letter-close]")) closeLetterModal();
+    if (event.target === $("letterModal") && $("letterModal").dataset.solved === "true") closeLetterModal();
+    if (event.target.closest("#letterAnswerSubmit")) handleLetterAnswer();
+    if (event.target.closest("#letterHint")) { $("letterHintText").hidden = !$("letterHintText").hidden; $("letterHint").textContent = $("letterHintText").hidden ? "Mở một manh mối" : "Ẩn manh mối"; }
   });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("letterModal").hidden && $("letterModal").dataset.solved === "true") closeLetterModal(); if (event.key === "Enter" && !$("letterModal").hidden && $("letterModal").dataset.solved !== "true" && event.target.id === "letterAnswerInput") handleLetterAnswer(); });
 
