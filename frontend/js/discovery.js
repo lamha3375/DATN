@@ -34,10 +34,10 @@ document.addEventListener("DOMContentLoaded", () => {
         missions: Array.isArray(saved.missions) ? saved.missions : [],
         visited: Array.isArray(saved.visited) ? saved.visited : [],
         caseStage: Number.isInteger(saved.caseStage) ? Math.min(4, Math.max(0, saved.caseStage)) : 0,
-        lettersCompleted: Array.isArray(saved.lettersCompleted) ? saved.lettersCompleted : []
+        lettersCompleted: Array.isArray(saved.lettersCompleted) ? saved.lettersCompleted : [],\n        pendingLetter: typeof saved.pendingLetter === "string" ? saved.pendingLetter : ""
       };
     } catch {
-      return { missions: [], visited: [], caseStage: 0, lettersCompleted: [] };
+      return { missions: [], visited: [], caseStage: 0, lettersCompleted: [], pendingLetter: "" };
     }
   }
 
@@ -404,7 +404,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("resetProgress").addEventListener("click", () => {
     if (!window.confirm("Bạn có chắc muốn xóa toàn bộ tiến độ đã lưu trên trình duyệt này?")) return;
-    state.progress = { missions: [], visited: [], caseStage: 0, lettersCompleted: [] };
+    state.progress = { missions: [], visited: [], caseStage: 0, lettersCompleted: [], pendingLetter: "" };
     try { localStorage.removeItem(STORAGE_KEY); } catch (error) {
       console.warn("[Discovery] Không thể xóa tiến độ:", error);
     }
