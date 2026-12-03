@@ -88,6 +88,13 @@
                 </button>
             </div>
 
+            <div class="sidebar-library-entry">
+                <button class="sidebar-library-btn" id="openLibraryBtn" type="button">
+                    <i class="bi bi-journal-bookmark"></i>
+                    <span>Kho tài liệu tham khảo</span>
+                </button>
+            </div>
+
             <div class="sidebar-history">
                 <div class="sidebar-section-title">
                     <span>LỊCH SỬ TRÒ CHUYỆN</span>
@@ -114,6 +121,16 @@
             </div>
         </aside>
 
+        <!-- RAIL HIỆN KHI SIDEBAR THU GỌN -->
+        <div class="chat-sidebar-rail" id="chatSidebarRail">
+            <button type="button" class="rail-chat-mark" aria-label="Thanh bên đã thu gọn" tabindex="-1">
+                <i class="bi bi-chat-left-text"></i>
+            </button>
+            <button type="button" class="rail-expand-btn" id="railExpandBtn"
+                    aria-label="Mở thanh bên" title="Mở thanh bên">
+                <i class="bi bi-layout-sidebar"></i>
+            </button>
+        </div>
 
         <!-- MAIN CHAT -->
         <section class="chat-main">
@@ -145,6 +162,26 @@
                 </a>
             </header>
 
+
+            <!-- KHO TÀI LIỆU THAM KHẢO -->
+            <section class="chat-library-panel" id="chatLibraryPanel" aria-label="Kho tài liệu tham khảo" hidden>
+                <div class="library-panel-header">
+                    <div>
+                        <span class="library-eyebrow">TÂY SƠN SỬ KÝ</span>
+                        <h2><i class="bi bi-journal-bookmark"></i> Kho tài liệu tham khảo</h2>
+                        <p>Danh mục tài liệu lịch sử được sử dụng trong hệ thống.</p>
+                    </div>
+                    <button type="button" class="library-close-btn" id="closeLibraryBtn" aria-label="Đóng kho tài liệu">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="library-search-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="librarySearch" placeholder="Tìm theo tên tài liệu, tác giả..." aria-label="Tìm tài liệu">
+                </div>
+                <div class="library-status" id="libraryStatus">Đang tải danh mục tài liệu...</div>
+                <div class="library-list" id="libraryList"></div>
+            </section>
 
             <!-- CONVERSATION -->
             <div class="chat-conversation" id="chatMessages">
