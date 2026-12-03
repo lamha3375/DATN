@@ -78,7 +78,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         function flushParagraph() {
             if (!paragraph.length) return;
-
             const p = document.createElement("p");
             safeInline(p, paragraph.join(" "));
             parent.appendChild(p);
@@ -92,12 +91,27 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        lines.forEach(line => {
+        lines.forEach((line, index) => {
             const value = line.trim();
 
             if (!value) {
                 flushParagraph();
+
+                // Giữ cùng một danh sách đánh số qua dòng trống,
+                // tránh mỗi mục lại bắt đầu từ số 1.
+                const next = (lines[index + 1] || "").trim();
+                if (!/^\d+[.)]\s+/.test(next)) flushList();
+                return;
+            }
+
+            const heading = value.match(/^(#{1,6})\s+(.+)$/);
+            if (heading) {
+                flushParagraph();
                 flushList();
+                const level = Math.min(6, heading[1].length);
+                const element = document.createElement("h" + level);
+                safeInline(element, heading[2].replace(/\s+#+\s*$/, ""));
+                parent.appendChild(element);
                 return;
             }
 
@@ -106,7 +120,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (unordered || ordered) {
                 flushParagraph();
-
                 const tag = unordered ? "ul" : "ol";
 
                 if (!list || list.tagName.toLowerCase() !== tag) {
@@ -127,7 +140,6 @@ document.addEventListener("DOMContentLoaded", () => {
         flushParagraph();
         flushList();
     }
-
 
     /* ---------- SOURCES ---------- */
 
@@ -239,9 +251,11 @@ document.addEventListener("DOMContentLoaded", () => {
         content.append(name, bubble, time);
 
         if (!isUser) {
-            renderSources(content, message.sources);
+            if (message.isHistoryRelated !== false) {
+                renderSources(content, message.sources);
+            }
 
-            if (message.sufficient === false) {
+            if (message.isHistoryRelated !== false && message.sufficient === false) {
                 const warning = document.createElement("div");
                 warning.className = "context-warning";
                 warning.textContent =
@@ -446,6 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 content: result.answer,
                 sources: result.sources,
                 sufficient: result.sufficient,
+                isHistoryRelated: result.isHistoryRelated,
                 createdAt: new Date().toISOString()
             };
 

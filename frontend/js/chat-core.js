@@ -1,4 +1,3 @@
-
 /* =========================================
    TAY SON CHAT CORE
    Shared conversation storage + API
@@ -10,10 +9,7 @@
 
     function readConversations() {
         try {
-            const data = JSON.parse(
-                localStorage.getItem(STORAGE_KEY) || "[]"
-            );
-
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
             return Array.isArray(data) ? data : [];
         } catch {
             return [];
@@ -21,14 +17,8 @@
     }
 
     function writeConversations(conversations) {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(conversations)
-        );
-
-        window.dispatchEvent(
-            new CustomEvent("tay-son-chat-updated")
-        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+        window.dispatchEvent(new CustomEvent("tay-son-chat-updated"));
     }
 
     function createConversation() {
@@ -39,13 +29,10 @@
             updatedAt: new Date().toISOString(),
             messages: []
         };
-
         const conversations = readConversations();
         conversations.unshift(conversation);
-
         writeConversations(conversations);
         setCurrentId(conversation.id);
-
         return conversation;
     }
 
@@ -55,12 +42,9 @@
 
     function setCurrentId(id) {
         localStorage.setItem(CURRENT_KEY, id);
-
-        window.dispatchEvent(
-            new CustomEvent("tay-son-chat-current-changed", {
-                detail: { id }
-            })
-        );
+        window.dispatchEvent(new CustomEvent("tay-son-chat-current-changed", {
+            detail: { id }
+        }));
     }
 
     function getConversation(id) {
@@ -79,20 +63,14 @@
     function updateConversation(id, updater) {
         const conversations = readConversations();
         const index = conversations.findIndex(item => item.id === id);
-
         if (index === -1) return null;
 
         const conversation = conversations[index];
-
         updater(conversation);
-
         conversation.updatedAt = new Date().toISOString();
-
         conversations.splice(index, 1);
         conversations.unshift(conversation);
-
         writeConversations(conversations);
-
         return conversation;
     }
 
@@ -103,6 +81,7 @@
                 content: message.content,
                 sources: message.sources || [],
                 sufficient: message.sufficient,
+                isHistoryRelated: message.isHistoryRelated,
                 createdAt: new Date().toISOString()
             });
 
@@ -110,37 +89,27 @@
                 conversation.title === "Cuộc trò chuyện mới" &&
                 message.role === "user"
             ) {
-                conversation.title =
-                    message.content.length > 42
-                        ? message.content.slice(0, 42) + "..."
-                        : message.content;
+                conversation.title = message.content.length > 42
+                    ? message.content.slice(0, 42) + "..."
+                    : message.content;
             }
         });
     }
 
     function deleteConversation(id) {
-        const conversations = readConversations().filter(
-            item => item.id !== id
-        );
-
+        const conversations = readConversations().filter(item => item.id !== id);
         writeConversations(conversations);
 
         if (getCurrentId() === id) {
-            if (conversations.length) {
-                setCurrentId(conversations[0].id);
-            } else {
-                localStorage.removeItem(CURRENT_KEY);
-            }
+            if (conversations.length) setCurrentId(conversations[0].id);
+            else localStorage.removeItem(CURRENT_KEY);
         }
     }
 
     function clearAll() {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(CURRENT_KEY);
-
-        window.dispatchEvent(
-            new CustomEvent("tay-son-chat-updated")
-        );
+        window.dispatchEvent(new CustomEvent("tay-son-chat-updated"));
     }
 
 
@@ -149,6 +118,17 @@ async function ask(question) {
         throw new Error("Không tìm thấy ApiClient. Kiểm tra api.js.");
     }
 
+        const answer = data?.answer ?? data?.response ?? data?.message ?? "";
+        if (!answer) {
+            throw new Error("Backend chưa trả về nội dung câu trả lời.");
+        }
+
+        return {
+            answer: typeof answer === "string" ? answer : String(answer),
+            sources: data?.sources ?? data?.source_documents ?? data?.metadata?.sources ?? [],
+            sufficient: data?.has_sufficient_context ?? data?.metadata?.has_sufficient_context,
+            isHistoryRelated: data?.is_history_related ?? true
+        };
     const data = await ApiClient.post("/api/v1/chat", {
         query: question,
         vector_top_k: 5,

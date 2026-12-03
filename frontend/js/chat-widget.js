@@ -187,7 +187,48 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const bubble = document.createElement("div");
         bubble.className = "widget-message-bubble";
-        bubble.textContent = message.content || "";
+
+        // Render Markdown cơ bản an toàn bằng text nodes, không dùng innerHTML.
+        const lines = String(message.content || "").replace(/\r/g, "").split("\n");
+        let list = null;
+
+        lines.forEach((raw, index) => {
+            const line = raw.trim();
+            if (!line) {
+                const next = (lines[index + 1] || "").trim();
+                if (!/^\d+[.)]\s+/.test(next)) list = null;
+                return;
+            }
+
+            const heading = line.match(/^(#{1,6})\s+(.+)$/);
+            if (heading) {
+                list = null;
+                const h = document.createElement("strong");
+                h.textContent = heading[2];
+                bubble.appendChild(h);
+                bubble.appendChild(document.createElement("br"));
+                return;
+            }
+
+            const ordered = line.match(/^\d+[.)]\s+(.+)$/);
+            const unordered = line.match(/^[-*]\s+(.+)$/);
+            if (ordered || unordered) {
+                const tag = ordered ? "ol" : "ul";
+                if (!list || list.tagName.toLowerCase() !== tag) {
+                    list = document.createElement(tag);
+                    bubble.appendChild(list);
+                }
+                const li = document.createElement("li");
+                li.textContent = (ordered || unordered)[1];
+                list.appendChild(li);
+                return;
+            }
+
+            list = null;
+            const p = document.createElement("p");
+            p.textContent = line;
+            bubble.appendChild(p);
+        });
 
         const time = document.createElement("div");
         time.className = "widget-message-time";
@@ -285,7 +326,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 role: "assistant",
                 content: result.answer,
                 sources: result.sources,
-                sufficient: result.sufficient
+                sufficient: result.sufficient,
+                isHistoryRelated: result.isHistoryRelated
             });
 
             renderHistory();
