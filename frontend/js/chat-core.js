@@ -143,41 +143,61 @@
         );
     }
 
-    async function ask(question) {
-        if (!window.ApiClient) {
-            throw new Error("Không tìm thấy ApiClient. Kiểm tra api.js.");
-        }
 
-        const data = await ApiClient.post("/api/v1/chat", {
-            query: question,
-            vector_top_k: 5,
-            graph_top_k: 5
-        });
-
-        const answer =
-            data?.answer ??
-            data?.response ??
-            data?.message ??
-            "";
-
-        if (!answer) {
-            throw new Error("Backend chưa trả về nội dung câu trả lời.");
-        }
-
-        return {
-            answer: typeof answer === "string"
-                ? answer
-                : String(answer),
-            sources:
-                data?.sources ??
-                data?.source_documents ??
-                data?.metadata?.sources ??
-                [],
-            sufficient:
-                data?.has_sufficient_context ??
-                data?.metadata?.has_sufficient_context
-        };
+async function ask(question) {
+    if (!window.ApiClient) {
+        throw new Error("Không tìm thấy ApiClient. Kiểm tra api.js.");
     }
+
+    const data = await ApiClient.post("/api/v1/chat", {
+        query: question,
+        vector_top_k: 5,
+        graph_top_k: 5
+    });
+
+    const payload = data?.data ?? data?.result ?? data;
+
+    const rawAnswer =
+        payload?.answer ??
+        payload?.response ??
+        payload?.message ??
+        data?.answer ??
+        data?.response ??
+        data?.message;
+
+    const answer = typeof rawAnswer === "string"
+        ? rawAnswer.trim()
+        : "";
+
+    if (!answer) {
+        console.error("[TaySonChat] Response không có answer hợp lệ:", data);
+
+        throw new Error(
+            "Không đọc được nội dung câu trả lời từ Backend. Vui lòng kiểm tra Console."
+        );
+    }
+
+    const sources =
+        payload?.sources ??
+        payload?.source_documents ??
+        data?.sources ??
+        data?.source_documents ??
+        data?.metadata?.sources ??
+        [];
+
+    const sufficient =
+        payload?.has_sufficient_context ??
+        data?.has_sufficient_context ??
+        payload?.metadata?.has_sufficient_context ??
+        data?.metadata?.has_sufficient_context;
+
+    return {
+        answer,
+        sources: Array.isArray(sources) ? sources : [],
+        sufficient
+    };
+}
+
 
     window.TaySonChat = {
         readConversations,
