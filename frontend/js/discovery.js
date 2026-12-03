@@ -309,7 +309,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ).length;
     const eventTotal = state.events.length;
     const missionRatio = missionTotal ? missionCount / missionTotal : 0;
-    const journalRatio = eventTotal ? visitedCount / eventTotal : 0;
+    const journalGoal = Math.min(5, eventTotal);
+    const journalRatio = journalGoal ? Math.min(visitedCount, journalGoal) / journalGoal : 0;
     const percent = Math.round(((missionRatio + journalRatio) / 2) * 100);
 
     $("missionProgress").textContent = missionCount + "/" + missionTotal;
@@ -363,6 +364,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (state.selectedEventId) selectJournalEvent(state.selectedEventId);
     updateProgressViews();
   });
+
+  const requestedTab = new URLSearchParams(window.location.search).get("tab");
+  const requestedTabMap = {
+    mission: "missionPanel",
+    journal: "journalPanel",
+    record: "recordPanel"
+  };
+  const requestedPanel = requestedTabMap[requestedTab];
+  if (requestedPanel) {
+    document.querySelector('.discovery-tab[data-panel="' + requestedPanel + '"]')?.click();
+  }
 
   loadEvents().catch(error => {
     console.error("[Discovery] Không thể tải dữ liệu:", error);
