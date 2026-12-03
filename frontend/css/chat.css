@@ -910,3 +910,85 @@
         font-size: 8px;
     }
 }
+
+
+/* =========================================
+   INDEPENDENT SCROLL AREAS
+   Sidebar history and conversation scroll separately.
+========================================= */
+
+.chat-page-body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.chat-page-body > .site-navbar {
+    flex: 0 0 auto;
+}
+
+.chat-page-body > .chat-app {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.chat-sidebar {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.sidebar-top,
+.sidebar-bottom {
+    flex-shrink: 0;
+}
+
+.sidebar-history {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.chat-main {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.chat-main-header,
+.chat-composer-area {
+    flex-shrink: 0;
+}
+
+.chat-conversation {
+    flex: 1 1 auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+}
+
+.chat-composer-area {
+    position: relative;
+}
+
+/* Keep the mobile sidebar inside the fixed chat viewport. */
+@media (max-width: 767.98px) {
+    .chat-page-body > .chat-app {
+        min-height: 0;
+    }
+
+    .chat-sidebar {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .chat-main {
+        min-height: 0;
+    }
+}
