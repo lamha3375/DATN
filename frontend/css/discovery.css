@@ -174,3 +174,14 @@
 @media (max-width: 420px) {
   .mission-choices { grid-template-columns: 1fr; }
 }
+
+.discovery-home-section { background: #f0ece3; }
+.discovery-home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.discovery-home-card { display: flex; flex-direction: column; gap: 9px; min-height: 158px; padding: 22px 23px; border: 1px solid #e2d9ca; background: #fffefa; color: #30291f; text-decoration: none; transition: border-color .18s, transform .18s; }
+.discovery-home-card:hover { border-color: #b18a4a; color: #30291f; transform: translateY(-3px); }
+.discovery-home-index { color: #a8895c; font: 700 22px 'Playfair Display', Georgia, serif; }
+.discovery-home-card strong { font: 700 17px 'Playfair Display', Georgia, serif; }
+.discovery-home-card > span:last-child { color: #7b7468; font-size: 11px; line-height: 1.8; }
+.mission-hint { margin-top: 12px; padding: 7px 0; border: 0; border-bottom: 1px solid #cfc2b0; background: transparent; color: #806b51; font: 600 10px 'Be Vietnam Pro', sans-serif; }
+.mission-hint:hover { color: #9f3328; }
+@media (max-width: 767.98px) { .discovery-home-grid { grid-template-columns: 1fr; } }
