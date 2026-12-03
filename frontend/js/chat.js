@@ -141,81 +141,6 @@ document.addEventListener("DOMContentLoaded", () => {
         flushList();
     }
 
-    /* ---------- SOURCES ---------- */
-
-    function sourceTitle(source) {
-        return source.source_title ||
-            source.document_title ||
-            source.title ||
-            source.document_name ||
-            source.file_name ||
-            source.name ||
-            "Tài liệu lịch sử";
-    }
-
-    function sourceDetail(source) {
-        const values = [];
-
-        const page = source.page_number ?? source.page ?? source.page_index;
-
-        if (page !== undefined && page !== null && page !== "") {
-            values.push(`Trang ${page}`);
-        }
-
-        if (source.author) values.push(source.author);
-        if (source.year) values.push(source.year);
-
-        return values.join(" · ");
-    }
-
-    function renderSources(parent, sources) {
-        if (!Array.isArray(sources) || !sources.length) return;
-
-        const section = document.createElement("div");
-        section.className = "message-sources";
-
-        const heading = document.createElement("div");
-        heading.className = "sources-heading";
-        heading.innerHTML = '<i class="bi bi-journal-bookmark"></i><span>Nguồn tài liệu tham khảo</span>';
-        section.appendChild(heading);
-
-        sources.forEach(source => {
-            if (!source || typeof source !== "object") return;
-
-            const item = document.createElement("div");
-            item.className = "source-item";
-
-            const icon = document.createElement("i");
-            icon.className = "bi bi-file-earmark-text";
-
-            const info = document.createElement("div");
-            info.className = "source-info";
-
-            const title = document.createElement("span");
-            title.className = "source-title";
-            title.textContent = sourceTitle(source);
-
-            info.appendChild(title);
-
-            const detailText = sourceDetail(source);
-
-            if (detailText) {
-                const detail = document.createElement("span");
-                detail.className = "source-detail";
-                detail.textContent = detailText;
-                info.appendChild(detail);
-            }
-
-            item.append(icon, info);
-            section.appendChild(item);
-        });
-
-        if (section.children.length > 1) {
-            parent.appendChild(section);
-        }
-    }
-
-
     /* ---------- MESSAGE RENDERING ---------- */
 
     function renderMessage(message) {
@@ -251,9 +176,6 @@ document.addEventListener("DOMContentLoaded", () => {
         content.append(name, bubble, time);
 
         if (!isUser) {
-            if (message.isHistoryRelated !== false) {
-                renderSources(content, message.sources);
-            }
 
             if (message.isHistoryRelated !== false && message.sufficient === false) {
                 const warning = document.createElement("div");
