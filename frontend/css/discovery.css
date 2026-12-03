@@ -413,3 +413,37 @@ body.letter-modal-open { overflow:hidden; }
   .letter-envelope:nth-child(n) { animation: none; transition: none; }
   .envelope-flap,.envelope-paper,.letter-modal,.letter-modal-dialog { transition: none; }
 }
+
+
+/* Letter answer flow: readable handwriting and mandatory decoding */
+.letter-handwriting {
+  font-family: 'Itim', cursive;
+  font-size: 19px;
+  line-height: 1.95;
+  color: #493d30;
+}
+.letter-handwriting p { margin: 0 0 15px; text-align: justify; text-justify: inter-word; }
+.letter-handwriting .letter-salutation { margin-bottom: 22px; font-size: 21px; }
+.letter-handwriting .letter-signature { margin-top: 28px; text-align: right; }
+.letter-answer-label { display:block; margin:18px 0 8px; color:#66543e; font-size:12px; font-weight:700; }
+.letter-answer-entry { display:flex; gap:9px; }
+.letter-answer-entry input {
+  flex:1; min-width:0; min-height:44px; padding:10px 13px;
+  border:1px solid #d9cdbb; border-radius:2px; outline:none;
+  background:#fffefa; color:#40382e; font:400 13px 'Be Vietnam Pro',sans-serif;
+}
+.letter-answer-entry input:focus { border-color:#a77b43; box-shadow:0 0 0 3px rgba(167,123,67,.12); }
+.letter-answer-entry button {
+  flex:0 0 auto; padding:10px 17px; border:1px solid #8e3027;
+  background:#8e3027; color:#fffaf1; font:600 11px 'Be Vietnam Pro',sans-serif;
+}
+.letter-answer-entry button:hover:not(:disabled) { background:#74271f; }
+.letter-answer-entry button:disabled { opacity:.55; cursor:default; }
+.letter-lock-note { margin:12px 0 0; color:#8a765b; font-size:10px; line-height:1.8; }
+.letter-modal-close[hidden] { display:none !important; }
+.letter-feedback.is-error { color:#9f3328; }
+@media(max-width:575.98px) {
+  .letter-handwriting { font-size:17px; line-height:1.9; }
+  .letter-answer-entry { flex-direction:column; }
+  .letter-answer-entry button { min-height:42px; }
+}
