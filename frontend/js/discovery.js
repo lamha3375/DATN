@@ -259,14 +259,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const JOURNAL_VIEWPOINTS = {
-    resident: { label: "Người dân vùng Tây Sơn", note: "Góc nhìn mô phỏng của một người dân sống trong bối cảnh lịch sử này." },
-    soldier: { label: "Người lính trong nghĩa quân", note: "Góc nhìn mô phỏng của một người lính; không phải lời kể của nhân chứng có thật." },
-    trader: { label: "Người buôn bán", note: "Góc nhìn mô phỏng về đời sống và việc giao thương trong thời kỳ biến động." },
-    recorder: { label: "Người ghi chép sự kiện", note: "Góc nhìn của người tổng hợp và ghi chép; nội dung lịch sử vẫn dựa trên dữ liệu sự kiện." }
+    resident: { label: "Người dân vùng Tây Sơn", note: "Lăng kính đọc: chú ý đời sống thường nhật, tác động của biến động và tình cảnh cư dân địa phương." },
+    soldier: { label: "Người lính trong nghĩa quân", note: "Lăng kính đọc: chú ý lực lượng tham gia, diễn biến quân sự và kết quả của sự kiện; không giả lập lời chứng cá nhân." },
+    trader: { label: "Người buôn bán", note: "Lăng kính đọc: chú ý đường giao thương, địa bàn, nguồn hàng và ảnh hưởng của chiến sự đến việc buôn bán." },
+    recorder: { label: "Người ghi chép sự kiện", note: "Lăng kính đọc: ưu tiên mốc thời gian, nhân vật, địa điểm và đối chiếu dữ kiện lịch sử." }
   };
 
   function journalImage(event) {
-    return event?.imageUrl || event?.image_url || event?.image || event?.thumbnail || "";
+    const value = event?.imageUrl || event?.image_url || event?.image || event?.thumbnail || "";
+    return typeof value === "string" ? value : "";
   }
 
   function journalQuestion(event) {
@@ -300,7 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (questions[year]) return questions[year];
     const years = [...new Set(state.events.map(eventYear).filter(value => value !== "Chưa rõ năm"))];
     const nearby = years.filter(value => value !== year).slice(0, 3);
-    const options = [...new Set([year, ...nearby])].sort(() => 0.5 - 0.5);
+    const options = [...new Set([year, ...nearby])];
     return {
       prompt: "Sự kiện đang đọc được ghi nhận vào năm nào?",
       options: options.length >= 2 ? options : [year, String(Number(year) - 1), String(Number(year) + 1)],
