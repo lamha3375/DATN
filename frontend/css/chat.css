@@ -1424,3 +1424,29 @@ body.chat-page-body > .chat-app {
         padding-left: 53px;
     }
 }
+
+
+.sidebar-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 17px;
+}
+
+.sidebar-topbar .sidebar-brand {
+    min-width: 0;
+    margin: 0;
+}
+
+.sidebar-topbar .sidebar-toggle {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border-color: #e8dfd2;
+    background: rgba(255, 253, 248, 0.65);
+}
+
+.sidebar-topbar .sidebar-toggle:hover {
+    background: #fffdf8;
+}
