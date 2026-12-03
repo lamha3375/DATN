@@ -1,41 +1,22 @@
 document.addEventListener("DOMContentLoaded", () => {
   const STORAGE_KEY = "tay-son-su-ky.discovery-progress.v1";
 
-  const missions = [
-    {
-      id: "mission-1771",
-      eventId: "EVT_001",
-      title: "Bức thư mở đầu",
-      question: "Phong trào Tây Sơn bùng nổ vào năm nào?",
-      choices: ["1769", "1771", "1773", "1785"],
-      answer: "1771",
-      hint: "Hãy tìm mốc mở đầu phong trào trong giai đoạn 1771–1802.",
-      evidence: "Năm 1771, ba anh em nhà Tây Sơn dựng cờ khởi nghĩa và lập căn cứ ở Tây Sơn Thượng đạo.",
-      source: "Lịch sử Việt Nam – Tập 4, tr. 331, 335, 391; Quang Trung – Anh hùng dân tộc, tr. 27–28."
-    },
-    {
-      id: "mission-1785",
-      eventId: "EVT_009",
-      title: "Dấu mốc trên sông Tiền",
-      question: "Nhân vật nào chỉ huy quân Tây Sơn trong sự kiện Rạch Gầm – Xoài Mút?",
-      choices: ["Nguyễn Nhạc", "Nguyễn Huệ", "Nguyễn Lữ", "Nguyễn Quang Toản"],
-      answer: "Nguyễn Huệ",
-      hint: "Đây là người sau này lên ngôi hoàng đế với niên hiệu Quang Trung.",
-      evidence: "Dữ liệu sự kiện EVT_009 ghi nhận Nguyễn Huệ là nhân vật chỉ huy quân Tây Sơn trong trận Rạch Gầm – Xoài Mút.",
-      source: "Quang Trung – Anh hùng dân tộc (1788–1792), tr. 27–168; Đại Nam thực lục – Tập một, Tiền biên, tr. 177–191."
-    },
-    {
-      id: "mission-1789",
-      eventId: "EVT_016",
-      title: "Mùa xuân Kỷ Dậu",
-      question: "Trận Ngọc Hồi – Đống Đa gắn với năm dương lịch nào?",
-      choices: ["1785", "1788", "1789", "1792"],
-      answer: "1789",
-      hint: "Sự kiện diễn ra vào mồng 5 Tết Kỷ Dậu.",
-      evidence: "Dữ liệu sự kiện EVT_016 ghi nhận trận Ngọc Hồi – Đống Đa diễn ra ngày 30/01/1789.",
-      source: "Quang Trung – Anh hùng dân tộc, tr. 127–132, 155–156; Đại Nam thực lục – Tập một, tr. 155–156."
-    }
-  ];
+  // Hồ sơ mẫu được xây dựng từ EVT_001 và các dòng ánh xạ trong CSV/Event_Sources.csv.
+  // Nội dung dẫn chuyện được ghi rõ là mô phỏng, không phải thư lịch sử nguyên gốc.
+  const missions = [{
+    id: "mission-origin-1771",
+    eventId: "EVT_001",
+    title: "Hồ sơ 01 — Dấu vết khởi nghĩa",
+    sources: [
+      { id: "SRC_001", title: "Lịch sử Việt Nam - Tập 4: Từ thế kỷ XVII đến thế kỷ XVIII", author: "Trần Thị Vinh (Chủ biên), Đỗ Đức Hùng, Trương Thị Yến, Nguyễn Thị Phương Chi", pages: "tr. 331, 335, 391" },
+      { id: "SRC_002", title: "QUANG TRUNG – ANH HÙNG DÂN TỘC (1788-1792)", author: "Hoa Bằng", pages: "tr. 27-28" },
+      { id: "SRC_003", title: "Đại Nam thực lực - Tập một", author: "Quốc sử quán triều Nguyễn (Biên soạn), Nguyễn Ngọc Tỉnh (Phiên dịch), Đào Duy Anh (Hiệu đính)", pages: "tr. 177-178" },
+      { id: "SRC_004", title: "Quốc-Văn Đời Tây-Sơn", author: "Sơn-tùng Hoàng Thúc-Trâm", pages: "tr. 144, 14, 53" },
+      { id: "SRC_005", title: "Khâm Định Việt Sử Thông Giám Cương Mục - Chính Biên - Quyển XLV", author: "Quốc sử quán triều Nguyễn", pages: "Quyển XLIV, tr. 935-937" },
+      { id: "SRC_006", title: "Khâm Định Việt Sử Thông Giám Cương Mục - Chính Biên - Quyển XLVI", author: "Quốc sử quán triều Nguyễn", pages: "Quyển XLIV, tr. 935-937" }
+    ],
+    sourceEvidence: "Năm 1771, ba anh em nhà Tây Sơn dựng cờ khởi nghĩa và lập căn cứ ở Tây Sơn Thượng đạo."
+  }];
 
   const state = {
     events: [],
@@ -51,10 +32,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       return {
         missions: Array.isArray(saved.missions) ? saved.missions : [],
-        visited: Array.isArray(saved.visited) ? saved.visited : []
+        visited: Array.isArray(saved.visited) ? saved.visited : [],
+        caseStage: Number.isInteger(saved.caseStage) ? Math.min(4, Math.max(0, saved.caseStage)) : 0
       };
     } catch {
-      return { missions: [], visited: [] };
+      return { missions: [], visited: [], caseStage: 0 };
     }
   }
 
@@ -130,71 +112,157 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderMissions() {
     const list = $("missionList");
-    if (!state.availableMissions.length) {
-      list.innerHTML = '<div class="discovery-empty">Không tìm thấy các sự kiện gốc của thử thách trong dữ liệu hiện tại. Hãy kiểm tra dữ liệu Neo4j và đồng bộ mã sự kiện.</div>';
+    const mission = state.availableMissions[0];
+    if (!mission) {
+      list.innerHTML = '<div class="discovery-empty">Không tìm thấy sự kiện EVT_001 trong dữ liệu Neo4j. Hồ sơ này cần sự kiện gốc để hiển thị đúng căn cứ lịch sử.</div>';
       return;
     }
 
-    list.innerHTML = state.availableMissions.map((mission, index) => {
-      const completed = state.progress.missions.includes(mission.id);
-      const event = state.events.find(item => eventId(item) === mission.eventId);
-      const title = event ? eventName(event) : mission.title;
-      return `
-        <article class="mission-card" data-mission-card="${escapeHTML(mission.id)}">
-          <div class="mission-card-top">
-            <span class="mission-label">MANH MỐI 0${index + 1}</span>
-            <span class="mission-state">${completed ? "Đã hoàn thành" : "Chưa giải mã"}</span>
+    const event = state.events.find(item => eventId(item) === mission.eventId);
+    const stage = state.progress.caseStage || 0;
+    const completed = state.progress.missions.includes(mission.id);
+    const description = event?.description || "Dữ liệu sự kiện hiện chưa có phần mô tả.";
+    const result = event?.result || "Dữ liệu hiện chưa có thông tin kết quả.";
+    const significance = event?.significance || "Dữ liệu hiện chưa có thông tin ý nghĩa lịch sử.";
+    const location = event?.location || event?.place || "Tây Sơn Thượng đạo";
+    const actors = ["Nguyễn Nhạc", "Nguyễn Huệ", "Nguyễn Lữ"];
+    const steps = ["Tiếp nhận hồ sơ", "Đọc dấu vết sử liệu", "Kết nối dữ kiện", "Xác định mốc thời gian", "Kết luận hồ sơ"];
+
+    let body = "";
+    if (completed || stage === 4) {
+      body = `
+        <div class="case-conclusion">
+          <span class="case-eyebrow">KẾT LUẬN HỒ SƠ</span>
+          <h3>${escapeHTML(eventName(event))}</h3>
+          <p>${escapeHTML(description)}</p>
+          <div class="case-fact-grid">
+            <div><small>Kết quả được ghi nhận</small><p>${escapeHTML(result)}</p></div>
+            <div><small>Ý nghĩa lịch sử</small><p>${escapeHTML(significance)}</p></div>
           </div>
-          <h3>${escapeHTML(mission.title)}</h3>
-          <p class="mission-question">${escapeHTML(mission.question)}</p>
-          <div class="mission-choices">
-            ${mission.choices.map(choice => `
-              <button type="button" class="mission-choice" data-mission="${escapeHTML(mission.id)}" data-choice="${escapeHTML(choice)}" ${completed ? "disabled" : ""}>
-                ${escapeHTML(choice)}
-              </button>`).join("")}
+          <p class="case-source-note">Kết luận được tổng hợp từ dữ liệu sự kiện ${escapeHTML(mission.eventId)}. Các trang nguồn được liệt kê trong hồ sơ là thông tin ánh xạ của bộ dữ liệu, không thay thế việc đối chiếu bản PDF gốc.</p>
+          <a class="case-related-link" href="knowledge-graph.html">Tiếp tục khám phá Bản đồ tri thức</a>
+        </div>`;
+    } else if (stage === 0) {
+      body = `
+        <div class="case-letter">
+          <div class="case-letter-meta">PHIẾU DẪN NHẬP · TƯ LIỆU MÔ PHỎNG</div>
+          <h3>Một phong trào bắt đầu từ đâu?</h3>
+          <p>Trong kho tư liệu về giai đoạn 1771–1802, một hồ sơ ghi lại dấu mốc mở đầu của phong trào Tây Sơn. Nhưng để hiểu sự kiện này, chỉ nhớ một năm là chưa đủ: cần xác định những người khởi xướng, địa điểm được nhắc đến và ý nghĩa của dấu mốc ấy.</p>
+          <p>Hãy đọc dữ liệu sự kiện, lần theo các nguồn được ánh xạ, rồi tự kết nối những thông tin còn rời rạc.</p>
+          <div class="case-letter-question">Câu hỏi trung tâm: Những dữ kiện nào giúp xác định sự khởi đầu của phong trào Tây Sơn?</div>
+          <p class="case-disclaimer">Đây là lời dẫn được biên soạn cho hoạt động học tập, không phải thư hoặc lời kể có thật của nhân vật lịch sử.</p>
+          <button type="button" class="case-primary-btn" data-case-action="next">Mở hồ sơ tư liệu</button>
+        </div>`;
+    } else if (stage === 1) {
+      body = `
+        <div class="case-stage-content">
+          <h3>Đọc dấu vết sử liệu</h3>
+          <p class="case-instruction">Bộ dữ liệu hiện ánh xạ sự kiện EVT_001 với sáu mục nguồn. Hãy xem thông tin thư mục và vị trí trang được ghi nhận trước khi đưa ra kết luận.</p>
+          <blockquote class="case-quote">${escapeHTML(mission.sourceEvidence)}</blockquote>
+          <div class="case-source-list">
+            ${mission.sources.map((source,index)=>`
+              <article class="case-source-row">
+                <span class="case-source-index">0${index+1}</span>
+                <div><strong>${escapeHTML(source.title)}</strong><small>${escapeHTML(source.author)}</small><small>${escapeHTML(source.pages)} · Mã nguồn: ${escapeHTML(source.id)}</small></div>
+              </article>`).join("")}
           </div>
-          <div class="mission-feedback" id="feedback-${escapeHTML(mission.id)}" ${completed ? "" : "hidden"}>
-            <strong>${completed ? "Đã giải mã chính xác" : ""}</strong>
-            <div class="mission-evidence">
-              <strong>Dẫn chứng đối chiếu</strong>
-              ${escapeHTML(mission.evidence)}
-              <small>Nguồn tham khảo: ${escapeHTML(mission.source)}</small>
-              <small>Sự kiện liên kết: ${escapeHTML(title)} (${escapeHTML(mission.eventId)})</small>
+          <p class="case-disclaimer">Lưu ý: các dòng ánh xạ đang lưu cùng một câu bằng chứng tóm tắt. Không xem đây là sáu trích đoạn độc lập; cần mở PDF gốc để kiểm tra nội dung đầy đủ.</p>
+          <button type="button" class="case-primary-btn" data-case-action="next">Đã xem thông tin nguồn</button>
+        </div>`;
+    } else if (stage === 2) {
+      body = `
+        <div class="case-stage-content">
+          <h3>Kết nối những dữ kiện còn rời rạc</h3>
+          <p class="case-instruction">Theo mô tả của sự kiện trong dữ liệu, hãy chọn đúng ba anh em được nhắc đến và xác định căn cứ ban đầu.</p>
+          <div class="case-question-block">
+            <strong>1. Những nhân vật nào cùng dấy binh khởi nghĩa?</strong>
+            <div class="case-option-grid">
+              ${["Nguyễn Nhạc","Nguyễn Huệ","Nguyễn Lữ","Hồ Phi Phúc","Trương Phúc Loan"].map(name=>`
+                <label class="case-option"><input type="checkbox" name="caseActors" value="${escapeHTML(name)}"><span>${escapeHTML(name)}</span></label>`).join("")}
             </div>
           </div>
-          ${completed ? "" : `<button type="button" class="mission-hint" data-hint="${escapeHTML(mission.id)}">Xem gợi ý</button>`}
-        </article>`;
-    }).join("");
-  }
-
-  function answerMission(missionId, choice) {
-    const mission = state.availableMissions.find(item => item.id === missionId);
-    if (!mission || state.progress.missions.includes(missionId)) return;
-
-    const feedback = $("feedback-" + missionId);
-    if (!feedback) return;
-
-    if (choice === mission.answer) {
-      state.progress.missions.push(missionId);
-      saveProgress();
-      renderMissions();
-      const updated = $("feedback-" + missionId);
-      if (updated) updated.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      return;
+          <div class="case-question-block">
+            <strong>2. Địa điểm căn cứ được nêu trong hồ sơ là?</strong>
+            <div class="case-option-grid case-location-options">
+              ${["Tây Sơn Thượng đạo","Thành Quy Nhơn","Phú Xuân","Gia Định"].map(name=>`
+                <label class="case-option"><input type="radio" name="caseLocation" value="${escapeHTML(name)}"><span>${escapeHTML(name)}</span></label>`).join("")}
+            </div>
+          </div>
+          <p id="caseStageFeedback" class="case-stage-feedback" aria-live="polite"></p>
+          <button type="button" class="case-primary-btn" data-case-action="check-connections">Đối chiếu kết nối</button>
+        </div>`;
+    } else {
+      body = `
+        <div class="case-stage-content">
+          <h3>Xác định mốc thời gian</h3>
+          <p class="case-instruction">Bạn đã xác định được nhóm nhân vật và địa điểm. Bây giờ hãy đối chiếu mốc năm mở đầu được ghi nhận trong sự kiện.</p>
+          <div class="case-year-question">
+            <strong>Phong trào Tây Sơn bùng nổ vào năm nào?</strong>
+            <div class="case-year-options">
+              ${["1769","1771","1773","1775"].map(year=>`
+                <button type="button" class="case-year-option" data-case-year="${year}">${year}</button>`).join("")}
+            </div>
+          </div>
+          <p id="caseStageFeedback" class="case-stage-feedback" aria-live="polite"></p>
+          <p class="case-disclaimer">Đáp án được đối chiếu với thuộc tính thời gian và bằng chứng của EVT_001 trong bộ dữ liệu sự kiện.</p>
+        </div>`;
     }
 
-    feedback.hidden = false;
-    feedback.classList.remove("is-correct");
-    feedback.innerHTML = "<strong>Chưa chính xác.</strong><div>Hãy xem gợi ý và thử lại. Bạn có thể đối chiếu thông tin trong phần dẫn chứng sau khi hoàn thành.</div>";
+    list.innerHTML = `
+      <article class="case-file">
+        <header class="case-file-header">
+          <div><span class="case-eyebrow">HỒ SƠ KHÁM PHÁ · 01 / 01</span><h3>${escapeHTML(mission.title)}</h3><p>${escapeHTML(eventName(event))} · ${escapeHTML(eventYear(event))}</p></div>
+          <span class="case-file-status">${completed ? "Đã hoàn tất" : "Đang mở"}</span>
+        </header>
+        <nav class="case-stepper" aria-label="Tiến trình hồ sơ">
+          ${steps.map((label,index)=>`<div class="case-step ${index===stage?"current":index<stage||completed?"done":""}"><span>0${index+1}</span><small>${label}</small></div>`).join("")}
+        </nav>
+        <div class="case-file-body">${body}</div>
+      </article>`;
   }
 
-  function showHint(missionId) {
-    const mission = state.availableMissions.find(item => item.id === missionId);
+  function advanceCase() {
+    state.progress.caseStage = Math.min(4, (state.progress.caseStage || 0) + 1);
+    saveProgress();
+    renderMissions();
+  }
+
+  function completeCase() {
+    const mission = state.availableMissions[0];
     if (!mission) return;
-    const feedback = $("feedback-" + missionId);
-    if (!feedback) return;
-    feedback.hidden = false;
-    feedback.innerHTML = "<strong>Gợi ý</strong><div>" + escapeHTML(mission.hint) + "</div>";
+    if (!state.progress.missions.includes(mission.id)) state.progress.missions.push(mission.id);
+    state.progress.caseStage = 4;
+    saveProgress();
+    renderMissions();
+  }
+
+  function handleCaseAction(action) {
+    if (action === "next") {
+      advanceCase();
+      return;
+    }
+    if (action === "check-connections") {
+      const selectedActors = [...document.querySelectorAll('input[name="caseActors"]:checked')].map(input=>input.value).sort();
+      const expectedActors = ["Nguyễn Huệ","Nguyễn Lữ","Nguyễn Nhạc"].sort();
+      const selectedLocation = document.querySelector('input[name="caseLocation"]:checked')?.value;
+      const feedback = $("caseStageFeedback");
+      if (JSON.stringify(selectedActors) !== JSON.stringify(expectedActors) || selectedLocation !== "Tây Sơn Thượng đạo") {
+        feedback.textContent = "Các dữ kiện chưa khớp hoàn toàn với mô tả sự kiện. Hãy kiểm tra lại danh sách nhân vật và địa điểm trong phần hồ sơ.";
+        feedback.classList.add("is-error");
+        return;
+      }
+      advanceCase();
+    }
+  }
+
+  function handleCaseYear(year) {
+    const feedback = $("caseStageFeedback");
+    if (year !== "1771") {
+      feedback.textContent = "Mốc thời gian chưa chính xác. Hãy quay lại phần bằng chứng và kiểm tra năm được ghi trong sự kiện.";
+      feedback.classList.add("is-error");
+      return;
+    }
+    completeCase();
   }
 
   function renderJournalList() {
@@ -278,7 +346,7 @@ document.addEventListener("DOMContentLoaded", () => {
       },
       {
         title: "Người giải mã sử liệu",
-        description: "Hoàn thành cả ba thử thách dựa trên sự kiện đã xác minh.",
+        description: "Hoàn thành hồ sơ khám phá về nguồn gốc phong trào Tây Sơn.",
         unlocked: state.availableMissions.length > 0 && missionCount >= state.availableMissions.length
       },
       {
@@ -297,7 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updateProgressViews() {
-    const missionTotal = state.availableMissions.length || missions.length;
+    const missionTotal = state.availableMissions.length;
     const missionCount = state.progress.missions.filter(id =>
       state.availableMissions.some(item => item.id === id)
     ).length;
@@ -337,10 +405,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("missionList").addEventListener("click", event => {
-    const choice = event.target.closest("[data-mission][data-choice]");
-    const hint = event.target.closest("[data-hint]");
-    if (choice) answerMission(choice.dataset.mission, choice.dataset.choice);
-    if (hint) showHint(hint.dataset.hint);
+    const action = event.target.closest("[data-case-action]");
+    const year = event.target.closest("[data-case-year]");
+    if (action) handleCaseAction(action.dataset.caseAction);
+    if (year) handleCaseYear(year.dataset.caseYear);
   });
 
   $("journalChapterList").addEventListener("click", event => {
@@ -352,7 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("resetProgress").addEventListener("click", () => {
     if (!window.confirm("Bạn có chắc muốn xóa toàn bộ tiến độ đã lưu trên trình duyệt này?")) return;
-    state.progress = { missions: [], visited: [] };
+    state.progress = { missions: [], visited: [], caseStage: 0 };
     try { localStorage.removeItem(STORAGE_KEY); } catch (error) {
       console.warn("[Discovery] Không thể xóa tiến độ:", error);
     }
