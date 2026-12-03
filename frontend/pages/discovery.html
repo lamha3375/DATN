@@ -95,31 +95,23 @@
             </div>
             <div class="panel-counter"><strong id="journalProgress">0</strong><span>dấu mốc đã đọc</span></div>
           </div>
+
           <div class="journal-book-shell">
-            <div class="journal-book-heading">
-              <div class="journal-book-stamp">TÂY SƠN SỬ KÝ · TẬP I</div>
-              <div>
-                <span class="journal-book-overline">CUỐN NHẬT KÝ CỦA NGƯỜI DU HÀNH</span>
-                <h3>NHẬT KÝ XUYÊN KHÔNG</h3>
-                <p>Hành trình trở về thời Tây Sơn · 1771 — 1802</p>
-              </div>
-              <div class="journal-book-progress"><strong id="journalPageCounter">TRANG 1 / 1</strong><small id="journalReadCounter">0 dấu mốc đã đọc</small></div>
-            </div>
-            <div class="journal-book">
-              <aside class="journal-toc">
-                <div class="journal-toc-title"><span>PHẦN I</span><strong>MỤC LỤC<br>HÀNH TRÌNH</strong></div>
-                <label for="journalSearch">Tìm năm hoặc sự kiện</label>
-                <input id="journalSearch" class="form-control" type="search" placeholder="Tìm trong nhật ký...">
-                <div id="journalChapterList" class="journal-chapter-list">
-                  <div class="discovery-loading">Đang tải mục lục...</div>
-                </div>
-                <div class="journal-toc-note">Mỗi dấu mốc là một trang tư liệu được kể lại theo lối nhật ký mô phỏng.</div>
-              </aside>
-              <article id="journalDetail" class="journal-page" aria-live="polite">
-                <div class="discovery-loading">Đang mở trang nhật ký...</div>
-              </article>
-            </div>
-            <div class="journal-book-footer"><span>TÂY SƠN · 1771–1802</span><span>GHI CHÉP HÀNH TRÌNH</span></div>
+            <section class="journal-cover" id="journalCover">
+              <div class="journal-cover-kicker">MỘT CUỘC ĐỜI · MỘT GÓC NHÌN · MỘT THỜI ĐẠI</div><h3>Trước khi mở trang đầu...</h3>
+              <p>Chọn người sẽ viết cuốn nhật ký này. Bốn cuộc đời, bốn cách cảm nhận thời cuộc; nhưng sự kiện lịch sử được ghi lại sẽ không thay đổi.</p>
+              <div class="journal-personas" id="journalPersonas">
+                <button class="journal-persona" type="button" data-journal-profile="resident"><span class="persona-doodle">♧</span><strong>Người dân vùng Tây Sơn</strong><small>Nhìn thời cuộc từ mái nhà, ruộng đồng và những đổi thay trong đời sống.</small><em>Cuốn sổ của một người dân</em></button>
+                <button class="journal-persona" type="button" data-journal-profile="soldier"><span class="persona-doodle">⚔</span><strong>Người lính trong nghĩa quân</strong><small>Ghi lại bước chân hành quân, nỗi lo, lòng tin và cái giá của chiến trận.</small><em>Cuốn sổ của một người lính</em></button>
+                <button class="journal-persona" type="button" data-journal-profile="trader"><span class="persona-doodle">⚱</span><strong>Người buôn bán</strong><small>Quan sát thời cuộc qua đường sá, chợ búa, hàng hóa và những chuyến đi.</small><em>Cuốn sổ của người buôn</em></button>
+                <button class="journal-persona" type="button" data-journal-profile="recorder"><span class="persona-doodle">✎</span><strong>Người ghi chép</strong><small>Đứng giữa những lời kể, cố giữ lại mốc thời gian và điều mắt thấy tai nghe.</small><em>Cuốn sổ của người chép sử</em></button>
+              </div><p class="journal-cover-footnote">Các nhân vật là hình tượng hư cấu, không đại diện cho nhân chứng lịch sử cụ thể.</p>
+            </section>
+            <section id="journalBookExperience" hidden>
+              <div class="journal-book-heading"><button type="button" class="journal-back-cover" id="journalChangeProfile">← Đổi người viết</button><div><span class="journal-book-overline">NHẬT KÝ CỦA</span><h3 id="journalBookTitle">NGƯỜI DU HÀNH</h3><p>Hành trình trở về thời Tây Sơn · 1771 — 1802</p></div><div class="journal-book-progress"><strong id="journalPageCounter">TRANG 1 / 1</strong><small id="journalReadCounter">0 dấu mốc đã đọc</small></div></div>
+              <div class="journal-book"><aside class="journal-toc"><div class="journal-toc-title"><span>NHỮNG TRANG ĐÃ ĐI QUA</span><strong>MỤC LỤC<br>HÀNH TRÌNH</strong></div><label for="journalSearch">Tìm năm hoặc sự kiện</label><input id="journalSearch" class="form-control" type="search" placeholder="Tìm trong nhật ký..."><div id="journalChapterList" class="journal-chapter-list"><div class="discovery-loading">Đang tải mục lục...</div></div><div class="journal-toc-note">Cùng một thời đại, mỗi người giữ lại trong sổ tay một điều khác nhau.</div></aside><article id="journalDetail" class="journal-page" aria-live="polite"><div class="discovery-loading">Đang mở trang nhật ký...</div></article></div>
+              <div class="journal-book-footer"><span>TÂY SƠN · 1771–1802</span><span>NHỮNG ĐIỀU CÒN Ở LẠI</span></div>
+            </section>
           </div>
           <p class="discovery-footnote">Tên gọi “Nhật ký xuyên thời gian” là cách tổ chức trải nghiệm đọc. Nội dung hiển thị lấy từ dữ liệu sự kiện, không phải nhật ký có thật hay lời kể nguyên văn của nhân vật lịch sử.</p>
         </section>
