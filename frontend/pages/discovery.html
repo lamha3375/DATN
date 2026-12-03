@@ -95,17 +95,31 @@
             </div>
             <div class="panel-counter"><strong id="journalProgress">0</strong><span>dấu mốc đã đọc</span></div>
           </div>
-          <div class="journal-layout">
-            <aside class="journal-sidebar">
-              <label for="journalSearch">Tìm dấu mốc</label>
-              <input id="journalSearch" class="form-control" type="search" placeholder="Nhập tên sự kiện hoặc năm...">
-              <div id="journalChapterList" class="journal-chapter-list">
-                <div class="discovery-loading">Đang tải dữ liệu sự kiện...</div>
+          <div class="journal-book-shell">
+            <div class="journal-book-heading">
+              <div class="journal-book-stamp">TÂY SƠN SỬ KÝ · TẬP I</div>
+              <div>
+                <span class="journal-book-overline">CUỐN NHẬT KÝ CỦA NGƯỜI DU HÀNH</span>
+                <h3>NHẬT KÝ XUYÊN KHÔNG</h3>
+                <p>Hành trình trở về thời Tây Sơn · 1771 — 1802</p>
               </div>
-            </aside>
-            <article id="journalDetail" class="journal-detail">
-              <div class="discovery-loading">Đang kết nối dữ liệu lịch sử...</div>
-            </article>
+              <div class="journal-book-progress"><strong id="journalPageCounter">TRANG 1 / 1</strong><small id="journalReadCounter">0 dấu mốc đã đọc</small></div>
+            </div>
+            <div class="journal-book">
+              <aside class="journal-toc">
+                <div class="journal-toc-title"><span>PHẦN I</span><strong>MỤC LỤC<br>HÀNH TRÌNH</strong></div>
+                <label for="journalSearch">Tìm năm hoặc sự kiện</label>
+                <input id="journalSearch" class="form-control" type="search" placeholder="Tìm trong nhật ký...">
+                <div id="journalChapterList" class="journal-chapter-list">
+                  <div class="discovery-loading">Đang tải mục lục...</div>
+                </div>
+                <div class="journal-toc-note">Mỗi dấu mốc là một trang tư liệu được kể lại theo lối nhật ký mô phỏng.</div>
+              </aside>
+              <article id="journalDetail" class="journal-page" aria-live="polite">
+                <div class="discovery-loading">Đang mở trang nhật ký...</div>
+              </article>
+            </div>
+            <div class="journal-book-footer"><span>TÂY SƠN · 1771–1802</span><span>GHI CHÉP HÀNH TRÌNH</span></div>
           </div>
           <p class="discovery-footnote">Tên gọi “Nhật ký xuyên thời gian” là cách tổ chức trải nghiệm đọc. Nội dung hiển thị lấy từ dữ liệu sự kiện, không phải nhật ký có thật hay lời kể nguyên văn của nhân vật lịch sử.</p>
         </section>

@@ -472,3 +472,87 @@ body.letter-modal-open { overflow:hidden; }
 @media(prefers-reduced-motion:reduce) {
  .letter-cabinet-toggle,.letter-envelope { transition:none!important; animation:none!important; }
 }
+
+
+/* JOURNAL BOOK EXPERIENCE */
+.journal-book-shell{max-width:1180px;margin:8px auto 0;padding:26px 30px 20px;background:#e9dfcc;border:1px solid #d5c5a9;box-shadow:0 18px 48px rgba(58,43,25,.12);position:relative}
+.journal-book-shell:before{content:"";position:absolute;inset:8px;border:1px solid rgba(125,94,55,.18);pointer-events:none}
+.journal-book-heading{position:relative;display:grid;grid-template-columns:130px 1fr 150px;align-items:center;gap:18px;padding:0 12px 22px;color:#443727}
+.journal-book-stamp{font:700 9px 'Be Vietnam Pro',sans-serif;letter-spacing:.12em;color:#8b6b43}
+.journal-book-overline{font-size:9px;letter-spacing:.18em;color:#947b5b}
+.journal-book-heading h3{margin:5px 0 2px;font:700 clamp(22px,3vw,32px)/1.2 'Playfair Display',Georgia,serif;letter-spacing:.035em}
+.journal-book-heading p{margin:0;color:#88765d;font-size:10px}
+.journal-book-progress{text-align:right}
+.journal-book-progress strong,.journal-book-progress small{display:block}
+.journal-book-progress strong{font:700 11px 'Be Vietnam Pro',sans-serif;color:#8b392d}
+.journal-book-progress small{margin-top:5px;color:#8b7b65;font-size:9px}
+.journal-book{display:grid;grid-template-columns:minmax(245px,30%) minmax(0,1fr);min-height:650px;background:#f8f2e5;border:1px solid #c9b895;box-shadow:0 7px 18px rgba(65,48,27,.12);position:relative}
+.journal-toc{padding:30px 22px 24px;background:linear-gradient(90deg,#eee4d1,#f3eadb);border-right:1px solid #d5c6ab;position:relative}
+.journal-toc:after{content:"";position:absolute;right:-5px;top:0;bottom:0;width:9px;background:linear-gradient(90deg,rgba(73,53,29,.12),transparent);pointer-events:none}
+.journal-toc-title{padding-bottom:18px;border-bottom:1px solid #d9c9ac}
+.journal-toc-title span{display:block;color:#a17b4c;font-size:9px;letter-spacing:.16em}
+.journal-toc-title strong{display:block;margin-top:8px;color:#493b2b;font:700 22px/1.25 'Playfair Display',Georgia,serif}
+.journal-toc label{display:block;margin:18px 0 7px;color:#806a4e;font-size:9px;font-weight:700}
+.journal-toc .form-control{min-height:38px;border:1px solid #d7c9b1;border-radius:0;background:#f9f4e9;font-size:10px;box-shadow:none}
+.journal-chapter-list{max-height:455px;margin-top:14px;overflow-y:auto;padding-right:4px}
+.journal-year-group{margin-bottom:13px}
+.journal-year-heading{display:flex;align-items:center;justify-content:space-between;padding:7px 4px;border-bottom:1px solid #d8c8ab}
+.journal-year-heading strong{font:700 18px 'Playfair Display',Georgia,serif;color:#8d3c30}
+.journal-year-heading span{font-size:7px;letter-spacing:.1em;color:#9c815c}
+.journal-chapter{display:flex;align-items:flex-start;gap:8px;width:100%;padding:9px 6px;border:0;border-bottom:1px solid rgba(207,190,161,.5);background:transparent;color:#574936;text-align:left}
+.journal-chapter:hover,.journal-chapter.active{background:rgba(255,253,246,.72)}
+.journal-chapter.active{box-shadow:inset 2px 0 #9b4335}
+.journal-chapter-mark{flex:0 0 15px;color:#9a805e;font-size:10px}
+.journal-chapter strong,.journal-chapter small{display:block}
+.journal-chapter strong{font-size:9px;line-height:1.6;font-weight:600}
+.journal-chapter small{margin-top:3px;color:#9a896f;font-size:8px}
+.journal-toc-note{margin-top:18px;padding-top:12px;border-top:1px solid #d8c8ab;color:#95836a;font:italic 11px/1.7 'Playfair Display',Georgia,serif}
+.journal-page{position:relative;min-width:0;padding:30px clamp(22px,4vw,52px) 20px;background:repeating-linear-gradient(0deg,rgba(154,128,91,.035) 0,rgba(154,128,91,.035) 1px,transparent 1px,transparent 31px),#fffaf0;transform-origin:left center;transition:transform .18s ease,opacity .18s ease;box-shadow:inset 10px 0 18px -17px rgba(45,32,18,.5)}
+.journal-page.is-turning-forward{transform:perspective(1200px) rotateY(-7deg);opacity:.45}
+.journal-page.is-turning-back{transform:perspective(1200px) rotateY(7deg);opacity:.45}
+.journal-page-topline{display:flex;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #e5d8c1;color:#9b8564;font-size:8px;letter-spacing:.12em}
+.journal-page-date{display:flex;align-items:center;gap:12px;margin-top:22px}
+.journal-page-date span{font-size:8px;letter-spacing:.12em;color:#9b8564}
+.journal-page-date strong{font:700 31px 'Playfair Display',Georgia,serif;color:#963d31}
+.journal-page-title{margin:6px 0 5px;color:#403426;font:700 clamp(22px,2.5vw,30px)/1.25 'Playfair Display',Georgia,serif}
+.journal-page-meta{color:#99866b;font-size:8px;letter-spacing:.08em}
+.journal-page-illustration{height:178px;margin:20px 0 17px;position:relative;overflow:hidden;border:1px solid #d7c6a6;background:radial-gradient(ellipse at 50% 48%,rgba(184,157,111,.24),transparent 58%),linear-gradient(135deg,#e9dfca,#d8c8a9)}
+.journal-page-illustration:before,.journal-page-illustration:after{content:"";position:absolute;inset:12px;border:1px solid rgba(112,84,48,.22);pointer-events:none}
+.journal-page-illustration:after{inset:20px 28%;border-left:1px solid rgba(112,84,48,.15);border-right:1px solid rgba(112,84,48,.15)}
+.journal-page-illustration.has-image img{width:100%;height:100%;object-fit:cover;filter:sepia(.22) saturate(.78);position:relative;z-index:1}
+.journal-illustration-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#765d3d;text-align:center}
+.journal-illustration-seal{font-size:26px;opacity:.7}
+.journal-illustration-placeholder strong{font:700 35px 'Playfair Display',Georgia,serif}
+.journal-illustration-placeholder small{font-size:8px;letter-spacing:.2em}
+.journal-illustration-caption{margin-top:8px;font:italic 11px 'Playfair Display',Georgia,serif;color:#8d7757}
+.journal-page-illustration.has-image .journal-illustration-placeholder{display:none}
+.journal-viewpoint-row{display:flex;align-items:center;gap:14px;margin:5px 0 5px}
+.journal-viewpoint-row label{color:#9a805e;font-size:8px;letter-spacing:.12em;font-weight:700}
+.journal-viewpoint-row select{max-width:240px;min-height:31px;padding:4px 26px 4px 8px;border:1px solid #ddcfb6;border-radius:0;background-color:#fffaf0;color:#65523b;font-size:9px;box-shadow:none}
+.journal-viewpoint-note{margin:0 0 14px;color:#9a8b74;font:italic 10px/1.6 'Playfair Display',Georgia,serif}
+.journal-story-copy{padding:3px 0 5px}
+.journal-story-copy p,.journal-knowledge-note p{margin:0;color:#554b3e;font:400 12px/2 'Be Vietnam Pro',sans-serif;text-align:justify}
+.journal-knowledge-note{margin-top:15px;padding:13px 15px;border-left:2px solid #a77b43;background:rgba(237,228,210,.55)}
+.journal-knowledge-note>span{display:block;margin-bottom:6px;color:#9a7448;font-size:8px;font-weight:800;letter-spacing:.14em}
+.journal-knowledge-note p{font-size:10px;line-height:1.8}
+.journal-question{margin-top:17px;padding:15px;border:1px solid #e0d3bd;background:rgba(250,245,234,.78)}
+.journal-question-kicker{color:#9b7650;font-size:8px;font-weight:800;letter-spacing:.14em}
+.journal-question h5{margin:7px 0 11px;color:#493b2b;font:700 15px/1.5 'Playfair Display',Georgia,serif}
+.journal-question-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.journal-answer-option{min-height:35px;padding:7px 10px;border:1px solid #dfd2bd;background:#fffdf7;color:#63513a;text-align:left;font-size:9px}
+.journal-answer-option:hover:not(:disabled){border-color:#a77b43;background:#f3ead9}
+.journal-answer-option:disabled{opacity:.72}
+.journal-answer-option.is-correct{border-color:#78845e;background:#eef0e5}
+.journal-answer-option.is-wrong{border-color:#a64b3f;background:#f6e9e5}
+.journal-question-feedback{margin:10px 0 0;padding:9px 11px;background:#f0eadf;color:#6b5942;font-size:9px;line-height:1.7}
+.journal-question-feedback.is-correct{border-left:2px solid #78845e}
+.journal-question-feedback.is-wrong{border-left:2px solid #a64b3f}
+.journal-page-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid #e4d8c3}
+.journal-page-actions button{padding:9px 12px;border:1px solid #d8c9b0;background:#f8f1e4;color:#715a3d;font-size:9px;font-weight:600}
+.journal-page-actions button:hover:not(:disabled){background:#eee2ce}
+.journal-page-actions button:disabled{opacity:.35;cursor:not-allowed}
+.journal-page-number{margin-top:15px;text-align:center;color:#a08c6e;font:italic 12px 'Playfair Display',Georgia,serif}
+.journal-book-footer{display:flex;justify-content:space-between;padding:13px 12px 0;color:#8c785b;font-size:8px;letter-spacing:.15em}
+@media(max-width:850px){.journal-book{grid-template-columns:230px minmax(0,1fr)}.journal-toc{padding:24px 16px}.journal-book-heading{grid-template-columns:1fr auto}.journal-book-stamp{display:none}}
+@media(max-width:650px){.journal-book-shell{padding:17px 12px 14px}.journal-book{grid-template-columns:1fr}.journal-toc{border-right:0;border-bottom:1px solid #d5c6ab}.journal-chapter-list{max-height:210px}.journal-page{padding:24px 19px 18px}.journal-page-illustration{height:145px}.journal-book-heading{grid-template-columns:1fr}.journal-book-progress{text-align:left}.journal-question-options{grid-template-columns:1fr}.journal-page-actions{flex-wrap:wrap}.journal-page-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){.journal-page{transition:none}}

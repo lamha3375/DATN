@@ -258,74 +258,198 @@ document.addEventListener("DOMContentLoaded", () => {
     completeCase();
   }
 
+  const JOURNAL_VIEWPOINTS = {
+    resident: { label: "Người dân vùng Tây Sơn", note: "Lăng kính đọc: chú ý đời sống thường nhật, tác động của biến động và tình cảnh cư dân địa phương." },
+    soldier: { label: "Người lính trong nghĩa quân", note: "Lăng kính đọc: chú ý lực lượng tham gia, diễn biến quân sự và kết quả của sự kiện; không giả lập lời chứng cá nhân." },
+    trader: { label: "Người buôn bán", note: "Lăng kính đọc: chú ý đường giao thương, địa bàn, nguồn hàng và ảnh hưởng của chiến sự đến việc buôn bán." },
+    recorder: { label: "Người ghi chép sự kiện", note: "Lăng kính đọc: ưu tiên mốc thời gian, nhân vật, địa điểm và đối chiếu dữ kiện lịch sử." }
+  };
+
+  function journalImage(event) {
+    const value = event?.imageUrl || event?.image_url || event?.image || event?.thumbnail || "";
+    return typeof value === "string" ? value : "";
+  }
+
+  function journalQuestion(event) {
+    const year = eventYear(event);
+    const questions = {
+      "1771": {
+        prompt: "Phong trào Tây Sơn bùng nổ vào năm nào?",
+        options: ["1765", "1771", "1773", "1785"],
+        answer: "1771",
+        explanation: "Năm 1771 được xác định là mốc bùng nổ phong trào khởi nghĩa Tây Sơn."
+      },
+      "1785": {
+        prompt: "Chiến thắng Rạch Gầm – Xoài Mút gắn với cuộc kháng chiến chống lực lượng nào?",
+        options: ["Quân Xiêm", "Quân Thanh", "Quân Trịnh", "Quân Pháp"],
+        answer: "Quân Xiêm",
+        explanation: "Trận Rạch Gầm – Xoài Mút năm 1785 là chiến thắng của quân Tây Sơn trước quân Xiêm."
+      },
+      "1789": {
+        prompt: "Chiến thắng Ngọc Hồi – Đống Đa diễn ra trong cuộc kháng chiến chống quân nào?",
+        options: ["Quân Xiêm", "Quân Thanh", "Quân Trịnh", "Quân Minh"],
+        answer: "Quân Thanh",
+        explanation: "Chiến thắng mùa xuân Kỷ Dậu 1789 gắn với cuộc kháng chiến chống quân Thanh."
+      },
+      "1802": {
+        prompt: "Năm 1802 đánh dấu sự kiện nào trong lịch sử triều Tây Sơn?",
+        options: ["Phong trào Tây Sơn bùng nổ", "Chiến thắng Rạch Gầm – Xoài Mút", "Triều Tây Sơn chấm dứt", "Nguyễn Huệ lên ngôi"],
+        answer: "Triều Tây Sơn chấm dứt",
+        explanation: "Năm 1802, Nguyễn Ánh lập triều Nguyễn; triều đại Tây Sơn kết thúc."
+      }
+    };
+    if (questions[year]) return questions[year];
+    const years = [...new Set(state.events.map(eventYear).filter(value => value !== "Chưa rõ năm"))];
+    const nearby = years.filter(value => value !== year).slice(0, 3);
+    const options = [...new Set([year, ...nearby])];
+    return {
+      prompt: "Sự kiện đang đọc được ghi nhận vào năm nào?",
+      options: options.length >= 2 ? options : [year, String(Number(year) - 1), String(Number(year) + 1)],
+      answer: year,
+      explanation: "Năm được lấy từ trường thời gian của sự kiện trong dữ liệu hệ thống."
+    };
+  }
+
   function renderJournalList() {
     const list = $("journalChapterList");
     if (!state.events.length) {
       list.innerHTML = '<div class="discovery-empty">Chưa có dữ liệu sự kiện từ Backend.</div>';
       return;
     }
-
     const keyword = $("journalSearch").value.trim().toLocaleLowerCase("vi");
-    const filtered = state.events.filter(event => {
-      const haystack = (eventName(event) + " " + eventYear(event)).toLocaleLowerCase("vi");
-      return haystack.includes(keyword);
-    });
-
+    const filtered = state.events.filter(event =>
+      (eventName(event) + " " + eventYear(event)).toLocaleLowerCase("vi").includes(keyword)
+    );
     if (!filtered.length) {
       list.innerHTML = '<div class="discovery-empty">Không tìm thấy dấu mốc phù hợp.</div>';
       return;
     }
-
-    list.innerHTML = filtered.map(event => {
-      const id = eventId(event);
-      const visited = state.progress.visited.includes(id);
+    const groups = new Map();
+    filtered.forEach(event => {
+      const year = eventYear(event);
+      if (!groups.has(year)) groups.set(year, []);
+      groups.get(year).push(event);
+    });
+    list.innerHTML = [...groups.entries()].map(([year, events]) => {
+      const featured = ["1771", "1785", "1789", "1802"].includes(year);
       return `
-        <button type="button" class="journal-chapter ${id === state.selectedEventId ? "active" : ""}" data-journal-event="${escapeHTML(id)}">
-          <strong>${escapeHTML(eventName(event))}</strong>
-          <small>${escapeHTML(eventYear(event))} · ${visited ? "Đã đọc" : "Chưa đọc"}</small>
-        </button>`;
+        <section class="journal-year-group">
+          <div class="journal-year-heading"><strong>${escapeHTML(year)}</strong>${featured ? '<span>CHƯƠNG CHÍNH</span>' : ""}</div>
+          ${events.map(event => {
+            const id = eventId(event);
+            const visited = state.progress.visited.includes(id);
+            return `<button type="button" class="journal-chapter ${id === state.selectedEventId ? "active" : ""}" data-journal-event="${escapeHTML(id)}">
+              <span class="journal-chapter-mark">${visited ? "✓" : "—"}</span>
+              <span><strong>${escapeHTML(eventName(event))}</strong><small>${visited ? "Đã đọc" : "Mở trang nhật ký"}</small></span>
+            </button>`;
+          }).join("")}
+        </section>`;
     }).join("");
   }
 
-  function selectJournalEvent(id) {
+  function selectJournalEvent(id, animate = false) {
     const event = state.events.find(item => eventId(item) === id);
     if (!event) return;
-
-    state.selectedEventId = id;
-    const visited = state.progress.visited.includes(id);
-    const significance = event.significance ?? "Chưa có thông tin ý nghĩa lịch sử.";
-    const period = event.period ?? "Triều Tây Sơn (1771–1802)";
-
-    $("journalDetail").innerHTML = `
-      <span class="journal-detail-year">${escapeHTML(eventYear(event))} · ${escapeHTML(event.eventType ?? event.event_type ?? "SỰ KIỆN LỊCH SỬ")}</span>
-      <h3>${escapeHTML(eventName(event))}</h3>
-      <h4>Giai đoạn</h4>
-      <p>${escapeHTML(period)}</p>
-      <h4>Khái quát và ý nghĩa lịch sử</h4>
-      <p>${escapeHTML(significance)}</p>
-      <div class="journal-detail-actions">
-        <button type="button" id="previousChapter" ${state.events.findIndex(item => eventId(item) === id) <= 0 ? "disabled" : ""}>Dấu mốc trước</button>
-        <button type="button" id="markJournalRead" ${visited ? "disabled" : ""}>${visited ? "Đã ghi nhận đã đọc" : "Đánh dấu đã đọc"}</button>
-        <button type="button" id="nextChapter" ${state.events.findIndex(item => eventId(item) === id) >= state.events.length - 1 ? "disabled" : ""}>Dấu mốc tiếp theo</button>
-      </div>`;
-
-    renderJournalList();
-    $("journalProgress").textContent = String(state.progress.visited.length);
-    $("previousChapter")?.addEventListener("click", () => moveJournal(-1));
-    $("nextChapter")?.addEventListener("click", () => moveJournal(1));
-    $("markJournalRead")?.addEventListener("click", () => {
-      if (!state.progress.visited.includes(id)) {
-        state.progress.visited.push(id);
-        saveProgress();
-        selectJournalEvent(id);
-      }
-    });
+    const page = $("journalDetail");
+    const previousIndex = state.events.findIndex(item => eventId(item) === state.selectedEventId);
+    const nextIndex = state.events.findIndex(item => eventId(item) === id);
+    const render = () => {
+      state.selectedEventId = id;
+      const visited = state.progress.visited.includes(id);
+      const index = nextIndex;
+      const description = eventDescription(event);
+      const significance = event.significance || event.result || "Dữ liệu hiện chưa có phần ý nghĩa riêng cho dấu mốc này.";
+      const period = event.period || "Phong trào và triều đại Tây Sơn (1771–1802)";
+      const imageUrl = journalImage(event);
+      const viewpoint = $("journalViewpoint")?.value || "recorder";
+      const viewpointInfo = JOURNAL_VIEWPOINTS[viewpoint] || JOURNAL_VIEWPOINTS.recorder;
+      const question = journalQuestion(event);
+      page.innerHTML = `
+        <div class="journal-page-topline"><span>NHẬT KÝ CỦA NGƯỜI DU HÀNH</span><span>${visited ? "ĐÃ GHI VÀO SỔ" : "TRANG CHƯA ĐỌC"}</span></div>
+        <div class="journal-page-date"><span>NGÀY GHI CHÉP</span><strong>${escapeHTML(eventYear(event))}</strong></div>
+        <h4 class="journal-page-title">${escapeHTML(eventName(event))}</h4>
+        <div class="journal-page-meta">${escapeHTML(event.eventType || event.event_type || "DẤU MỐC LỊCH SỬ")} · ${escapeHTML(period)}</div>
+        <div class="journal-page-illustration ${imageUrl ? "has-image" : ""}">
+          ${imageUrl ? `<img src="${escapeHTML(imageUrl)}" alt="Hình minh họa cho ${escapeHTML(eventName(event))}" loading="lazy" onerror="this.parentElement.classList.remove('has-image');this.remove();">` : ""}
+          <div class="journal-illustration-placeholder"><span class="journal-illustration-seal">✥</span><strong>${escapeHTML(eventYear(event))}</strong><small>MINH HỌA TƯ LIỆU</small><span class="journal-illustration-caption">Hành trình qua những dấu mốc Tây Sơn</span></div>
+        </div>
+        <div class="journal-viewpoint-row">
+          <label for="journalViewpoint">GÓC NHÌN HÀNH TRÌNH</label>
+          <select id="journalViewpoint" class="form-select">
+            ${Object.entries(JOURNAL_VIEWPOINTS).map(([key, value]) => `<option value="${key}" ${key === viewpoint ? "selected" : ""}>${escapeHTML(value.label)}</option>`).join("")}
+          </select>
+        </div>
+        <p class="journal-viewpoint-note" id="journalViewpointNote">${escapeHTML(viewpointInfo.note)}</p>
+        <div class="journal-story-copy"><p>${escapeHTML(description)}</p></div>
+        <div class="journal-knowledge-note"><span>GHI CHÉP LỊCH SỬ</span><p>${escapeHTML(significance)}</p></div>
+        <section class="journal-question" data-journal-question>
+          <div class="journal-question-kicker">DỪNG BÚT · KIỂM TRA KIẾN THỨC</div>
+          <h5>${escapeHTML(question.prompt)}</h5>
+          <div class="journal-question-options">
+            ${question.options.map(option => `<button type="button" class="journal-answer-option" data-journal-answer="${escapeHTML(option)}">${escapeHTML(option)}</button>`).join("")}
+          </div>
+          <p class="journal-question-feedback" id="journalQuestionFeedback" hidden></p>
+        </section>
+        <div class="journal-page-actions">
+          <button type="button" id="previousChapter" ${index <= 0 ? "disabled" : ""}>← Trang trước</button>
+          <button type="button" id="markJournalRead" ${visited ? "disabled" : ""}>${visited ? "Đã ghi nhận đã đọc" : "Ghi dấu trang này"}</button>
+          <button type="button" id="nextChapter" ${index >= state.events.length - 1 ? "disabled" : ""}>Trang sau →</button>
+        </div>
+        <div class="journal-page-number">— ${index + 1} —</div>
+      `;
+      page.dataset.questionAnswer = question.answer;
+      page.dataset.questionExplanation = question.explanation;
+      renderJournalList();
+      $("journalProgress").textContent = String(state.progress.visited.length);
+      $("journalPageCounter").textContent = `TRANG ${index + 1} / ${state.events.length}`;
+      $("journalReadCounter").textContent = `${state.progress.visited.length} dấu mốc đã đọc`;
+      $("previousChapter")?.addEventListener("click", () => moveJournal(-1));
+      $("nextChapter")?.addEventListener("click", () => moveJournal(1));
+      $("markJournalRead")?.addEventListener("click", () => {
+        if (!state.progress.visited.includes(id)) {
+          state.progress.visited.push(id);
+          saveProgress();
+          selectJournalEvent(id);
+        }
+      });
+      $("journalViewpoint")?.addEventListener("change", event => {
+        const info = JOURNAL_VIEWPOINTS[event.target.value] || JOURNAL_VIEWPOINTS.recorder;
+        $("journalViewpointNote").textContent = info.note;
+      });
+      page.querySelectorAll("[data-journal-answer]").forEach(button => {
+        button.addEventListener("click", () => {
+          const feedback = $("journalQuestionFeedback");
+          const correct = button.dataset.journalAnswer === page.dataset.questionAnswer;
+          page.querySelectorAll("[data-journal-answer]").forEach(option => {
+            option.disabled = true;
+            if (option.dataset.journalAnswer === page.dataset.questionAnswer) option.classList.add("is-correct");
+          });
+          if (correct) {
+            feedback.textContent = "Chính xác. " + page.dataset.questionExplanation;
+            feedback.classList.add("is-correct");
+          } else {
+            feedback.textContent = "Chưa chính xác. Đáp án đúng: " + page.dataset.questionAnswer + ". " + page.dataset.questionExplanation;
+            feedback.classList.add("is-wrong");
+            button.classList.add("is-wrong");
+          }
+          feedback.hidden = false;
+        });
+      });
+    };
+    if (animate && previousIndex !== -1 && previousIndex !== nextIndex) {
+      page.classList.remove("is-turning-forward", "is-turning-back");
+      page.classList.add(nextIndex > previousIndex ? "is-turning-forward" : "is-turning-back");
+      window.setTimeout(() => {
+        render();
+        page.classList.remove("is-turning-forward", "is-turning-back");
+      }, 180);
+    } else render();
   }
 
   function moveJournal(direction) {
     const index = state.events.findIndex(item => eventId(item) === state.selectedEventId);
     const next = state.events[index + direction];
-    if (next) selectJournalEvent(eventId(next));
+    if (next) selectJournalEvent(eventId(next), true);
   }
 
   function renderAchievements() {
@@ -411,7 +535,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("journalChapterList").addEventListener("click", event => {
     const button = event.target.closest("[data-journal-event]");
-    if (button) selectJournalEvent(button.dataset.journalEvent);
+    if (button) selectJournalEvent(button.dataset.journalEvent, true);
   });
 
   $("journalSearch").addEventListener("input", renderJournalList);
