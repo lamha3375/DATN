@@ -354,13 +354,27 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!libraryStatus) return;
         libraryStatus.textContent = "Đang tải danh mục tài liệu...";
         try {
-            const response = await window.ApiClient.get("/api/sources/", {
+            const firstPage = await window.ApiClient.get("/api/sources/", {
                 skip: 0, limit: 100
             });
-            const payload = response?.data ?? response;
-            librarySources = Array.isArray(payload)
-                ? payload
-                : Array.isArray(payload?.data) ? payload.data : [];
+            const firstPayload = firstPage?.data ?? firstPage;
+            librarySources = Array.isArray(firstPayload)
+                ? firstPayload
+                : Array.isArray(firstPayload?.data) ? firstPayload.data : [];
+
+            const total = Number(firstPage?.total || librarySources.length);
+            for (let skip = librarySources.length; skip < total; skip += 100) {
+                const page = await window.ApiClient.get("/api/sources/", {
+                    skip, limit: 100
+                });
+                const pagePayload = page?.data ?? page;
+                const items = Array.isArray(pagePayload)
+                    ? pagePayload
+                    : Array.isArray(pagePayload?.data) ? pagePayload.data : [];
+                if (!items.length) break;
+                librarySources.push(...items);
+            }
+
             libraryLoaded = true;
             renderLibrary();
         } catch (error) {
