@@ -118,19 +118,13 @@ async function ask(question) {
         throw new Error("Không tìm thấy ApiClient. Kiểm tra api.js.");
     }
 
-        const answer = data?.answer ?? data?.response ?? data?.message ?? "";
-        if (!answer) {
-            throw new Error("Backend chưa trả về nội dung câu trả lời.");
-        }
+    const normalizedQuestion = typeof question === "string" ? question.trim() : "";
+    if (!normalizedQuestion) {
+        throw new Error("Vui lòng nhập nội dung câu hỏi.");
+    }
 
-        return {
-            answer: typeof answer === "string" ? answer : String(answer),
-            sources: data?.sources ?? data?.source_documents ?? data?.metadata?.sources ?? [],
-            sufficient: data?.has_sufficient_context ?? data?.metadata?.has_sufficient_context,
-            isHistoryRelated: data?.is_history_related ?? true
-        };
-    const data = await ApiClient.post("/api/v1/chat", {
-        query: question,
+    const data = await window.ApiClient.post("/api/v1/chat", {
+        query: normalizedQuestion,
         vector_top_k: 5,
         graph_top_k: 5
     });
@@ -171,10 +165,16 @@ async function ask(question) {
         payload?.metadata?.has_sufficient_context ??
         data?.metadata?.has_sufficient_context;
 
+    const isHistoryRelated =
+        payload?.is_history_related ??
+        data?.is_history_related ??
+        true;
+
     return {
         answer,
         sources: Array.isArray(sources) ? sources : [],
-        sufficient
+        sufficient,
+        isHistoryRelated
     };
 }
 
