@@ -388,6 +388,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function openLibrary() {
         libraryPanel.hidden = false;
         chatMessages.hidden = true;
+        closeLibraryBtn?.focus();
         if (!libraryLoaded) loadLibrary();
         else renderLibrary();
     }
@@ -395,6 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function closeLibrary() {
         libraryPanel.hidden = true;
         chatMessages.hidden = false;
+        openLibraryBtn?.focus();
     }
 
     /* ---------- HISTORY SIDEBAR ---------- */
@@ -604,6 +606,12 @@ document.addEventListener("DOMContentLoaded", () => {
     openLibraryBtn?.addEventListener("click", openLibrary);
     closeLibraryBtn?.addEventListener("click", closeLibrary);
     librarySearch?.addEventListener("input", renderLibrary);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && libraryPanel && !libraryPanel.hidden) {
+            closeLibrary();
+        }
+    });
 
     document.querySelectorAll(".suggestion-card").forEach(button => {
         button.addEventListener("click", () => {
