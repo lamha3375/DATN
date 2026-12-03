@@ -280,17 +280,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderAchievements() {
-    const missionCount = state.progress.missions.length;
+    const missionCount = (state.progress.lettersCompleted || []).length;
     const visitedCount = state.progress.visited.length;
     const achievements = [
       {
         title: "Người tìm về cội nguồn",
-        description: "Hoàn thành manh mối đầu tiên trong Hộp thư bí ẩn.",
+        description: "Giải mã phong thư đầu tiên trong Hộp thư bí ẩn.",
         unlocked: missionCount >= 1
       },
       {
         title: "Người giải mã sử liệu",
-        description: "Hoàn thành hồ sơ khám phá về nguồn gốc phong trào Tây Sơn.",
+        description: "Giải mã toàn bộ phong thư hiện có trong kho lưu trữ.",
         unlocked: state.availableMissions.length > 0 && missionCount >= state.availableMissions.length
       },
       {
