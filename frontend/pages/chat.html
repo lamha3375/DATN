@@ -77,10 +77,16 @@
         <aside class="chat-sidebar" id="chatSidebar">
 
             <div class="sidebar-top">
+                <div class="sidebar-topbar">
                 <a href="../index.html" class="sidebar-brand">
                     <i class="bi bi-compass"></i>
                     <span>Không gian hỏi đáp</span>
                 </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button"
+                        aria-label="Thu gọn thanh bên" title="Thu gọn thanh bên">
+                    <i class="bi bi-layout-sidebar"></i>
+                </button>
+                </div>
 
                 <button class="sidebar-new-chat" id="newChatBtn">
                     <i class="bi bi-plus-lg"></i>
@@ -137,12 +143,6 @@
 
             <header class="chat-main-header">
                 <div class="chat-header-left">
-                    <button class="sidebar-toggle"
-                            id="sidebarToggle"
-                            aria-label="Đóng hoặc mở lịch sử">
-                        <i class="bi bi-layout-sidebar"></i>
-                    </button>
-
                     <div class="chat-header-avatar">
                         <i class="bi bi-compass"></i>
                     </div>
