@@ -152,7 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function closeLetterModal() {
-    const modal = $("letterModal"); modal.classList.remove("is-visible"); document.body.classList.remove("letter-modal-open");
+    const modal = $("letterModal"); if (modal.dataset.solved !== "true") return; modal.classList.remove("is-visible"); document.body.classList.remove("letter-modal-open");
     window.setTimeout(() => { modal.hidden = true; }, 260);
   }
 
