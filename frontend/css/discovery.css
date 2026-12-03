@@ -447,3 +447,28 @@ body.letter-modal-open { overflow:hidden; }
   .letter-answer-entry { flex-direction:column; }
   .letter-answer-entry button { min-height:42px; }
 }
+
+
+/* Archive cabinet and varied answer controls */
+.letter-cabinet { margin-top:34px; border:1px solid #ded3c1; background:#f7f2e8; }
+.letter-cabinet-toggle { display:flex; width:100%; align-items:center; justify-content:space-between; gap:16px; padding:17px 20px; border:0; background:transparent; color:#554632; text-align:left; }
+.letter-cabinet-toggle strong,.letter-cabinet-toggle small { display:block; }
+.letter-cabinet-toggle strong { font:700 18px 'Playfair Display',Georgia,serif; }
+.letter-cabinet-toggle small { margin-top:4px; color:#8c806d; font-size:10px; }
+.letter-cabinet-chevron { display:grid; place-items:center; width:28px; height:28px; border:1px solid #d5c7b1; border-radius:50%; color:#876b45; font-size:18px; }
+.letter-cabinet-content { padding:4px 18px 20px; border-top:1px solid #e6ddcf; }
+.letter-cabinet-empty { margin:16px 0 4px; color:#8c806d; font-size:11px; }
+.letter-envelope.is-complete { opacity:.94; }
+.letter-envelope.is-complete .envelope-art { filter:grayscale(.25) drop-shadow(0 4px 4px rgba(70,52,31,.07)); }
+.letter-challenge-prompt { margin:14px 0 16px!important; padding:13px 15px; border-left:3px solid #a88755; background:#f6f0e5; color:#514333!important; font:500 13px/1.85 'Be Vietnam Pro',sans-serif; }
+.letter-answer-select { display:block; width:100%; min-height:44px; padding:9px 12px; border:1px solid #d9cdbb; border-radius:2px; background:#fffefa; color:#514333; font:400 12px 'Be Vietnam Pro',sans-serif; }
+.letter-answer-select:focus { outline:2px solid rgba(167,123,67,.2); border-color:#a77b43; }
+.letter-answer-submit { min-height:42px; margin-top:12px; padding:10px 18px; border:1px solid #8e3027; background:#8e3027; color:#fffaf1; font:600 11px 'Be Vietnam Pro',sans-serif; }
+.letter-answer-submit:hover:not(:disabled) { background:#74271f; }
+.letter-answer-submit:disabled { opacity:.55; cursor:default; }
+.letter-lock-note { margin-top:16px; padding-top:12px; border-top:1px solid #eee6d9; color:#897d6b; font-size:10px; line-height:1.8; }
+.letter-modal-close { cursor:pointer; }
+.letter-modal-close:focus-visible,.letter-cabinet-toggle:focus-visible,.letter-envelope:focus-visible { outline:2px solid #9f3328; outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) {
+ .letter-cabinet-toggle,.letter-envelope { transition:none!important; animation:none!important; }
+}

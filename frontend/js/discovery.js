@@ -107,7 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (state.events.length) {
       selectJournalEvent(eventId(state.events[0]));
-      if (state.progress.pendingLetter && state.availableMissions.some(item => item.id === state.progress.pendingLetter)) openLetter(state.progress.pendingLetter);
+      
     } else {
       $("journalDetail").innerHTML = '<div class="discovery-empty">Chưa có sự kiện phù hợp trong dữ liệu Neo4j.</div>';
     }
@@ -119,14 +119,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const available = letters.filter(letter => state.events.some(event => eventId(event) === letter.eventId));
     state.availableMissions = available;
     if (!available.length) { list.innerHTML = '<div class="discovery-empty">Chưa tìm thấy sự kiện tương ứng trong dữ liệu.</div>'; return; }
-    let html = '<div class="letter-catalog-intro"><div><span class="case-eyebrow">KHO THƯ TÂY SƠN · 1771–1802</span><h3>Những phong thư chưa mở</h3><p>Mỗi phong thư lưu giữ một dấu mốc. Chọn thư để mở, đọc nội dung và giải mã câu hỏi cuối thư.</p></div><div class="letter-catalog-count"><strong>' + available.length + '</strong><span>phong thư</span></div></div><div class="letter-grid">';
-    available.forEach(letter => {
-      const done = (state.progress.lettersCompleted || []).includes(letter.id);
-      html += '<button type="button" class="letter-envelope ' + (done ? "is-complete" : "") + '" data-letter-open="' + escapeHTML(letter.id) + '" aria-label="Mở ' + escapeHTML(letter.title) + '"><span class="envelope-topline"><span>HỒ SƠ ' + letter.number + '</span><span>' + (done ? "ĐÃ GIẢI MÃ" : "CHƯA MỞ") + '</span></span><span class="envelope-art" aria-hidden="true"><span class="envelope-back"></span><span class="envelope-paper"><i></i><i></i><i></i></span><span class="envelope-flap"></span><span class="envelope-front"></span><span class="envelope-seal">✦</span></span><span class="envelope-copy"><strong>' + escapeHTML(letter.title) + '</strong><small>' + escapeHTML(letter.subtitle) + '</small><span class="envelope-meta">' + escapeHTML(letter.date) + ' · ' + escapeHTML(letter.category) + '</span></span></button>';
-    });
-    html += '</div><p class="letter-catalog-note">Lời dẫn trong thư được biên soạn để tạo trải nghiệm khám phá, không phải thư lịch sử nguyên bản. Dữ kiện lịch sử lấy từ bản ghi sự kiện tương ứng.</p>';
+    const completed = available.filter(letter => (state.progress.lettersCompleted || []).includes(letter.id));
+    const waiting = available.filter(letter => !(state.progress.lettersCompleted || []).includes(letter.id));
+    const envelope = (letter, done) => '<button type="button" class="letter-envelope ' + (done ? "is-complete" : "") + '" data-letter-open="' + escapeHTML(letter.id) + '" aria-label="' + (done ? "Đọc lại " : "Mở ") + escapeHTML(letter.title) + '"><span class="envelope-topline"><span>THƯ SỐ ' + escapeHTML(letter.number) + '</span><span>' + (done ? "ĐÃ LƯU VÀO TỦ" : "ĐANG CHỜ") + '</span></span><span class="envelope-art" aria-hidden="true"><span class="envelope-back"></span><span class="envelope-paper"><i></i><i></i><i></i></span><span class="envelope-flap"></span><span class="envelope-front"></span><span class="envelope-seal">✦</span></span><span class="envelope-copy"><strong>' + escapeHTML(letter.title) + '</strong><small>' + escapeHTML(letter.subtitle) + '</small><span class="envelope-meta">' + escapeHTML(letter.date) + ' · ' + escapeHTML(letter.category) + '</span></span></button>';
+    let html = '<div class="letter-catalog-intro"><div><span class="case-eyebrow">KHO THƯ TÂY SƠN · 1771–1802</span><h3>Thư đang chờ giải mã</h3><p>Những lá thư chưa tìm được lời giải vẫn được giữ nguyên tại đây. Mỗi thư có thể mở lại bất cứ lúc nào.</p></div><div class="letter-catalog-count"><strong>' + waiting.length + '</strong><span>đang chờ</span></div></div>';
+    html += '<div class="letter-grid">' + (waiting.length ? waiting.map(letter => envelope(letter, false)).join("") : '<p class="letter-catalog-note">Bạn đã giải mã tất cả thư trong ngăn chờ.</p>') + '</div>';
+    html += '<section class="letter-cabinet"><button type="button" class="letter-cabinet-toggle" id="letterCabinetToggle" aria-expanded="' + (state.cabinetOpen ? "true" : "false") + '"><span><strong>Ngăn tủ thư đã giải</strong><small>' + completed.length + ' phong thư được cất giữ</small></span><span class="letter-cabinet-chevron">' + (state.cabinetOpen ? "−" : "+") + '</span></button><div class="letter-cabinet-content" id="letterCabinetContent" ' + (state.cabinetOpen ? "" : "hidden") + '><div class="letter-grid">' + (completed.length ? completed.map(letter => envelope(letter, true)).join("") : '<p class="letter-cabinet-empty">Những lá thư đã giải mã sẽ được lưu tại ngăn tủ này.</p>') + '</div></div></section>';
+    html += '<p class="letter-catalog-note">Các lá thư là nội dung dẫn chuyện được biên soạn từ dữ liệu lịch sử, không phải thư nguyên bản còn lưu truyền.</p>';
     list.innerHTML = html;
-    $("missionProgress").textContent = (state.progress.lettersCompleted || []).length + "/" + available.length;
+    $("missionProgress").textContent = completed.length + "/" + available.length;
+    $("letterCabinetToggle")?.addEventListener("click", () => { state.cabinetOpen = !state.cabinetOpen; renderMissions(); });
   }
 
   function openLetter(letterId) {
@@ -135,27 +137,35 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!letter || !event) return;
     const done = (state.progress.lettersCompleted || []).includes(letter.id);
     const story = window.DOSSIER_CONTENT?.letterNarratives?.[letter.id] || {};
-    const paragraphs = story.paragraphs || letter.paragraphs || [];
-    let html = '<div class="letter-modal-top"><span class="case-eyebrow">THƯ LƯU TRỮ · SỐ ' + escapeHTML(letter.number) + '</span><span class="letter-modal-date">' + escapeHTML(letter.date) + ' · ' + escapeHTML(letter.category) + '</span></div><div class="letter-paper"><div class="letter-paper-stamp">' + escapeHTML(letter.stamp) + '</div><div class="letter-handwriting"><p class="letter-salutation">' + escapeHTML(story.salutation || "Gửi người đang lần tìm dấu tích xưa,") + '</p>';
-    paragraphs.forEach(p => { html += '<p>' + escapeHTML(p) + '</p>'; });
-    html += '<p class="letter-signature">Người giữ lại những dòng thư này</p></div></div>';
-    html += '<div class="letter-image-placeholder"><span>TƯ LIỆU GỬI KÈM</span><strong>' + escapeHTML(letter.imagePlaceholder) + '</strong><small>Để trống vị trí này đến khi có hình ảnh đúng sự kiện và xác định được nguồn.</small></div>';
-    const question = story.question || letter.question;
-    html += '<section class="letter-challenge"><div class="letter-section-heading"><span>THỬ THÁCH</span><div><small>CHỈ MỞ KHÓA KHI GIẢI ĐÚNG</small><h3>' + escapeHTML(letter.task) + '</h3></div></div><p>' + escapeHTML(question) + '</p><label class="letter-answer-label" for="letterAnswerInput">Nhập lời giải của bạn</label><div class="letter-answer-entry"><input id="letterAnswerInput" type="text" autocomplete="off" placeholder="Viết câu trả lời tại đây" ' + (done ? "disabled" : "") + '><button type="button" id="letterAnswerSubmit" ' + (done ? "disabled" : "") + '>Kiểm tra</button></div><p class="letter-feedback" id="letterFeedback" aria-live="polite">' + (done ? "Bạn đã giải mã chính xác phong thư này." : "Thư vẫn đang chờ lời giải của bạn.") + '</p><button type="button" class="letter-hint" id="letterHint">Mở một manh mối</button><p class="letter-hint-text" id="letterHintText" hidden>' + escapeHTML(story.hint || letter.hint) + '</p><p class="letter-lock-note" id="letterLockNote">' + (done ? "Phong thư đã được giải mã. Bạn có thể đóng thư và tiếp tục." : "Bạn đã mở phong thư này. Hãy giải mã chính xác để hoàn tất và tiếp tục.") + '</p></section>';
+    const challenge = story.challenge || { type:"text", prompt:letter.question || "Hãy ghi lời giải.", answer:letter.answer, hint:letter.hint };
+    let html = '<div class="letter-modal-top"><span class="case-eyebrow">THƯ LƯU TRỮ · SỐ ' + escapeHTML(letter.number) + '</span><span class="letter-modal-date">' + escapeHTML(letter.date) + ' · ' + escapeHTML(letter.category) + '</span></div><div class="letter-paper"><div class="letter-paper-stamp">' + escapeHTML(letter.stamp) + '</div><div class="letter-handwriting"><p class="letter-salutation">' + escapeHTML(story.salutation || "Kính gửi người lưu giữ những trang sử,") + '</p>';
+    (story.paragraphs || letter.paragraphs || []).forEach(p => { html += '<p>' + escapeHTML(p) + '</p>'; });
+    html += '<p class="letter-signature">Người gửi thư</p></div></div>';
+    html += '<div class="letter-image-placeholder"><span>TƯ LIỆU GỬI KÈM</span><strong>' + escapeHTML(letter.imagePlaceholder || "Vị trí ảnh tư liệu") + '</strong><small>Ảnh sẽ được bổ sung khi xác minh được tư liệu phù hợp.</small></div>';
+    html += '<section class="letter-challenge"><div class="letter-section-heading"><span>PHẦN HỒI ÂM</span><div><small>GIẢI MÃ NỘI DUNG BỨC THƯ</small><h3>' + escapeHTML(letter.task || "Hãy hoàn thành phần ghi chú còn thiếu") + '</h3></div></div><p class="letter-challenge-prompt">' + escapeHTML(challenge.prompt || "Hãy điền lời giải.") + '</p>';
+    if (challenge.type === "select") {
+      html += '<label class="letter-answer-label" for="letterAnswerSelect">Chọn nội dung phù hợp</label><select id="letterAnswerSelect" class="letter-answer-select" ' + (done ? "disabled" : "") + '><option value="">-- Chọn câu trả lời --</option>' + (challenge.options || []).map(option => '<option value="' + escapeHTML(option) + '">' + escapeHTML(option) + '</option>').join("") + '</select>';
+    } else {
+      html += '<label class="letter-answer-label" for="letterAnswerInput">' + (challenge.type === "fill" ? "Điền phần còn thiếu" : "Viết lời hồi âm") + '</label><div class="letter-answer-entry"><input id="letterAnswerInput" type="text" autocomplete="off" placeholder="' + (challenge.type === "fill" ? "Điền từ hoặc cụm từ còn thiếu" : "Nhập câu trả lời") + '" ' + (done ? "disabled" : "") + '><button type="button" id="letterAnswerSubmit" ' + (done ? "disabled" : "") + '>Gửi hồi âm</button></div>';
+    }
+    if (challenge.type === "select") html += '<button type="button" class="letter-answer-submit" id="letterAnswerSubmit" ' + (done ? "disabled" : "") + '>Gửi hồi âm</button>';
+    html += '<p class="letter-feedback" id="letterFeedback" aria-live="polite">' + (done ? "Bức thư đã được giải mã và cất vào ngăn tủ." : "Hãy tìm chi tiết trong thư để hoàn thành lời hồi âm.") + '</p><button type="button" class="letter-hint" id="letterHint">Mở mẩu ghi chú gợi ý</button><p class="letter-hint-text" id="letterHintText" hidden>' + escapeHTML(challenge.hint || story.hint || letter.hint || "Hãy đọc lại các chi tiết về thời gian, địa danh và nhân vật.") + '</p><p class="letter-lock-note">Nhấn Esc hoặc nút × để rời thư; phần đang làm sẽ được giữ lại. Khi giải đúng, thư sẽ được cất vào ngăn tủ đã giải.</p></section>';
     $("letterModalContent").innerHTML = html;
-    $("letterModal").dataset.activeLetter = letter.id;
-    $("letterModal").dataset.solved = String(done);
-    if (!done && state.progress.pendingLetter !== letter.id) { state.progress.pendingLetter = letter.id; saveProgress(); }
-    $("letterModal").querySelector("[data-letter-close]").hidden = !done;
-    $("letterModal").hidden = false;
+    const modal = $("letterModal");
+    modal.dataset.activeLetter = letter.id;
+    modal.dataset.solved = String(done);
+    modal.hidden = false;
     document.body.classList.add("letter-modal-open");
-    requestAnimationFrame(() => $("letterModal").classList.add("is-visible"));
-    $("letterModal").querySelector(".letter-modal-dialog").scrollTop = 0;
-    if (!done) setTimeout(() => $("letterAnswerInput")?.focus(), 280);
+    requestAnimationFrame(() => modal.classList.add("is-visible"));
+    modal.querySelector(".letter-modal-dialog").scrollTop = 0;
+    if (!done) setTimeout(() => ( $("letterAnswerInput") || $("letterAnswerSelect") )?.focus(), 280);
   }
 
   function closeLetterModal() {
-    const modal = $("letterModal"); if (modal.dataset.solved !== "true") return; modal.classList.remove("is-visible"); document.body.classList.remove("letter-modal-open");
+    const modal = $("letterModal");
+    if (modal.hidden) return;
+    modal.classList.remove("is-visible");
+    document.body.classList.remove("letter-modal-open");
     window.setTimeout(() => { modal.hidden = true; }, 260);
   }
 
@@ -171,22 +181,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const id = modal.dataset.activeLetter;
     const letter = (window.DOSSIER_CONTENT?.letters || []).find(item => item.id === id);
     const story = window.DOSSIER_CONTENT?.letterNarratives?.[id] || {};
+    const challenge = story.challenge || { answer:letter?.answer };
     const feedback = $("letterFeedback");
     const input = $("letterAnswerInput");
-    if (!letter || !feedback || !input || modal.dataset.solved === "true") return;
-    const accepted = (story.aliases || [letter.answer]).map(normalizeLetterAnswer);
-    const submitted = normalizeLetterAnswer(input.value);
-    if (!submitted) {
-      feedback.textContent = "Bạn chưa nhập lời giải. Hãy đọc thư và thử lại.";
+    const select = $("letterAnswerSelect");
+    if (!letter || !feedback || modal.dataset.solved === "true") return;
+    const submitted = select ? select.value : input?.value;
+    if (!String(submitted || "").trim()) {
+      feedback.textContent = "Phần hồi âm còn để trống. Hãy đọc thư và điền nội dung còn thiếu.";
       feedback.classList.add("is-error");
-      input.focus();
+      (select || input)?.focus();
       return;
     }
-    const correct = accepted.includes(submitted);
-    if (!correct) {
-      feedback.textContent = "Chưa chính xác. Lá thư vẫn chưa được giải mã. Hãy đọc lại các chi tiết, đối chiếu manh mối và thử một lời giải khác.";
+    const accepted = [challenge.answer, ...(challenge.accepted || [])].filter(Boolean).map(normalizeLetterAnswer);
+    if (!accepted.includes(normalizeLetterAnswer(submitted))) {
+      feedback.textContent = "Chi tiết này chưa khớp với bức thư. Hãy đối chiếu lại mốc thời gian, tên riêng và những dòng ghi chú.";
       feedback.classList.add("is-error");
-      input.select();
+      (select || input)?.focus();
+      if (input) input.select();
       return;
     }
     state.progress.lettersCompleted = state.progress.lettersCompleted || [];
@@ -194,13 +206,11 @@ document.addEventListener("DOMContentLoaded", () => {
     state.progress.pendingLetter = "";
     saveProgress();
     modal.dataset.solved = "true";
-    feedback.textContent = "Chính xác. Bạn đã giải mã được nội dung bức thư.";
+    feedback.textContent = "Đã tìm được lời giải. Bức thư được chuyển vào ngăn tủ đã giải.";
     feedback.classList.remove("is-error");
-    input.disabled = true;
+    if (input) input.disabled = true;
+    if (select) select.disabled = true;
     $("letterAnswerSubmit").disabled = true;
-    $("letterLockNote").textContent = "Đã giải mã thành công. Bạn có thể đóng thư để trở về hòm thư.";
-    modal.querySelector("[data-letter-close]").hidden = false;
-    if (!modal.querySelector(".letter-complete-mark")) $("letterLockNote").insertAdjacentHTML("afterend", '<span class="letter-complete-mark">ĐÃ GIẢI MÃ</span>');
     renderMissions();
   }
 
@@ -393,11 +403,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("letterModal").addEventListener("click", event => {
     if (event.target.closest("[data-letter-close]")) closeLetterModal();
-    if (event.target === $("letterModal") && $("letterModal").dataset.solved === "true") closeLetterModal();
+    if (event.target === $("letterModal")) closeLetterModal();
     if (event.target.closest("#letterAnswerSubmit")) handleLetterAnswer();
     if (event.target.closest("#letterHint")) { $("letterHintText").hidden = !$("letterHintText").hidden; $("letterHint").textContent = $("letterHintText").hidden ? "Mở một manh mối" : "Ẩn manh mối"; }
   });
-  document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("letterModal").hidden && $("letterModal").dataset.solved === "true") closeLetterModal(); if (event.key === "Enter" && !$("letterModal").hidden && $("letterModal").dataset.solved !== "true" && event.target.id === "letterAnswerInput") handleLetterAnswer(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("letterModal").hidden) closeLetterModal(); if (event.key === "Enter" && !$("letterModal").hidden && $("letterModal").dataset.solved !== "true" && ["letterAnswerInput","letterAnswerSelect"].includes(event.target.id)) handleLetterAnswer(); });
 
   $("journalChapterList").addEventListener("click", event => {
     const button = event.target.closest("[data-journal-event]");
