@@ -403,11 +403,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("letterModal").addEventListener("click", event => {
     if (event.target.closest("[data-letter-close]")) closeLetterModal();
-    if (event.target === $("letterModal") && $("letterModal").dataset.solved === "true") closeLetterModal();
+    if (event.target === $("letterModal")) closeLetterModal();
     if (event.target.closest("#letterAnswerSubmit")) handleLetterAnswer();
     if (event.target.closest("#letterHint")) { $("letterHintText").hidden = !$("letterHintText").hidden; $("letterHint").textContent = $("letterHintText").hidden ? "Mở một manh mối" : "Ẩn manh mối"; }
   });
-  document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("letterModal").hidden) closeLetterModal(); if (event.key === "Enter" && !$("letterModal").hidden && $("letterModal").dataset.solved !== "true" && event.target.id === "letterAnswerInput") handleLetterAnswer(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("letterModal").hidden) closeLetterModal(); if (event.key === "Enter" && !$("letterModal").hidden && $("letterModal").dataset.solved !== "true" && ["letterAnswerInput","letterAnswerSelect"].includes(event.target.id)) handleLetterAnswer(); });
 
   $("journalChapterList").addEventListener("click", event => {
     const button = event.target.closest("[data-journal-event]");
