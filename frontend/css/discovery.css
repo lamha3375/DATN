@@ -401,3 +401,15 @@ body.letter-modal-open { overflow:hidden; }
  .letter-fact-pair,.letter-answer-options { grid-template-columns:1fr; }
  .letter-challenge { padding:16px; }
 }
+
+@keyframes envelopeFloat {
+  0%,100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+.letter-envelope:nth-child(odd) { animation: envelopeFloat 5.5s ease-in-out infinite; }
+.letter-envelope:nth-child(3n) { animation-delay: -2.2s; }
+.letter-envelope:hover,.letter-envelope.is-opening { animation-play-state: paused; }
+@media(prefers-reduced-motion: reduce) {
+  .letter-envelope:nth-child(n) { animation: none; transition: none; }
+  .envelope-flap,.envelope-paper,.letter-modal,.letter-modal-dialog { transition: none; }
+}
