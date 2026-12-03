@@ -141,11 +141,13 @@
         <!-- MAIN CHAT -->
         <section class="chat-main">
             <!-- KHO TÀI LIỆU THAM KHẢO -->
-            <section class="chat-library-panel" id="chatLibraryPanel" aria-label="Kho tài liệu tham khảo" hidden>
+            <section class="chat-library-panel" id="chatLibraryPanel" role="dialog"
+                     aria-modal="true" aria-labelledby="libraryModalTitle"
+                     aria-label="Kho tài liệu tham khảo" hidden>
                 <div class="library-panel-header">
                     <div>
                         <span class="library-eyebrow">TÂY SƠN SỬ KÝ</span>
-                        <h2><i class="bi bi-journal-bookmark"></i> Kho tài liệu tham khảo</h2>
+                        <h2 id="libraryModalTitle"><i class="bi bi-journal-bookmark"></i> Kho tài liệu tham khảo</h2>
                         <p>Danh mục tài liệu lịch sử được sử dụng trong hệ thống.</p>
                     </div>
                     <button type="button" class="library-close-btn" id="closeLibraryBtn" aria-label="Đóng kho tài liệu">
