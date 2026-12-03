@@ -157,7 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
       body = `
         <div class="case-stage-content">
           <h3>Đọc dấu vết sử liệu</h3>
-          <p class="case-instruction">Bộ dữ liệu hiện ánh xạ sự kiện EVT_001 với sáu mục nguồn. Hãy xem thông tin thư mục và vị trí trang được ghi nhận trước khi đưa ra kết luận.</p>
+          <p class="case-instruction">Bộ dữ liệu hiện ánh xạ sự kiện EVT_001 với sáu mã nguồn. Đây là thông tin thư mục được ghi trong CSV, chưa phải sáu trích đoạn độc lập đã được kiểm chứng.</p>
           <blockquote class="case-quote">${escapeHTML(mission.sourceEvidence)}</blockquote>
           <div class="case-source-list">
             ${mission.sources.map((source,index)=>`
@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div><strong>${escapeHTML(source.title)}</strong><small>${escapeHTML(source.author)}</small><small>${escapeHTML(source.pages)} · Mã nguồn: ${escapeHTML(source.id)}</small></div>
               </article>`).join("")}
           </div>
-          <p class="case-disclaimer">Lưu ý: các dòng ánh xạ đang lưu cùng một câu bằng chứng tóm tắt. Không xem đây là sáu trích đoạn độc lập; cần mở PDF gốc để kiểm tra nội dung đầy đủ.</p>
+          <p class="case-disclaimer">Lưu ý kiểm chứng: sáu dòng ánh xạ hiện lặp lại cùng một câu tóm tắt. Tên một số tài liệu và số trang cũng có dấu hiệu không thống nhất (đặc biệt SRC_005/SRC_006). Không trích dẫn như nguyên văn hoặc coi trang đã xác thực cho đến khi mở PDF gốc.</p>
           <button type="button" class="case-primary-btn" data-case-action="next">Đã xem thông tin nguồn</button>
         </div>`;
     } else if (stage === 2) {
@@ -217,7 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <nav class="case-stepper" aria-label="Tiến trình hồ sơ">
           ${steps.map((label,index)=>`<div class="case-step ${index===stage?"current":index<stage||completed?"done":""}"><span>0${index+1}</span><small>${label}</small></div>`).join("")}
         </nav>
-        <div class="case-file-body">${body}</div>
+        <div class="case-reading-slot">${window.DOSSIER_CONTENT?.origin1771?.readingHtml || ""}</div><div class="case-file-body">${body}</div>
       </article>`;
   }
 
