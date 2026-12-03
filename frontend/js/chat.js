@@ -607,6 +607,10 @@ document.addEventListener("DOMContentLoaded", () => {
     closeLibraryBtn?.addEventListener("click", closeLibrary);
     librarySearch?.addEventListener("input", renderLibrary);
 
+    libraryPanel?.addEventListener("click", event => {
+        if (event.target === libraryPanel) closeLibrary();
+    });
+
     document.addEventListener("keydown", event => {
         if (event.key === "Escape" && libraryPanel && !libraryPanel.hidden) {
             closeLibrary();
