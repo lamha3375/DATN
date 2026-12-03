@@ -232,18 +232,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     state.selectedEventId = id;
     const visited = state.progress.visited.includes(id);
-    const description = eventDescription(event);
-    const result = event.result ?? "Chưa có thông tin kết quả.";
     const significance = event.significance ?? "Chưa có thông tin ý nghĩa lịch sử.";
+    const period = event.period ?? "Triều Tây Sơn (1771–1802)";
 
     $("journalDetail").innerHTML = `
       <span class="journal-detail-year">${escapeHTML(eventYear(event))} · ${escapeHTML(event.eventType ?? event.event_type ?? "SỰ KIỆN LỊCH SỬ")}</span>
       <h3>${escapeHTML(eventName(event))}</h3>
-      <h4>Diễn biến</h4>
-      <p>${escapeHTML(description)}</p>
-      <h4>Kết quả</h4>
-      <p>${escapeHTML(result)}</p>
-      <h4>Ý nghĩa lịch sử</h4>
+      <h4>Giai đoạn</h4>
+      <p>${escapeHTML(period)}</p>
+      <h4>Khái quát và ý nghĩa lịch sử</h4>
       <p>${escapeHTML(significance)}</p>
       <div class="journal-detail-actions">
         <button type="button" id="previousChapter" ${state.events.findIndex(item => eventId(item) === id) <= 0 ? "disabled" : ""}>Dấu mốc trước</button>
