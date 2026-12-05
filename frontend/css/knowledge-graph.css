@@ -22,7 +22,7 @@
 
     --kg-shadow: 0 8px 28px rgba(65, 47, 29, .055);
     --kg-radius: 12px;
-    --kg-serif: 'Playfair Display', Georgia, serif;
+    --kg-serif: 'Be Vietnam Pro', sans-serif;
 }
 
 /* =========================================
@@ -1728,7 +1728,7 @@ body {
 
 /* v5 — Typography, workspace composition and restrained graph controls */
 :root {
-    --kg-serif: "Noto Serif", "Times New Roman", serif;
+    --kg-serif: "Noto Serif", sans-serif;
     --kg-sans: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
 }
 

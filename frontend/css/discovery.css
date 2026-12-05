@@ -8,7 +8,7 @@
 .discovery-hero h1 {
   margin: 14px 0 18px;
   color: #292820;
-  font: 700 clamp(38px, 5vw, 58px)/1.2 'Playfair Display', Georgia, serif;
+  font: 700 clamp(38px, 5vw, 58px)/1.2 'Be Vietnam Pro', sans-serif;
   letter-spacing: -.025em;
 }
 .discovery-hero h1 em { color: #9f3328; font-style: normal; }
@@ -44,7 +44,7 @@
 .discovery-tab.active { background: #f1eadf; box-shadow: inset 0 -3px #9f3328; }
 .tab-number {
   color: #a8895c;
-  font: 700 22px 'Playfair Display', Georgia, serif;
+  font: 700 22px 'Be Vietnam Pro', sans-serif;
 }
 .discovery-tab strong, .discovery-tab small { display: block; }
 .discovery-tab strong { font-size: 12px; font-weight: 700; }
@@ -61,7 +61,7 @@
 .panel-heading h2 {
   margin: 8px 0;
   color: #30291f;
-  font: 700 clamp(27px, 3vw, 34px)/1.25 'Playfair Display', Georgia, serif;
+  font: 700 clamp(27px, 3vw, 34px)/1.25 'Be Vietnam Pro', sans-serif;
 }
 .panel-heading p { max-width: 680px; margin: 0; color: #7b7468; font-size: 12px; line-height: 1.8; }
 .panel-counter {
@@ -72,7 +72,7 @@
   background: #fffefa;
   text-align: center;
 }
-.panel-counter strong { display: block; color: #8c673d; font: 700 25px 'Playfair Display', Georgia, serif; }
+.panel-counter strong { display: block; color: #8c673d; font: 700 25px 'Be Vietnam Pro', sans-serif; }
 .panel-counter span { display: block; color: #898171; font-size: 10px; }
 .mission-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .mission-card {
@@ -83,7 +83,7 @@
 .mission-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px; }
 .mission-label { color: #9f3328; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
 .mission-state { color: #8a7558; font-size: 10px; }
-.mission-card h3 { margin: 0 0 12px; color: #30291f; font: 700 19px/1.4 'Playfair Display', Georgia, serif; }
+.mission-card h3 { margin: 0 0 12px; color: #30291f; font: 700 19px/1.4 'Be Vietnam Pro', sans-serif; }
 .mission-question { margin: 0 0 16px; color: #5e584d; font-size: 12px; line-height: 1.8; }
 .mission-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .mission-choice {
@@ -127,7 +127,7 @@
 .journal-chapter small { display: block; margin-top: 3px; color: #968875; font-size: 10px; }
 .journal-detail { min-height: 390px; padding: 30px; }
 .journal-detail-year { color: #9f3328; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
-.journal-detail h3 { margin: 10px 0 20px; color: #30291f; font: 700 27px/1.35 'Playfair Display', Georgia, serif; }
+.journal-detail h3 { margin: 10px 0 20px; color: #30291f; font: 700 27px/1.35 'Be Vietnam Pro', sans-serif; }
 .journal-detail h4 { margin: 22px 0 8px; color: #6d5437; font-size: 11px; font-weight: 700; }
 .journal-detail p { color: #71695d; font-size: 12px; line-height: 1.9; }
 .journal-detail-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 25px; padding-top: 17px; border-top: 1px solid #eee8de; }
@@ -136,14 +136,14 @@
 .journal-detail-actions button:disabled { opacity: .4; cursor: not-allowed; }
 .record-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .record-stat { padding: 22px; border: 1px solid #e6ded1; background: #fffefa; }
-.record-stat span { display: block; color: #8c673d; font: 700 30px 'Playfair Display', Georgia, serif; }
+.record-stat span { display: block; color: #8c673d; font: 700 30px 'Be Vietnam Pro', sans-serif; }
 .record-stat small { color: #898171; font-size: 10px; }
 .record-progress-wrap { margin-top: 18px; padding: 22px; border: 1px solid #e6ded1; background: #fffefa; }
 .record-progress-heading { display: flex; justify-content: space-between; gap: 15px; color: #5e5140; font-size: 11px; }
 .record-progress { height: 8px; margin-top: 13px; overflow: hidden; background: #eee8de; }
 .record-progress span { display: block; width: 0; height: 100%; background: #9f3328; transition: width .25s; }
 .record-achievements { margin-top: 28px; }
-.record-achievements h3 { margin-bottom: 14px; color: #30291f; font: 700 22px 'Playfair Display', Georgia, serif; }
+.record-achievements h3 { margin-bottom: 14px; color: #30291f; font: 700 22px 'Be Vietnam Pro', sans-serif; }
 .achievement-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .achievement-item { padding: 16px; border: 1px solid #e6ded1; background: #fffefa; }
 .achievement-item strong { display: block; color: #514333; font-size: 11px; }
@@ -179,8 +179,8 @@
 .discovery-home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .discovery-home-card { display: flex; flex-direction: column; gap: 9px; min-height: 158px; padding: 22px 23px; border: 1px solid #e2d9ca; background: #fffefa; color: #30291f; text-decoration: none; transition: border-color .18s, transform .18s; }
 .discovery-home-card:hover { border-color: #b18a4a; color: #30291f; transform: translateY(-3px); }
-.discovery-home-index { color: #a8895c; font: 700 22px 'Playfair Display', Georgia, serif; }
-.discovery-home-card strong { font: 700 17px 'Playfair Display', Georgia, serif; }
+.discovery-home-index { color: #a8895c; font: 700 22px 'Be Vietnam Pro', sans-serif; }
+.discovery-home-card strong { font: 700 17px 'Be Vietnam Pro', sans-serif; }
 .discovery-home-card > span:last-child { color: #7b7468; font-size: 11px; line-height: 1.8; }
 .mission-hint { margin-top: 12px; padding: 7px 0; border: 0; border-bottom: 1px solid #cfc2b0; background: transparent; color: #806b51; font: 600 10px 'Be Vietnam Pro', sans-serif; }
 .mission-hint:hover { color: #9f3328; }
@@ -192,7 +192,7 @@
 .case-file { border: 1px solid #e2d8c8; background: #fffefa; box-shadow: 0 10px 30px rgba(61,48,31,.045); }
 .case-file-header { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; padding:25px 28px 20px; border-bottom:1px solid #e9e1d5; }
 .case-eyebrow { color:#9f3328; font-size:9px; font-weight:800; letter-spacing:.15em; }
-.case-file-header h3 { margin:8px 0 5px; color:#30291f; font:700 24px/1.3 'Playfair Display',Georgia,serif; }
+.case-file-header h3 { margin:8px 0 5px; color:#30291f; font:700 24px/1.3 'Be Vietnam Pro',sans-serif; }
 .case-file-header p { margin:0; color:#8a8173; font-size:11px; }
 .case-file-status { padding:7px 10px; border:1px solid #d9cdbb; color:#806b51; font-size:10px; white-space:nowrap; }
 .case-stepper { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:18px 24px; background:#f8f5ef; border-bottom:1px solid #e9e1d5; }
@@ -205,7 +205,7 @@
 .case-file-body { padding:30px; }
 .case-letter { max-width:760px; margin:0 auto; padding:30px 34px; border:1px solid #e7dece; background:linear-gradient(145deg,#fffdf8,#f8f2e7); }
 .case-letter-meta { color:#9b7d50; font-size:9px; font-weight:800; letter-spacing:.14em; }
-.case-letter h3,.case-stage-content h3,.case-conclusion h3 { margin:12px 0 17px; color:#30291f; font:700 26px/1.35 'Playfair Display',Georgia,serif; }
+.case-letter h3,.case-stage-content h3,.case-conclusion h3 { margin:12px 0 17px; color:#30291f; font:700 26px/1.35 'Be Vietnam Pro',sans-serif; }
 .case-letter p,.case-stage-content p,.case-conclusion p { color:#655d51; font-size:12px; line-height:2; }
 .case-letter-question { margin:20px 0; padding:15px 18px; border-left:3px solid #9f3328; background:#f0e8db; color:#594936; font:600 13px/1.8 'Be Vietnam Pro',sans-serif; }
 .case-disclaimer,.case-source-note { color:#958a79!important; font-size:10px!important; }
@@ -214,10 +214,10 @@
 .case-stage-content { max-width:850px; margin:0 auto; }
 .case-stage-content h3 { margin-top:0; }
 .case-instruction { margin-bottom:20px; }
-.case-quote { margin:20px 0; padding:18px 22px; border-left:3px solid #ad8a51; background:#f5efe4; color:#5d4e3a; font:600 14px/1.9 'Playfair Display',Georgia,serif; }
+.case-quote { margin:20px 0; padding:18px 22px; border-left:3px solid #ad8a51; background:#f5efe4; color:#5d4e3a; font:600 14px/1.9 'Be Vietnam Pro',sans-serif; }
 .case-source-list { border-top:1px solid #e9e1d5; }
 .case-source-row { display:grid; grid-template-columns:38px minmax(0,1fr); gap:12px; padding:14px 4px; border-bottom:1px solid #eee8de; }
-.case-source-index { color:#aa8a59; font:700 18px 'Playfair Display',Georgia,serif; }
+.case-source-index { color:#aa8a59; font:700 18px 'Be Vietnam Pro',sans-serif; }
 .case-source-row strong,.case-source-row small { display:block; }
 .case-source-row strong { color:#514333; font-size:11px; line-height:1.7; }
 .case-source-row small { margin-top:3px; color:#8d8375; font-size:10px; line-height:1.6; }
@@ -229,7 +229,7 @@
 .case-option input { accent-color:#8e3027; }
 .case-year-question { max-width:620px; margin:24px auto; padding:25px; border:1px solid #e8dfd2; background:#faf8f3; }
 .case-year-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
-.case-year-option { padding:14px 8px; border:1px solid #dfd4c4; background:#fffefa; color:#5c4d3a; font:700 17px 'Playfair Display',Georgia,serif; }
+.case-year-option { padding:14px 8px; border:1px solid #dfd4c4; background:#fffefa; color:#5c4d3a; font:700 17px 'Be Vietnam Pro',sans-serif; }
 .case-year-option:hover { border-color:#9f3328; background:#f5ece0; }
 .case-stage-feedback { min-height:22px; margin:12px 0 0!important; color:#71815c!important; font-size:11px!important; }
 .case-stage-feedback.is-error { color:#9f3328!important; }
@@ -257,20 +257,20 @@
 .case-reading-slot { padding: 0 30px 8px; background: #fffefa; }
 .dossier-reading { max-width: 1120px; margin: 0 auto; padding: 34px 0 38px; border-bottom: 1px solid #e9e1d5; }
 .dossier-reading-head { display: grid; grid-template-columns: minmax(0,1fr) 220px; gap: 28px; align-items: end; padding-bottom: 24px; border-bottom: 1px solid #e9e1d5; }
-.dossier-reading-head h3 { max-width: 760px; margin: 10px 0 12px; color: #30291f; font: 700 30px/1.35 'Playfair Display',Georgia,serif; }
+.dossier-reading-head h3 { max-width: 760px; margin: 10px 0 12px; color: #30291f; font: 700 30px/1.35 'Be Vietnam Pro',sans-serif; }
 .dossier-lead { max-width: 780px; margin: 0; color: #655d51; font-size: 13px; line-height: 2; }
 .dossier-reading-meta { display: grid; gap: 8px; padding: 14px; border-left: 2px solid #ad8a51; background: #f8f5ef; color: #786b59; font-size: 10px; line-height: 1.7; }
 .dossier-reading-layout { display: grid; grid-template-columns: minmax(0,1fr) 230px; gap: 34px; padding-top: 28px; }
 .dossier-article { min-width: 0; }
 .dossier-article section { margin: 0 0 30px; }
-.dossier-article h4,.dossier-references h4 { margin: 0 0 12px; color: #4a3b2b; font: 700 20px/1.45 'Playfair Display',Georgia,serif; }
+.dossier-article h4,.dossier-references h4 { margin: 0 0 12px; color: #4a3b2b; font: 700 20px/1.45 'Be Vietnam Pro',sans-serif; }
 .dossier-article p { margin: 0 0 13px; color: #514b42; font-size: 12px; line-height: 2.05; text-align: left; }
 .dossier-takeaways { padding: 20px 22px; border: 1px solid #e6dccb; background: #f8f5ef; }
 .dossier-takeaways h4 { font-size: 18px; }
 .dossier-takeaways ul,.dossier-side-card ul { margin: 0; padding-left: 18px; color: #5d5549; font-size: 11px; line-height: 1.9; }
 .dossier-side-notes { display: grid; align-content: start; gap: 12px; }
 .dossier-side-card { padding: 16px; border: 1px solid #e8dfd2; background: #faf8f3; }
-.dossier-side-card > strong { display: block; margin: 8px 0; color: #80633d; font: 700 28px 'Playfair Display',Georgia,serif; }
+.dossier-side-card > strong { display: block; margin: 8px 0; color: #80633d; font: 700 28px 'Be Vietnam Pro',sans-serif; }
 .dossier-side-card .side-place { font-size: 17px; line-height: 1.5; }
 .dossier-side-card p { margin: 7px 0 0; color: #817666; font-size: 10px; line-height: 1.8; }
 .dossier-side-card a { display: inline-block; margin-top: 10px; color: #8e3027; font-size: 10px; text-decoration: none; }
@@ -296,7 +296,7 @@
 }
 
 
-/* Typography refinement: readable Vietnamese serif headings and calm body text */
+/* Typography refinement: consistent Vietnamese sans-serif text */
 body, button, input, textarea, select { font-family: 'Be Vietnam Pro', sans-serif; }
 .discovery-content-section, .discovery-content-section p, .discovery-content-section li,
 .discovery-content-section label, .discovery-content-section small {
@@ -306,7 +306,7 @@ body, button, input, textarea, select { font-family: 'Be Vietnam Pro', sans-seri
 .discovery-hero p, .panel-heading p, .discovery-footnote, .letter-catalog-intro p,
 .letter-catalog-note { text-align: left; }
 .panel-heading h2, .letter-catalog-intro h3, .letter-envelope .envelope-copy strong,
-.letter-section-heading h3 { font-family: 'Playfair Display', Georgia, serif; }
+.letter-section-heading h3 { font-family: 'Be Vietnam Pro', sans-serif; }
 .discovery-content-section { color: #40382e; }
 .discovery-content-section p { line-height: 1.9; }
 
@@ -316,7 +316,7 @@ body, button, input, textarea, select { font-family: 'Be Vietnam Pro', sans-seri
 .letter-catalog-intro h3 { margin:7px 0 6px; color:#30291f; font-size:25px; font-weight:700; }
 .letter-catalog-intro p { margin:0; color:#7b7468; font-size:12px; line-height:1.8; }
 .letter-catalog-count { min-width:84px; padding:9px 13px; border-left:1px solid #e3d9c9; text-align:center; }
-.letter-catalog-count strong { display:block; color:#9f3328; font:700 28px 'Playfair Display',Georgia,serif; }
+.letter-catalog-count strong { display:block; color:#9f3328; font:700 28px 'Be Vietnam Pro',sans-serif; }
 .letter-catalog-count span { color:#8c8171; font-size:9px; }
 .letter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
 .letter-envelope { position:relative; display:flex; flex-direction:column; min-width:0; padding:15px 15px 18px; overflow:visible; border:1px solid #e3d8c7; background:#fbf8f1; color:#4a4033; text-align:left; cursor:pointer; transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
@@ -362,17 +362,17 @@ body.letter-modal-open { overflow:hidden; }
 .letter-handwriting .letter-signature { margin:22px 0 0; text-align:right; font-size:19px; }
 .letter-history-facts,.letter-challenge { max-width:760px; margin:0 auto 28px; }
 .letter-section-heading { display:flex; align-items:center; gap:13px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid #e1d7c7; }
-.letter-section-heading > span { color:#a88755; font:700 22px 'Playfair Display',Georgia,serif; }
+.letter-section-heading > span { color:#a88755; font:700 22px 'Be Vietnam Pro',sans-serif; }
 .letter-section-heading small { display:block; color:#9b7b4d; font-size:8px; font-weight:800; letter-spacing:.14em; }
 .letter-section-heading h3 { margin:4px 0 0; color:#3c3227; font-size:20px; font-weight:700; }
 .letter-fact { margin:0 0 12px; padding:15px 17px; border:1px solid #e7ddcd; background:#fffdf8; }
 .letter-fact small { display:block; margin-bottom:7px; color:#96784f; font-size:9px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
-.letter-fact strong { color:#44372a; font:700 22px 'Playfair Display',Georgia,serif; }
+.letter-fact strong { color:#44372a; font:700 22px 'Be Vietnam Pro',sans-serif; }
 .letter-fact p { margin:0; color:#5e5549; font-size:11px; line-height:1.9; text-align:justify; }
 .letter-fact-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .letter-image-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:112px; margin-top:12px; padding:18px; border:1px dashed #c9b99e; background:#f4efe5; text-align:center; }
 .letter-image-placeholder span { color:#9d835c; font-size:8px; font-weight:800; letter-spacing:.14em; }
-.letter-image-placeholder strong { margin-top:7px; color:#675843; font:600 13px 'Playfair Display',Georgia,serif; }
+.letter-image-placeholder strong { margin-top:7px; color:#675843; font:600 13px 'Be Vietnam Pro',sans-serif; }
 .letter-image-placeholder small { margin-top:5px; color:#968b7a; font-size:9px; }
 .letter-challenge { padding:22px; border:1px solid #e3d8c7; background:#fffdf8; }
 .letter-challenge > p { color:#50473b; font-size:12px; line-height:1.8; }
@@ -453,7 +453,7 @@ body.letter-modal-open { overflow:hidden; }
 .letter-cabinet { margin-top:34px; border:1px solid #ded3c1; background:#f7f2e8; }
 .letter-cabinet-toggle { display:flex; width:100%; align-items:center; justify-content:space-between; gap:16px; padding:17px 20px; border:0; background:transparent; color:#554632; text-align:left; }
 .letter-cabinet-toggle strong,.letter-cabinet-toggle small { display:block; }
-.letter-cabinet-toggle strong { font:700 18px 'Playfair Display',Georgia,serif; }
+.letter-cabinet-toggle strong { font:700 18px 'Be Vietnam Pro',sans-serif; }
 .letter-cabinet-toggle small { margin-top:4px; color:#8c806d; font-size:10px; }
 .letter-cabinet-chevron { display:grid; place-items:center; width:28px; height:28px; border:1px solid #d5c7b1; border-radius:50%; color:#876b45; font-size:18px; }
 .letter-cabinet-content { padding:4px 18px 20px; border-top:1px solid #e6ddcf; }

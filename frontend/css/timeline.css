@@ -21,7 +21,7 @@
 }
 
 .timeline-hero h1 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: clamp(38px, 5vw, 62px);
     font-weight: 700;
     line-height: 1.24;
@@ -60,7 +60,7 @@
     position: absolute;
     right: -15px;
     bottom: -42px;
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: clamp(85px, 14vw, 185px);
     font-weight: 800;
     color: rgba(127, 97, 58, .045);
@@ -85,7 +85,7 @@
 }
 
 .timeline-filter-heading h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     color: #30291f;
     font-size: 29px;
     font-weight: 700;
@@ -291,7 +291,7 @@
 }
 
 .timeline-year-label {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     color: #947047;
     font-size: 37px;
     font-weight: 700;
@@ -421,7 +421,7 @@
 }
 
 .timeline-state h3 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     color: #514333;
     font-size: 23px;
     margin-bottom: 10px;
@@ -456,7 +456,7 @@
 }
 
 .timeline-discovery h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 32px;
     line-height: 1.4;
     margin: 15px 0;
@@ -496,7 +496,7 @@
 
 .event-detail-year {
     color: #a27b49;
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 44px;
     font-weight: 700;
     margin-bottom: 10px;
@@ -504,7 +504,7 @@
 
 .event-detail-title {
     color: #30291f;
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 27px;
     line-height: 1.45;
     font-weight: 700;
@@ -717,7 +717,7 @@
 }
 
 .timeline-modal-content .modal-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     color: #30291f;
 }
 
@@ -989,7 +989,7 @@
 .timeline-cards-toolbar h3 {
     margin: 7px 0 0;
     color: #30291f;
-    font: 700 22px 'Playfair Display', serif;
+    font: 700 22px 'Be Vietnam Pro', sans-serif;
 }
 .timeline-card-navigation { display: flex; gap: 8px; }
 .timeline-card-navigation button {
@@ -1058,7 +1058,7 @@
     right: -5px;
     bottom: -24px;
     color: rgba(255,248,235,.10);
-    font: 800 64px 'Playfair Display', serif;
+    font: 800 64px 'Be Vietnam Pro', sans-serif;
     letter-spacing: .05em;
 }
 .timeline-card-art i { position: relative; z-index: 1; font-size: 30px; opacity: .9; }
@@ -1068,7 +1068,7 @@
     top: 15px;
     right: 17px;
     color: #fff3d9;
-    font: 700 22px 'Playfair Display', serif;
+    font: 700 22px 'Be Vietnam Pro', sans-serif;
 }
 .timeline-event-card[data-category="Quân sự"] .timeline-card-art { background: linear-gradient(125deg,#465342,#7d8060 65%,#b5a47a); }
 .timeline-event-card[data-category="Chính trị"] .timeline-card-art { background: linear-gradient(125deg,#5b3e3a,#95675a 65%,#c29b79); }

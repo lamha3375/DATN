@@ -39,7 +39,7 @@ h1, h2, h3, h4, h5, h6 {
   text-wrap: pretty;
 }
 h1, h2, h3 {
-  font-family: "Playfair Display", Georgia, "Times New Roman", serif !important;
+  font-family: "Be Vietnam Pro", "Noto Sans", Arial, sans-serif !important;
 }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 :focus-visible {
@@ -202,3 +202,159 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   .discovery-panel { padding: 18px; }
   .discovery-tabs { gap: 8px; }
 }
+
+
+/* =========================================
+   FINAL TYPOGRAPHY PASS – SANS SERIF ONLY
+   Stronger contrast and comfortable reading sizes.
+========================================= */
+:root {
+  --ui-ink: #29231c;
+  --ui-body: #3f382f;
+  --ui-muted: #554b3f;
+  --ui-soft-muted: #62584b;
+}
+
+body,
+body *:not(i):not([class*="bi-"]) {
+  font-family: "Be Vietnam Pro", "Noto Sans", Arial, sans-serif !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+.hero-copy h1,
+.image-caption strong,
+.hero-stamp,
+.knowledge-copy h2,
+.case-letter h3,
+.case-stage-content h3,
+.case-conclusion h3,
+.letter-catalog-intro h3,
+.letter-section-heading h3,
+.letter-catalog-count strong {
+  font-family: "Be Vietnam Pro", "Noto Sans", Arial, sans-serif !important;
+  color: #29231c;
+  letter-spacing: normal;
+}
+
+body {
+  color: #3f382f !important;
+  font-size: 15px !important;
+  line-height: 1.75 !important;
+}
+
+p, li, label, .form-control, .form-select, button {
+  color: #3f382f;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+p { color: #443c32 !important; }
+small, .small, .text-muted {
+  color: #5b5145 !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+
+.hero-lead,
+.timeline-filter-heading p,
+.character-hero-content > p,
+.discovery-hero-copy > p,
+.graph-hero-content > p,
+.section-heading p,
+.character-search-panel p,
+.discovery-panel p,
+.journal-detail p,
+.mission-question,
+.timeline-event-description,
+.character-card p {
+  color: #443c32 !important;
+  font-size: 15px !important;
+  line-height: 1.8 !important;
+}
+
+.hero-note,
+.search-hint,
+.milestone p,
+.content-note,
+.person-info p,
+.timeline-event-date,
+.timeline-event-location,
+.timeline-event-meta,
+.timeline-card-related,
+.character-card small,
+.discovery-tab small,
+.panel-heading p,
+.record-actions p,
+.discovery-footnote,
+.journal-chapter small,
+.case-step small,
+.graph-stat small,
+.search-result-type,
+.kg-filter-options label,
+.canvas-legend-item,
+.legend-empty,
+.graph-card-description,
+.graph-guide,
+.graph-canvas-footer,
+.canvas-hint {
+  color: #5b5145 !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
+
+.section-kicker,
+.section-eyebrow,
+.eyebrow,
+.card-category,
+.mission-label,
+.case-eyebrow,
+.case-letter-meta {
+  color: #843a2d !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  font-weight: 700 !important;
+}
+
+.text-link,
+.timeline-event-detail,
+.discovery-tab strong,
+.navbar-nav .nav-link,
+.site-navbar .nav-link {
+  font-size: 14px !important;
+  font-weight: 650 !important;
+}
+
+.form-control,
+.form-select,
+.search-form input,
+.graph-search input {
+  color: #30291f !important;
+  font-size: 14px !important;
+}
+::placeholder,
+.form-control::placeholder,
+.search-form input::placeholder,
+.graph-search input::placeholder {
+  color: #6a6054 !important;
+  opacity: 1 !important;
+}
+
+a { text-decoration-thickness: 1px; }
+a:not(.btn):not(.nav-link):not(.brand) { color: #843a2d; }
+a:not(.btn):not(.nav-link):not(.brand):hover { color: #64271f; }
+
+@media (max-width: 767.98px) {
+  body { font-size: 14px !important; }
+  p, li, label { font-size: 14px; }
+  .hero-lead,
+  .timeline-event-description,
+  .character-card p,
+  .journal-detail p,
+  .mission-question { font-size: 14px !important; }
+}
+
+
+/* Preserve readable light text on the dark Knowledge Graph feature banner. */
+.knowledge-copy p { color: #e8dfd1 !important; }
+.knowledge-copy h2 { color: #fffefa !important; }
+.knowledge-copy .section-kicker { color: #e0c58f !important; }
