@@ -515,7 +515,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         const body = paths[type] || paths.Unknown;
         const palette = getNodeColor(type);
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 72 72"><circle cx="36" cy="36" r="27" fill="${palette.background}" stroke="#ffffff" stroke-width="2.2"/><g transform="translate(4 4)" fill="none" stroke="#ffffff" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="29" fill="${palette.background}" stroke="${palette.border}" stroke-width="2.8"/><g transform="translate(4 4)" fill="none" stroke="#493726" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
         return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
@@ -579,8 +579,8 @@ document.addEventListener("DOMContentLoaded", () => {
             title: escapeHTML(relationship),
             font: {
                 face: "Be Vietnam Pro",
-                size: 10,
-                color: "#80613e",
+                size: 11,
+                color: "#59452f",
                 background: "#fffdf8",
                 strokeWidth: 0,
                 align: "middle"
