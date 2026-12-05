@@ -352,3 +352,9 @@ a:not(.btn):not(.nav-link):not(.brand):hover { color: #64271f; }
   .journal-detail p,
   .mission-question { font-size: 14px !important; }
 }
+
+
+/* Preserve readable light text on the dark Knowledge Graph feature banner. */
+.knowledge-copy p { color: #e8dfd1 !important; }
+.knowledge-copy h2 { color: #fffefa !important; }
+.knowledge-copy .section-kicker { color: #e0c58f !important; }
