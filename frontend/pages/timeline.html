@@ -142,6 +142,18 @@
 
           </form>
 
+          <div class="timeline-category-filter" aria-label="Lọc theo loại sự kiện">
+            <span class="filter-caption">LOẠI SỰ KIỆN</span>
+            <div class="timeline-category-options" id="timelineCategoryFilters">
+              <button type="button" class="category-chip active" data-category="all" aria-pressed="true">Tất cả</button>
+              <button type="button" class="category-chip" data-category="Khởi nghĩa" aria-pressed="false">Khởi nghĩa</button>
+              <button type="button" class="category-chip" data-category="Quân sự" aria-pressed="false">Quân sự</button>
+              <button type="button" class="category-chip" data-category="Chính trị" aria-pressed="false">Chính trị</button>
+              <button type="button" class="category-chip" data-category="Ngoại giao" aria-pressed="false">Ngoại giao</button>
+              <button type="button" class="category-chip" data-category="Văn hóa" aria-pressed="false">Văn hóa</button>
+            </div>
+          </div>
+
           <form id="timelineSearchForm" class="timeline-search-form">
             <i class="bi bi-search"></i>
             <input
@@ -200,8 +212,28 @@
           <p>Thử thay đổi khoảng thời gian hoặc từ khóa tìm kiếm.</p>
         </div>
 
-        <!-- DATA -->
-        <div id="timelineList" class="timeline-list"></div>
+        <!-- INTERACTIVE YEAR AXIS -->
+        <div class="timeline-axis-shell">
+          <div class="timeline-axis-heading">
+            <span class="section-kicker">CHỌN DẤU MỐC</span>
+            <span class="timeline-axis-hint">Chọn một năm để xem các sự kiện trong giai đoạn đó</span>
+          </div>
+          <div id="timelineAxis" class="timeline-axis" aria-label="Các mốc năm trên dòng thời gian"></div>
+        </div>
+
+        <div class="timeline-cards-toolbar">
+          <div>
+            <span class="section-kicker">BIÊN NIÊN SỰ KIỆN</span>
+            <h3 id="timelineSelectedPeriod">Toàn bộ giai đoạn 1771 – 1802</h3>
+          </div>
+          <div class="timeline-card-navigation">
+            <button type="button" id="timelinePrev" aria-label="Sự kiện trước"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" id="timelineNext" aria-label="Sự kiện tiếp theo"><i class="bi bi-chevron-right"></i></button>
+          </div>
+        </div>
+
+        <!-- EVENT CARDS -->
+        <div id="timelineList" class="timeline-list" aria-live="polite"></div>
 
       </div>
     </section>

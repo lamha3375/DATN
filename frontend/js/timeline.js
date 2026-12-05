@@ -966,3 +966,298 @@ if (document.readyState === "loading") {
     initializeTimeline();
 
 }
+
+
+/* =========================================
+   INTERACTIVE TIMELINE EXPERIENCE
+   Overrides the legacy vertical renderer while
+   keeping the existing API client and modal.
+========================================= */
+
+let selectedTimelineCategory = "all";
+let selectedTimelineYear = null;
+
+function getTimelineCategory(event) {
+    const raw = String(getEventType(event) || "").toLocaleLowerCase("vi");
+    if (raw.includes("khởi nghĩa") || raw.includes("khoi nghia")) return "Khởi nghĩa";
+    if (raw.includes("quân sự") || raw.includes("quan su") ||
+        raw.includes("chiến") || raw.includes("tran") || raw.includes("trận")) return "Quân sự";
+    if (raw.includes("ngoại giao") || raw.includes("ngoai giao")) return "Ngoại giao";
+    if (raw.includes("văn hóa") || raw.includes("van hoa") ||
+        raw.includes("giáo dục") || raw.includes("giao duc")) return "Văn hóa";
+    if (raw.includes("chính trị") || raw.includes("chinh tri") ||
+        raw.includes("hành chính") || raw.includes("hanh chinh")) return "Chính trị";
+    return getEventType(event) || "Sự kiện";
+}
+
+function getTimelineCategoryIcon(category) {
+    const icons = {
+        "Khởi nghĩa": "bi-flag",
+        "Quân sự": "bi-shield",
+        "Chính trị": "bi-bank",
+        "Ngoại giao": "bi-globe-asia-australia",
+        "Văn hóa": "bi-book",
+        "Sự kiện": "bi-hourglass-split"
+    };
+    return icons[category] || "bi-hourglass-split";
+}
+
+function getRelatedNames(value) {
+    if (!value) return [];
+    if (!Array.isArray(value)) return [String(value)];
+    return value.map(item => {
+        if (item && typeof item === "object") return item.name || item.title || "";
+        return String(item);
+    }).filter(Boolean);
+}
+
+function renderTimelineAxis(events) {
+    const axis = document.getElementById("timelineAxis");
+    if (!axis) return;
+
+    const years = [...new Set(events.map(getEventYear).filter(Number.isFinite))]
+        .sort((a, b) => a - b);
+
+    if (!years.length) {
+        axis.innerHTML = '<p class="small text-muted mb-0">Chưa có mốc thời gian xác định.</p>';
+        return;
+    }
+
+    const counts = new Map();
+    events.forEach(item => {
+        const year = getEventYear(item);
+        if (year !== null) counts.set(year, (counts.get(year) || 0) + 1);
+    });
+
+    axis.innerHTML = years.map(year => {
+        const active = selectedTimelineYear === year;
+        return `
+            <button type="button"
+                class="timeline-axis-point ${active ? "active" : ""}"
+                data-timeline-year="${year}"
+                aria-pressed="${active}"
+                aria-label="Xem ${counts.get(year) || 0} sự kiện năm ${year}">
+                <span class="timeline-axis-dot"></span>
+                <span>${year}</span>
+                <small>${counts.get(year) || 0} sự kiện</small>
+            </button>
+        `;
+    }).join("");
+}
+
+function renderEventCard(event, index) {
+    const category = getTimelineCategory(event);
+    const name = escapeHTML(getEventName(event));
+    const description = escapeHTML(getEventDescription(event));
+    const year = getEventYear(event);
+    const date = escapeHTML(String(getStartDate(event) || "Chưa xác định"));
+    const endDate = escapeHTML(String(getEndDate(event) || ""));
+    const people = getRelatedNames(event.people || event.characters || event.character);
+    const places = getRelatedNames(event.locations || event.location || event.places);
+    const related = [
+        ...people.slice(0, 2).map(name => `<span><i class="bi bi-person me-1"></i>${escapeHTML(name)}</span>`),
+        ...places.slice(0, 1).map(name => `<span><i class="bi bi-geo-alt me-1"></i>${escapeHTML(name)}</span>`)
+    ].join("");
+
+    return `
+        <article class="timeline-event-card" data-category="${escapeHTML(category)}">
+            <div class="timeline-card-art">
+                <i class="bi ${getTimelineCategoryIcon(category)}"></i>
+                <span class="timeline-card-year">${year ?? "—"}</span>
+            </div>
+            <div class="timeline-event-content">
+                <div class="timeline-event-meta">
+                    <span class="timeline-event-type">${escapeHTML(category)}</span>
+                    <span class="timeline-event-date"><i class="bi bi-calendar3 me-1"></i>${date}${endDate ? " — " + endDate : ""}</span>
+                </div>
+                <h3 class="timeline-event-title">${name}</h3>
+                <p class="timeline-event-description">${description}</p>
+                <div class="timeline-card-related">${related || '<span><i class="bi bi-link-45deg me-1"></i>Thông tin liên hệ chưa được ghi nhận</span>'}</div>
+                <div class="timeline-event-footer">
+                    <span class="timeline-event-location" title="${escapeHTML(places.join(", "))}">
+                        <i class="bi bi-geo-alt me-1"></i>${escapeHTML(places[0] || "Địa danh chưa xác định")}
+                    </span>
+                    <button type="button" class="timeline-event-detail" data-event-index="${index}">
+                        Xem câu chuyện <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </article>
+    `;
+}
+
+function renderTimeline(events) {
+    hideLoading();
+    timelineError?.classList.add("d-none");
+    timelineEmpty?.classList.add("d-none");
+
+    if (!timelineList) return;
+    if (!Array.isArray(events) || events.length === 0) {
+        currentTimelineEvents = [];
+        timelineList.innerHTML = "";
+        showEmpty();
+        renderTimelineAxis(allTimelineEvents);
+        updateTimelineNavigation();
+        return;
+    }
+
+    const sortedEvents = [...events].sort((a, b) => {
+        const yearA = getEventYear(a) ?? 9999;
+        const yearB = getEventYear(b) ?? 9999;
+        if (yearA !== yearB) return yearA - yearB;
+        return String(getStartDate(a)).localeCompare(String(getStartDate(b)));
+    });
+
+    currentTimelineEvents = sortedEvents;
+    timelineList.innerHTML = sortedEvents.map((item, index) => renderEventCard(item, index)).join("");
+
+    renderTimelineAxis(allTimelineEvents);
+    const periodTitle = document.getElementById("timelineSelectedPeriod");
+    if (periodTitle) {
+        periodTitle.textContent = selectedTimelineYear
+            ? "Những sự kiện năm " + selectedTimelineYear
+            : "Toàn bộ giai đoạn 1771 – 1802";
+    }
+
+    const yearCount = new Set(sortedEvents.map(getEventYear).filter(Number.isFinite)).size;
+    if (timelineCount) {
+        timelineCount.textContent = `Hiển thị ${sortedEvents.length} sự kiện thuộc ${yearCount} mốc thời gian.`;
+    }
+    updateTimelineNavigation();
+}
+
+function updateTimelineNavigation() {
+    const previous = document.getElementById("timelinePrev");
+    const next = document.getElementById("timelineNext");
+    if (!timelineList || !previous || !next) return;
+    const maxScroll = timelineList.scrollWidth - timelineList.clientWidth;
+    previous.disabled = timelineList.scrollLeft <= 2;
+    next.disabled = maxScroll <= 2 || timelineList.scrollLeft >= maxScroll - 2;
+}
+
+function openEventDetail(index) {
+    const event = currentTimelineEvents[index];
+    if (!event || !eventModalBody) return;
+
+    const year = getEventYear(event);
+    const people = getRelatedNames(event.people || event.characters || event.character);
+    const places = getRelatedNames(event.locations || event.location || event.places);
+    const name = escapeHTML(getEventName(event));
+    const graphNodeId = event.graph_node_id || event.node_id || "";
+    const graphLink = graphNodeId
+        ? `<a href="knowledge-graph.html?nodeId=${encodeURIComponent(graphNodeId)}&nodeType=Event"><i class="bi bi-diagram-3 me-1"></i> Mở đồ thị sự kiện</a>`
+        : "";
+
+    const detailSection = (heading, value) => `
+        <div class="event-detail-section">
+            <h4>${heading}</h4>
+            <p>${escapeHTML(value || "Chưa có thông tin trong dữ liệu hiện tại.")}</p>
+        </div>`;
+
+    eventModalBody.innerHTML = `
+        <div class="event-detail-year">${year ?? "—"}</div>
+        <h2 class="event-detail-title">${name}</h2>
+        <div class="event-detail-meta">
+            <span><i class="bi bi-calendar3 me-1"></i>${escapeHTML(String(getStartDate(event) || "Chưa xác định"))}${getEndDate(event) ? " — " + escapeHTML(String(getEndDate(event))) : ""}</span>
+            <span>${escapeHTML(getTimelineCategory(event))}</span>
+            <span>${escapeHTML(event.period || "Triều Tây Sơn")}</span>
+        </div>
+        ${detailSection("BỐI CẢNH VÀ DIỄN BIẾN", getEventDescription(event))}
+        ${detailSection("KẾT QUẢ", event.result || event.outcome)}
+        ${detailSection("Ý NGHĨA LỊCH SỬ", event.significance)}
+        <div class="event-detail-section">
+            <h4>NHÂN VẬT LIÊN QUAN</h4>
+            <div class="event-detail-related-list">${people.length ? people.map(person => `<span><i class="bi bi-person me-1"></i>${escapeHTML(person)}</span>`).join("") : "<span>Chưa có liên kết nhân vật trong đồ thị.</span>"}</div>
+        </div>
+        <div class="event-detail-section">
+            <h4>ĐỊA DANH LIÊN QUAN</h4>
+            <div class="event-detail-related-list">${places.length ? places.map(place => `<span><i class="bi bi-geo-alt me-1"></i>${escapeHTML(place)}</span>`).join("") : "<span>Chưa có liên kết địa danh trong đồ thị.</span>"}</div>
+        </div>
+        ${detailSection("TỪ KHÓA", formatList(event.tags))}
+        ${graphLink ? `
+            <div class="event-detail-graph-action">
+                <div><strong><i class="bi bi-diagram-3 me-1"></i> Tiếp tục khám phá mối liên hệ</strong>
+                <p>Xem sự kiện này cùng các nhân vật, địa danh và quan hệ được lưu trong Knowledge Graph.</p></div>
+                ${graphLink}
+            </div>` : '<p class="small text-muted mt-4">Sự kiện này chưa có mã nút đồ thị để mở trực tiếp trên Knowledge Graph.</p>'}
+    `;
+
+    eventModal?.show();
+}
+
+function applyLocalFilters() {
+    const startYear = startYearSelect?.value ? Number(startYearSelect.value) : null;
+    const endYear = endYearSelect?.value ? Number(endYearSelect.value) : null;
+    const keyword = keywordInput?.value.trim().toLocaleLowerCase("vi") || "";
+
+    if (startYear && endYear && startYear > endYear) {
+        showError("Năm bắt đầu không được lớn hơn năm kết thúc.");
+        return;
+    }
+
+    const filteredEvents = allTimelineEvents.filter(event => {
+        const year = getEventYear(event);
+        if (startYear && (year === null || year < startYear)) return false;
+        if (endYear && (year === null || year > endYear)) return false;
+        if (selectedTimelineYear !== null && year !== selectedTimelineYear) return false;
+        if (selectedTimelineCategory !== "all" &&
+            getTimelineCategory(event) !== selectedTimelineCategory) return false;
+
+        if (keyword) {
+            const relatedPeople = getRelatedNames(event.people || event.characters || event.character).join(" ");
+            const relatedPlaces = getRelatedNames(event.locations || event.location || event.places).join(" ");
+            const searchable = [
+                getEventName(event), getEventDescription(event), event.result,
+                event.significance, getEventType(event), event.period,
+                formatList(event.tags), relatedPeople, relatedPlaces
+            ].join(" ").toLocaleLowerCase("vi");
+            if (!searchable.includes(keyword)) return false;
+        }
+        return true;
+    });
+
+    renderTimeline(filteredEvents);
+}
+
+(function bindInteractiveTimeline() {
+    const categoryContainer = document.getElementById("timelineCategoryFilters");
+    categoryContainer?.addEventListener("click", event => {
+        const button = event.target.closest("[data-category]");
+        if (!button) return;
+        selectedTimelineCategory = button.dataset.category || "all";
+        categoryContainer.querySelectorAll(".category-chip").forEach(chip => {
+            const active = chip === button;
+            chip.classList.toggle("active", active);
+            chip.setAttribute("aria-pressed", String(active));
+        });
+        applyLocalFilters();
+    });
+
+    document.getElementById("timelineAxis")?.addEventListener("click", event => {
+        const point = event.target.closest("[data-timeline-year]");
+        if (!point) return;
+        const year = Number(point.dataset.timelineYear);
+        selectedTimelineYear = selectedTimelineYear === year ? null : year;
+        applyLocalFilters();
+    });
+
+    document.getElementById("timelinePrev")?.addEventListener("click", () => {
+        timelineList?.scrollBy({ left: -Math.max(300, timelineList.clientWidth * .82), behavior: "smooth" });
+    });
+    document.getElementById("timelineNext")?.addEventListener("click", () => {
+        timelineList?.scrollBy({ left: Math.max(300, timelineList.clientWidth * .82), behavior: "smooth" });
+    });
+    timelineList?.addEventListener("scroll", updateTimelineNavigation, { passive: true });
+    window.addEventListener("resize", updateTimelineNavigation);
+
+    resetButton?.addEventListener("click", () => {
+        selectedTimelineCategory = "all";
+        selectedTimelineYear = null;
+        categoryContainer?.querySelectorAll(".category-chip").forEach(chip => {
+            const active = chip.dataset.category === "all";
+            chip.classList.toggle("active", active);
+            chip.setAttribute("aria-pressed", String(active));
+        });
+        renderTimeline(allTimelineEvents);
+    });
+})();

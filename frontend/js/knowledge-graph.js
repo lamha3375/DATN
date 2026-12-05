@@ -1203,6 +1203,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const params = new URLSearchParams(window.location.search);
+            const requestedNodeType = params.get("nodeType") || "Person";
             const requestedName = params.get("personName") || params.get("character") ||
                 params.get("person") || params.get("name") || "Nguyễn Huệ";
             const requestedNodeId = params.get("nodeId") || params.get("personId") ||
@@ -1218,7 +1219,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     (Array.isArray(detail?.nodes)
                         ? detail.nodes.find(item => normalizeId(item.id) === normalizeId(requestedNodeId))
                         : null);
-                if (!center) throw new Error("Không tìm thấy nhân vật theo mã định danh trên trang.");
+                if (!center) throw new Error("Không tìm thấy thực thể theo mã định danh trên trang.");
                 response = { results: [{
                     ...center,
                     node_id: center.id,
@@ -1228,21 +1229,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 response = await API.get("/api/graph/search", {
                     keyword: requestedName,
                     limit: CONFIG.SEARCH_LIMIT,
-                    entity_type: "Person"
+                    entity_type: requestedNodeType
                 });
             }
             const results = Array.isArray(response?.results) ? response.results : [];
             const normalizedQuery = requestedName.toLocaleLowerCase("vi");
-            const root = results.find(item => {
-                const labels = Array.isArray(item.labels) ? item.labels : [item.labels];
-                const name = String(item.name || item.properties?.name || item.properties?.full_name || "").toLocaleLowerCase("vi");
-                return labels.includes("Person") && name === normalizedQuery;
-            }) || results.find(item => {
-                const labels = Array.isArray(item.labels) ? item.labels : [item.labels];
-                return labels.includes("Person");
-            });
+            const root = requestedNodeId
+                ? results[0]
+                : (results.find(item => {
+                    const labels = Array.isArray(item.labels) ? item.labels : [item.labels];
+                    const name = String(item.name || item.properties?.name || item.properties?.full_name || "").toLocaleLowerCase("vi");
+                    return labels.includes(requestedNodeType) && name === normalizedQuery;
+                }) || results.find(item => {
+                    const labels = Array.isArray(item.labels) ? item.labels : [item.labels];
+                    return labels.includes(requestedNodeType);
+                }));
 
-            if (!root) throw new Error(`Không tìm thấy nhân vật "${requestedName}" trong dữ liệu.`);
+            if (!root) throw new Error(`Không tìm thấy thực thể "${requestedName}" trong dữ liệu.`);
 
             if (!state.network) initializeNetwork();
             state.nodeMap.clear(); state.edgeMap.clear();
