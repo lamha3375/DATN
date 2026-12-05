@@ -167,3 +167,38 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   .section-heading { gap: 12px; }
   body { font-size: 14px; }
 }
+
+
+/* Shared page rhythm */
+.character-hero,
+.discovery-hero { padding: 54px 0 48px; }
+.character-search-section,
+.discovery-intro { padding: 26px 0; }
+.character-list-section,
+.discovery-content-section { padding: 42px 0 58px; }
+.character-list-heading { margin-bottom: 20px; }
+.character-filter-panel { margin-bottom: 22px !important; }
+.discovery-tabs { gap: 12px; }
+.discovery-panel { padding: 26px; }
+.panel-heading { margin-bottom: 22px; }
+.character-search-panel { gap: 22px; }
+.character-search-panel p { color: #51483c; font-size: 14px; }
+.character-search-form input { font-size: 14px; }
+.discovery-tab strong { color: #40372d; font-size: 13px; }
+.discovery-tab small { color: #62594c; font-size: 12px !important; }
+.discovery-footnote { color: #62594c !important; font-size: 12px !important; }
+.journal-sidebar .form-control { font-size: 13px !important; }
+.journal-chapter strong { font-size: 13px; }
+.journal-chapter small { color: #62594c !important; font-size: 12px !important; }
+.mission-question, .journal-detail p { color: #494237 !important; font-size: 14px !important; }
+.record-stat small, .achievement-item p, .record-actions p {
+  color: #62594c !important;
+  font-size: 12px !important;
+}
+@media (max-width: 767.98px) {
+  .character-hero, .discovery-hero { padding: 42px 0 36px; }
+  .character-search-section, .discovery-intro { padding: 20px 0; }
+  .character-list-section, .discovery-content-section { padding: 30px 0 42px; }
+  .discovery-panel { padding: 18px; }
+  .discovery-tabs { gap: 8px; }
+}
