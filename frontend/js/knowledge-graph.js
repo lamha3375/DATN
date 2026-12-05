@@ -538,23 +538,24 @@ document.addEventListener("DOMContentLoaded", () => {
         return {
             id,
             label: emphasized ? nodeLabel : "",
-            title: escapeHTML(name),
+            title: `${name} · ${LABELS[type] || "Thực thể"}`,
             group: type,
             shape: "image",
             image: getNodeIconData(type),
-            size: selected ? 30 : related ? 23 : 19,
+            size: selected ? 36 : related ? 29 : 25,
             color: {
                 background: emphasized ? color.background : "#e9e4db",
-                border: selected ? "#805a2b" : emphasized ? color.border : "#d5cdbf",
-                highlight: { background: color.background, border: "#805a2b" },
-                hover: { background: color.background, border: "#805a2b" }
+                border: selected ? "#684523" : emphasized ? color.border : "#b9ad9c",
+                highlight: { background: color.background, border: "#684523" },
+                hover: { background: color.background, border: "#684523" }
             },
-            borderWidth: selected ? 4 : related ? 2.5 : 1.5,
+            borderWidth: selected ? 4 : related ? 3 : 2,
             font: {
                 face: "Be Vietnam Pro",
-                size: selected ? 14 : 11,
-                color: emphasized ? "#35291f" : "#aaa194",
-                strokeWidth: 4,
+                size: selected ? 15 : 13,
+                color: emphasized ? "#30271f" : "#6f6253",
+                bold: selected,
+                strokeWidth: 3,
                 strokeColor: "#fffdf8"
             },
             hidden: !isNodeAllowed(node)
@@ -620,10 +621,26 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        const legendIcons = {
+            Person: "bi-person-fill",
+            Event: "bi-calendar-event-fill",
+            Location: "bi-geo-alt-fill",
+            Faction: "bi-flag-fill",
+            Policy: "bi-bank",
+            Document: "bi-file-earmark-text-fill",
+            Unit: "bi-shield-fill",
+            Tactics: "bi-diagram-2-fill",
+            Source: "bi-journal-bookmark-fill",
+            Unknown: "bi-circle-fill"
+        };
         container.innerHTML = items.map(type => {
             const palette = getNodeColor(type);
             const label = LABELS[type] || "Thực thể";
-            return `<span class="canvas-legend-item"><i class="canvas-legend-dot" style="background:${palette.background}"></i>${escapeHTML(label)}</span>`;
+            const icon = legendIcons[type] || "bi-circle-fill";
+            return `<span class="canvas-legend-item" title="${escapeHTML(label)}">
+                <i class="canvas-legend-icon bi ${icon}" style="--legend-color:${palette.border};--legend-bg:${palette.background}" aria-hidden="true"></i>
+                <span>${escapeHTML(label)}</span>
+            </span>`;
         }).join("");
     }
 
