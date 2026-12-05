@@ -848,3 +848,339 @@
         line-height: 1.8;
     }
 }
+
+
+/* =========================================
+   INTERACTIVE HORIZONTAL TIMELINE
+========================================= */
+.timeline-filter-section { padding: 38px 0 34px; }
+.timeline-filter-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 28px 30px;
+    background: #fffefa;
+    border: 1px solid #e7dfd1;
+    box-shadow: 0 12px 32px rgba(44,35,20,.045);
+}
+.timeline-filter-heading h2 { font-size: clamp(24px, 3vw, 30px); }
+.timeline-filter-form { gap: 10px; }
+.timeline-filter-form .filter-group { min-width: 135px; }
+.timeline-search-form { max-width: none; }
+.timeline-category-filter {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    padding-top: 2px;
+}
+.filter-caption {
+    padding-top: 8px;
+    color: #8b7658;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .13em;
+    white-space: nowrap;
+}
+.timeline-category-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.category-chip {
+    min-height: 34px;
+    padding: 7px 14px;
+    border: 1px solid #e6ddcf;
+    border-radius: 999px;
+    background: #fffefa;
+    color: #756b5c;
+    font: 600 11px 'Be Vietnam Pro', sans-serif;
+    transition: .18s ease;
+}
+.category-chip:hover { border-color: #b18a4a; color: #8e632d; background: #f8f3e9; }
+.category-chip.active {
+    border-color: #8f382d;
+    background: #8f382d;
+    color: #fffefa;
+}
+.timeline-content-section { padding-top: 62px; }
+.timeline-list-heading { margin-bottom: 32px; }
+.timeline-list-heading h2 { color: #30291f; }
+.timeline-period { border: 1px solid #e5d9c6; background: #f4eee3; }
+
+.timeline-axis-shell {
+    margin: 12px 0 52px;
+    padding: 25px 26px 20px;
+    border: 1px solid #e8e0d4;
+    background: #fffefa;
+    box-shadow: 0 8px 24px rgba(52,40,24,.035);
+}
+.timeline-axis-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+.timeline-axis-hint { color: #948a7c; font-size: 11px; }
+.timeline-axis {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 64px;
+    padding: 0 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+.timeline-axis::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 8px;
+    right: 8px;
+    height: 2px;
+    background: #d8cbb7;
+}
+.timeline-axis-point {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1 0 58px;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-width: 54px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #817765;
+    font: 600 11px 'Be Vietnam Pro', sans-serif;
+    cursor: pointer;
+}
+.timeline-axis-dot {
+    width: 19px;
+    height: 19px;
+    border: 4px solid #fffefa;
+    border-radius: 50%;
+    background: #b18a4a;
+    box-shadow: 0 0 0 1px #b18a4a;
+    transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.timeline-axis-point:hover .timeline-axis-dot { transform: scale(1.16); }
+.timeline-axis-point.active { color: #8f382d; }
+.timeline-axis-point.active .timeline-axis-dot {
+    background: #8f382d;
+    box-shadow: 0 0 0 3px #ead9c7, 0 0 0 4px #8f382d;
+    transform: scale(1.08);
+}
+.timeline-axis-point small {
+    color: #a49a8b;
+    font-size: 9px;
+    font-weight: 500;
+}
+.timeline-cards-toolbar {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 0 0 20px;
+}
+.timeline-cards-toolbar h3 {
+    margin: 7px 0 0;
+    color: #30291f;
+    font: 700 22px 'Playfair Display', serif;
+}
+.timeline-card-navigation { display: flex; gap: 8px; }
+.timeline-card-navigation button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid #ded3c2;
+    border-radius: 50%;
+    background: #fffefa;
+    color: #80633f;
+    transition: .18s ease;
+}
+.timeline-card-navigation button:hover:not(:disabled) { background: #8f382d; border-color: #8f382d; color: white; }
+.timeline-card-navigation button:disabled { opacity: .35; cursor: not-allowed; }
+
+.timeline-list {
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+    max-width: none;
+    margin: 0;
+    padding: 4px 2px 22px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #c7b596 #eee8dc;
+}
+.timeline-list::-webkit-scrollbar { height: 7px; }
+.timeline-list::-webkit-scrollbar-track { background: #eee8dc; border-radius: 10px; }
+.timeline-list::-webkit-scrollbar-thumb { background: #c7b596; border-radius: 10px; }
+.timeline-event-card {
+    display: flex;
+    flex: 0 0 min(360px, 82vw);
+    flex-direction: column;
+    min-height: 390px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #e8e0d4;
+    border-left: 1px solid #e8e0d4;
+    border-radius: 5px;
+    background: #fffefa;
+    box-shadow: 0 5px 16px rgba(48,38,23,.045);
+    scroll-snap-align: start;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.timeline-event-card:hover {
+    transform: translateY(-4px);
+    border-color: #c9ad80;
+    box-shadow: 0 12px 26px rgba(48,38,23,.09);
+}
+.timeline-card-art {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 112px;
+    padding: 17px 21px;
+    overflow: hidden;
+    background: linear-gradient(125deg, #51402f, #806345 65%, #b08b59);
+    color: #fff8eb;
+}
+.timeline-card-art::after {
+    content: "TÂY SƠN";
+    position: absolute;
+    right: -5px;
+    bottom: -24px;
+    color: rgba(255,248,235,.10);
+    font: 800 64px 'Playfair Display', serif;
+    letter-spacing: .05em;
+}
+.timeline-card-art i { position: relative; z-index: 1; font-size: 30px; opacity: .9; }
+.timeline-card-year {
+    position: absolute;
+    z-index: 1;
+    top: 15px;
+    right: 17px;
+    color: #fff3d9;
+    font: 700 22px 'Playfair Display', serif;
+}
+.timeline-event-card[data-category="Quân sự"] .timeline-card-art { background: linear-gradient(125deg,#465342,#7d8060 65%,#b5a47a); }
+.timeline-event-card[data-category="Chính trị"] .timeline-card-art { background: linear-gradient(125deg,#5b3e3a,#95675a 65%,#c29b79); }
+.timeline-event-card[data-category="Ngoại giao"] .timeline-card-art { background: linear-gradient(125deg,#3f5159,#6f8790 65%,#a7b6ad); }
+.timeline-event-card[data-category="Văn hóa"] .timeline-card-art { background: linear-gradient(125deg,#66523c,#a18355 65%,#c9b27e); }
+.timeline-event-card .timeline-event-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 19px 21px 17px;
+}
+.timeline-event-meta { gap: 9px; margin-bottom: 10px; }
+.timeline-event-type {
+    padding: 5px 9px;
+    border-radius: 2px;
+    background: #f2eadc;
+    color: #8e6738;
+    font-size: 9px;
+    letter-spacing: .07em;
+}
+.timeline-event-date { font-size: 10px; }
+.timeline-event-title {
+    margin: 0 0 10px;
+    font-size: 16px;
+    line-height: 1.55;
+}
+.timeline-event-description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    color: #777064;
+    font-size: 11px;
+    line-height: 1.85;
+    margin-bottom: 15px;
+}
+.timeline-card-related {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: auto 0 14px;
+}
+.timeline-card-related span {
+    padding: 5px 8px;
+    border: 1px solid #ece5d9;
+    color: #82745f;
+    font-size: 9px;
+}
+.timeline-event-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #eee8de;
+}
+.timeline-event-location {
+    max-width: 58%;
+    overflow: hidden;
+    color: #89795f;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.timeline-event-detail { white-space: nowrap; font-size: 10px; }
+
+.timeline-state { background: transparent; }
+.timeline-discovery { border-radius: 4px; }
+.timeline-modal-content { border-radius: 5px; box-shadow: 0 20px 70px rgba(35,27,18,.18); }
+.event-detail-graph-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 28px;
+    padding: 17px 18px;
+    border: 1px solid #dfd1ba;
+    background: #f4eee3;
+}
+.event-detail-graph-action p { margin: 4px 0 0; color: #827765; font-size: 10px; line-height: 1.7; }
+.event-detail-graph-action strong { color: #594832; font-size: 12px; }
+.event-detail-graph-action a {
+    flex: 0 0 auto;
+    padding: 10px 13px;
+    border-radius: 3px;
+    background: #8f382d;
+    color: #fffefa;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+}
+.event-detail-graph-action a:hover { background: #76251f; }
+.event-detail-related-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.event-detail-related-list span {
+    padding: 7px 10px;
+    border: 1px solid #e7ddce;
+    background: #fffefa;
+    color: #6e604d;
+    font-size: 10px;
+}
+
+@media (max-width: 767px) {
+    .timeline-filter-panel { padding: 22px 18px; }
+    .timeline-filter-form { align-items: stretch; }
+    .timeline-filter-form .filter-group { flex: 1 1 120px; min-width: 0; }
+    .timeline-category-filter { display: block; }
+    .timeline-category-options { margin-top: 10px; }
+    .timeline-axis-shell { padding: 20px 15px 15px; margin-bottom: 38px; }
+    .timeline-axis-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+    .timeline-axis { justify-content: flex-start; }
+    .timeline-axis::before { right: auto; width: calc(100% - 16px); min-width: 430px; }
+    .timeline-axis-point { flex: 0 0 68px; }
+    .timeline-cards-toolbar h3 { font-size: 19px; }
+    .timeline-event-card { flex-basis: min(320px, 86vw); min-height: 370px; }
+    .event-detail-graph-action { align-items: flex-start; flex-direction: column; }
+    .timeline-discovery { padding: 35px 25px; }
+    .timeline-discovery-icon { display: none; }
+}
