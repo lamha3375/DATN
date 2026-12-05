@@ -39,7 +39,7 @@ h1, h2, h3, h4, h5, h6 {
   text-wrap: pretty;
 }
 h1, h2, h3 {
-  font-family: "Playfair Display", Georgia, "Times New Roman", serif !important;
+  font-family: "Be Vietnam Pro", "Noto Sans", Arial, sans-serif !important;
 }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 :focus-visible {
