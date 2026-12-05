@@ -133,6 +133,7 @@ function showError(message) {
     timelineError?.classList.remove("d-none");
     timelineEmpty?.classList.add("d-none");
     if (timelineErrorMessage) timelineErrorMessage.textContent = message || "Không thể kết nối đến máy chủ.";
+    if (timelineList) timelineList.innerHTML = "";
     if (timelineCount) timelineCount.textContent = "Không thể tải dữ liệu.";
     if (timelineList) timelineList.innerHTML = "";
 }
