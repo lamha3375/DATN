@@ -1,0 +1,169 @@
+/* =========================================
+   TÂY SƠN SỬ KÝ – SHARED READABILITY SYSTEM
+   Loaded after page-level stylesheets.
+========================================= */
+
+:root {
+  --ui-ink: #30291f;
+  --ui-body: #494237;
+  --ui-muted: #655d51;
+  --ui-soft-muted: #756b5d;
+  --ui-paper: #f7f4ed;
+  --ui-surface: #fffefa;
+  --ui-line: #ded5c6;
+  --ui-red: #8f3028;
+  --ui-gold: #946d35;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  color: var(--ui-body);
+  font-family: "Be Vietnam Pro", "Noto Sans", Arial, sans-serif !important;
+  font-size: 15px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea, option {
+  font-family: "Be Vietnam Pro", "Noto Sans", Arial, sans-serif !important;
+}
+p, li, label, input, select, textarea {
+  font-size: inherit;
+  line-height: inherit;
+}
+p { color: var(--ui-body); }
+small, .small { font-size: 12px !important; line-height: 1.55; }
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ui-ink);
+  text-wrap: pretty;
+}
+h1, h2, h3 {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif !important;
+}
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible {
+  outline: 3px solid rgba(148,109,53,.45);
+  outline-offset: 2px;
+}
+::placeholder { color: #777064 !important; opacity: 1; }
+
+.site-navbar { min-height: 72px; }
+.site-navbar .nav-link {
+  color: #494237;
+  font-size: 13px;
+  font-weight: 600;
+}
+.site-navbar .nav-link:hover,
+.site-navbar .nav-link.active { color: var(--ui-red); }
+.brand { color: var(--ui-ink); }
+.btn-outline-ink { color: var(--ui-ink); border-color: #877b69; }
+
+.section-kicker, .section-eyebrow, .eyebrow {
+  color: #87402f !important;
+  font-size: 11px !important;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.section-block { padding: 64px 0; }
+.section-heading { margin-bottom: 28px; }
+.section-heading h2 { line-height: 1.3; }
+.section-heading p { color: var(--ui-muted); font-size: 14px; }
+
+.timeline-filter-panel,
+.character-search-panel,
+.discovery-panel,
+.graph-main-card,
+.graph-detail-panel {
+  color: var(--ui-body);
+}
+.timeline-filter-heading p,
+.character-hero-content > p,
+.discovery-hero-copy > p,
+.graph-hero-content > p {
+  color: var(--ui-muted) !important;
+  font-size: 15px !important;
+  line-height: 1.8 !important;
+}
+.timeline-filter-form label,
+.character-filter-panel label,
+.journal-sidebar label {
+  color: #4d4234 !important;
+  font-size: 13px !important;
+  font-weight: 650;
+}
+.timeline-event-title,
+.character-card h3,
+.journal-chapter strong { color: var(--ui-ink) !important; }
+.timeline-event-description,
+.character-card p,
+.journal-detail p,
+.mission-question {
+  color: #514a3f !important;
+  font-size: 14px !important;
+  line-height: 1.78 !important;
+}
+.timeline-event-date,
+.timeline-event-location,
+.timeline-event-meta,
+.timeline-card-related,
+.character-card small,
+.discovery-tab small,
+.panel-heading p,
+.record-actions p,
+.discovery-footnote,
+.journal-chapter small,
+.case-step small {
+  color: #62594c !important;
+  font-size: 12px !important;
+}
+.timeline-event-type,
+.category-chip,
+.timeline-event-detail,
+.timeline-card-navigation button,
+.form-control, .form-select {
+  font-family: "Be Vietnam Pro", "Noto Sans", Arial, sans-serif !important;
+}
+.form-control, .form-select {
+  color: #393329 !important;
+  font-size: 14px !important;
+}
+.form-control::placeholder { color: #777064 !important; }
+
+.graph-heading p,
+.graph-card-description,
+.graph-hero-note,
+.graph-guide,
+.graph-canvas-footer,
+.canvas-hint {
+  color: #51483c !important;
+}
+.graph-stat small,
+.search-result-type,
+.kg-filter-options label,
+.canvas-legend-item,
+.legend-empty {
+  color: #51483c !important;
+  font-size: 12px !important;
+}
+.graph-search input { color: #30291f !important; font-size: 14px !important; }
+.graph-search input::placeholder { color: #6f665a !important; }
+.graph-card-heading h3 { color: var(--ui-ink) !important; }
+.graph-canvas-wrapper { background-color: #fbf8f1; }
+
+.chat-page-body { font-size: 14px; }
+.chat-sidebar, .chat-main, .chat-library-panel {
+  font-family: "Be Vietnam Pro", "Noto Sans", Arial, sans-serif !important;
+}
+.chat-page-body .nav-link { font-size: 13px; }
+
+@media (min-width: 1200px) {
+  main > section > .container,
+  .site-navbar > .container,
+  .site-footer > .container { max-width: 1200px; }
+}
+@media (max-width: 767.98px) {
+  .section-block { padding: 48px 0; }
+  .section-heading { gap: 12px; }
+  body { font-size: 14px; }
+}
