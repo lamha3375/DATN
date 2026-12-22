@@ -21,7 +21,7 @@
 }
 
 .character-hero h1 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: clamp(38px, 5vw, 62px);
     font-weight: 700;
     line-height: 1.2;
@@ -58,7 +58,7 @@
     position: absolute;
     right: -15px;
     bottom: -45px;
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: clamp(100px, 17vw, 220px);
     font-weight: 800;
     color: rgba(127, 97, 58, 0.045);
@@ -83,7 +83,7 @@
 }
 
 .character-search-panel h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 29px;
     color: #30291f;
     margin: 9px 0;
@@ -237,7 +237,7 @@
     bottom: 14px;
     z-index: 2;
     color: rgba(75, 56, 35, .65);
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 11px;
     letter-spacing: 2px;
 }
@@ -257,7 +257,7 @@
 }
 
 .character-card h3 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 23px;
     font-weight: 700;
     color: #30291f;
@@ -335,7 +335,7 @@
 }
 
 .character-state h3 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     color: #514333;
     font-size: 23px;
     margin-bottom: 10px;
@@ -403,7 +403,7 @@
 }
 
 .character-discovery h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 32px;
     line-height: 1.4;
     margin: 15px 0;
@@ -440,7 +440,7 @@
 }
 
 .character-detail-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     color: #342b21;
     font-size: 30px;
     margin-bottom: 8px;

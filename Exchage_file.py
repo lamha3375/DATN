@@ -3,7 +3,7 @@ import pandas as pd
 import os
 
 # Đường dẫn file Excel
-file_excel = r"D:\DATN\He_Thong_Tri_Thuc_Lich_Su_Tay_Son.xlsx"
+file_excel = r"D:\DATN\Data.xlsx"
 
 # Thư mục lưu các file CSV
 thu_muc_luu = r"D:\DATN\CSV"

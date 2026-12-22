@@ -106,8 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateProgressViews();
 
     if (state.events.length) {
-      selectJournalEvent(eventId(state.events[0]));
-      if (state.progress.pendingLetter && state.availableMissions.some(item => item.id === state.progress.pendingLetter)) openLetter(state.progress.pendingLetter);
+      $("journalChapterList").innerHTML = '<div class="discovery-loading">Chọn người viết để mở cuốn nhật ký.</div>';
     } else {
       $("journalDetail").innerHTML = '<div class="discovery-empty">Chưa có sự kiện phù hợp trong dữ liệu Neo4j.</div>';
     }
@@ -119,14 +118,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const available = letters.filter(letter => state.events.some(event => eventId(event) === letter.eventId));
     state.availableMissions = available;
     if (!available.length) { list.innerHTML = '<div class="discovery-empty">Chưa tìm thấy sự kiện tương ứng trong dữ liệu.</div>'; return; }
-    let html = '<div class="letter-catalog-intro"><div><span class="case-eyebrow">KHO THƯ TÂY SƠN · 1771–1802</span><h3>Những phong thư chưa mở</h3><p>Mỗi phong thư lưu giữ một dấu mốc. Chọn thư để mở, đọc nội dung và giải mã câu hỏi cuối thư.</p></div><div class="letter-catalog-count"><strong>' + available.length + '</strong><span>phong thư</span></div></div><div class="letter-grid">';
-    available.forEach(letter => {
-      const done = (state.progress.lettersCompleted || []).includes(letter.id);
-      html += '<button type="button" class="letter-envelope ' + (done ? "is-complete" : "") + '" data-letter-open="' + escapeHTML(letter.id) + '" aria-label="Mở ' + escapeHTML(letter.title) + '"><span class="envelope-topline"><span>HỒ SƠ ' + letter.number + '</span><span>' + (done ? "ĐÃ GIẢI MÃ" : "CHƯA MỞ") + '</span></span><span class="envelope-art" aria-hidden="true"><span class="envelope-back"></span><span class="envelope-paper"><i></i><i></i><i></i></span><span class="envelope-flap"></span><span class="envelope-front"></span><span class="envelope-seal">✦</span></span><span class="envelope-copy"><strong>' + escapeHTML(letter.title) + '</strong><small>' + escapeHTML(letter.subtitle) + '</small><span class="envelope-meta">' + escapeHTML(letter.date) + ' · ' + escapeHTML(letter.category) + '</span></span></button>';
-    });
-    html += '</div><p class="letter-catalog-note">Lời dẫn trong thư được biên soạn để tạo trải nghiệm khám phá, không phải thư lịch sử nguyên bản. Dữ kiện lịch sử lấy từ bản ghi sự kiện tương ứng.</p>';
+    const completed = available.filter(letter => (state.progress.lettersCompleted || []).includes(letter.id));
+    const waiting = available.filter(letter => !(state.progress.lettersCompleted || []).includes(letter.id));
+    const envelope = (letter, done) => '<button type="button" class="letter-envelope ' + (done ? "is-complete" : "") + '" data-letter-open="' + escapeHTML(letter.id) + '" aria-label="' + (done ? "Đọc lại " : "Mở ") + escapeHTML(letter.title) + '"><span class="envelope-topline"><span>THƯ SỐ ' + escapeHTML(letter.number) + '</span><span>' + (done ? "ĐÃ LƯU VÀO TỦ" : "ĐANG CHỜ") + '</span></span><span class="envelope-art" aria-hidden="true"><span class="envelope-back"></span><span class="envelope-paper"><i></i><i></i><i></i></span><span class="envelope-flap"></span><span class="envelope-front"></span><span class="envelope-seal">✦</span></span><span class="envelope-copy"><strong>' + escapeHTML(letter.title) + '</strong><small>' + escapeHTML(letter.subtitle) + '</small><span class="envelope-meta">' + escapeHTML(letter.date) + ' · ' + escapeHTML(letter.category) + '</span></span></button>';
+    let html = '<div class="letter-catalog-intro"><div><span class="case-eyebrow">KHO THƯ TÂY SƠN · 1771–1802</span><h3>Thư đang chờ giải mã</h3><p>Những lá thư chưa tìm được lời giải vẫn được giữ nguyên tại đây. Mỗi thư có thể mở lại bất cứ lúc nào.</p></div><div class="letter-catalog-count"><strong>' + waiting.length + '</strong><span>đang chờ</span></div></div>';
+    html += '<div class="letter-grid">' + (waiting.length ? waiting.map(letter => envelope(letter, false)).join("") : '<p class="letter-catalog-note">Bạn đã giải mã tất cả thư trong ngăn chờ.</p>') + '</div>';
+    html += '<section class="letter-cabinet"><button type="button" class="letter-cabinet-toggle" id="letterCabinetToggle" aria-expanded="' + (state.cabinetOpen ? "true" : "false") + '"><span><strong>Ngăn tủ thư đã giải</strong><small>' + completed.length + ' phong thư được cất giữ</small></span><span class="letter-cabinet-chevron">' + (state.cabinetOpen ? "−" : "+") + '</span></button><div class="letter-cabinet-content" id="letterCabinetContent" ' + (state.cabinetOpen ? "" : "hidden") + '><div class="letter-grid">' + (completed.length ? completed.map(letter => envelope(letter, true)).join("") : '<p class="letter-cabinet-empty">Những lá thư đã giải mã sẽ được lưu tại ngăn tủ này.</p>') + '</div></div></section>';
+    html += '<p class="letter-catalog-note">Các lá thư là nội dung dẫn chuyện được biên soạn từ dữ liệu lịch sử, không phải thư nguyên bản còn lưu truyền.</p>';
     list.innerHTML = html;
-    $("missionProgress").textContent = (state.progress.lettersCompleted || []).length + "/" + available.length;
+    $("missionProgress").textContent = completed.length + "/" + available.length;
+    $("letterCabinetToggle")?.addEventListener("click", () => { state.cabinetOpen = !state.cabinetOpen; renderMissions(); });
   }
 
   function openLetter(letterId) {
@@ -135,27 +136,35 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!letter || !event) return;
     const done = (state.progress.lettersCompleted || []).includes(letter.id);
     const story = window.DOSSIER_CONTENT?.letterNarratives?.[letter.id] || {};
-    const paragraphs = story.paragraphs || letter.paragraphs || [];
-    let html = '<div class="letter-modal-top"><span class="case-eyebrow">THƯ LƯU TRỮ · SỐ ' + escapeHTML(letter.number) + '</span><span class="letter-modal-date">' + escapeHTML(letter.date) + ' · ' + escapeHTML(letter.category) + '</span></div><div class="letter-paper"><div class="letter-paper-stamp">' + escapeHTML(letter.stamp) + '</div><div class="letter-handwriting"><p class="letter-salutation">' + escapeHTML(story.salutation || "Gửi người đang lần tìm dấu tích xưa,") + '</p>';
-    paragraphs.forEach(p => { html += '<p>' + escapeHTML(p) + '</p>'; });
-    html += '<p class="letter-signature">Người giữ lại những dòng thư này</p></div></div>';
-    html += '<div class="letter-image-placeholder"><span>TƯ LIỆU GỬI KÈM</span><strong>' + escapeHTML(letter.imagePlaceholder) + '</strong><small>Để trống vị trí này đến khi có hình ảnh đúng sự kiện và xác định được nguồn.</small></div>';
-    const question = story.question || letter.question;
-    html += '<section class="letter-challenge"><div class="letter-section-heading"><span>THỬ THÁCH</span><div><small>CHỈ MỞ KHÓA KHI GIẢI ĐÚNG</small><h3>' + escapeHTML(letter.task) + '</h3></div></div><p>' + escapeHTML(question) + '</p><label class="letter-answer-label" for="letterAnswerInput">Nhập lời giải của bạn</label><div class="letter-answer-entry"><input id="letterAnswerInput" type="text" autocomplete="off" placeholder="Viết câu trả lời tại đây" ' + (done ? "disabled" : "") + '><button type="button" id="letterAnswerSubmit" ' + (done ? "disabled" : "") + '>Kiểm tra</button></div><p class="letter-feedback" id="letterFeedback" aria-live="polite">' + (done ? "Bạn đã giải mã chính xác phong thư này." : "Thư vẫn đang chờ lời giải của bạn.") + '</p><button type="button" class="letter-hint" id="letterHint">Mở một manh mối</button><p class="letter-hint-text" id="letterHintText" hidden>' + escapeHTML(story.hint || letter.hint) + '</p><p class="letter-lock-note" id="letterLockNote">' + (done ? "Phong thư đã được giải mã. Bạn có thể đóng thư và tiếp tục." : "Bạn đã mở phong thư này. Hãy giải mã chính xác để hoàn tất và tiếp tục.") + '</p></section>';
+    const challenge = story.challenge || { type:"text", prompt:letter.question || "Hãy ghi lời giải.", answer:letter.answer, hint:letter.hint };
+    let html = '<div class="letter-modal-top"><span class="case-eyebrow">THƯ LƯU TRỮ · SỐ ' + escapeHTML(letter.number) + '</span><span class="letter-modal-date">' + escapeHTML(letter.date) + ' · ' + escapeHTML(letter.category) + '</span></div><div class="letter-paper"><div class="letter-paper-stamp">' + escapeHTML(letter.stamp) + '</div><div class="letter-handwriting"><p class="letter-salutation">' + escapeHTML(story.salutation || "Kính gửi người lưu giữ những trang sử,") + '</p>';
+    (story.paragraphs || letter.paragraphs || []).forEach(p => { html += '<p>' + escapeHTML(p) + '</p>'; });
+    html += '<p class="letter-signature">Người gửi thư</p></div></div>';
+    html += '<div class="letter-image-placeholder"><span>TƯ LIỆU GỬI KÈM</span><strong>' + escapeHTML(letter.imagePlaceholder || "Vị trí ảnh tư liệu") + '</strong><small>Ảnh sẽ được bổ sung khi xác minh được tư liệu phù hợp.</small></div>';
+    html += '<section class="letter-challenge"><div class="letter-section-heading"><span>PHẦN HỒI ÂM</span><div><small>GIẢI MÃ NỘI DUNG BỨC THƯ</small><h3>' + escapeHTML(letter.task || "Hãy hoàn thành phần ghi chú còn thiếu") + '</h3></div></div><p class="letter-challenge-prompt">' + escapeHTML(challenge.prompt || "Hãy điền lời giải.") + '</p>';
+    if (challenge.type === "select") {
+      html += '<label class="letter-answer-label" for="letterAnswerSelect">Chọn nội dung phù hợp</label><select id="letterAnswerSelect" class="letter-answer-select" ' + (done ? "disabled" : "") + '><option value="">-- Chọn câu trả lời --</option>' + (challenge.options || []).map(option => '<option value="' + escapeHTML(option) + '">' + escapeHTML(option) + '</option>').join("") + '</select>';
+    } else {
+      html += '<label class="letter-answer-label" for="letterAnswerInput">' + (challenge.type === "fill" ? "Điền phần còn thiếu" : "Viết lời hồi âm") + '</label><div class="letter-answer-entry"><input id="letterAnswerInput" type="text" autocomplete="off" placeholder="' + (challenge.type === "fill" ? "Điền từ hoặc cụm từ còn thiếu" : "Nhập câu trả lời") + '" ' + (done ? "disabled" : "") + '><button type="button" id="letterAnswerSubmit" ' + (done ? "disabled" : "") + '>Gửi hồi âm</button></div>';
+    }
+    if (challenge.type === "select") html += '<button type="button" class="letter-answer-submit" id="letterAnswerSubmit" ' + (done ? "disabled" : "") + '>Gửi hồi âm</button>';
+    html += '<p class="letter-feedback" id="letterFeedback" aria-live="polite">' + (done ? "Bức thư đã được giải mã và cất vào ngăn tủ." : "Hãy tìm chi tiết trong thư để hoàn thành lời hồi âm.") + '</p><button type="button" class="letter-hint" id="letterHint">Mở mẩu ghi chú gợi ý</button><p class="letter-hint-text" id="letterHintText" hidden>' + escapeHTML(challenge.hint || story.hint || letter.hint || "Hãy đọc lại các chi tiết về thời gian, địa danh và nhân vật.") + '</p><p class="letter-lock-note">Nhấn Esc hoặc nút × để rời thư; phần đang làm sẽ được giữ lại. Khi giải đúng, thư sẽ được cất vào ngăn tủ đã giải.</p></section>';
     $("letterModalContent").innerHTML = html;
-    $("letterModal").dataset.activeLetter = letter.id;
-    $("letterModal").dataset.solved = String(done);
-    if (!done && state.progress.pendingLetter !== letter.id) { state.progress.pendingLetter = letter.id; saveProgress(); }
-    $("letterModal").querySelector("[data-letter-close]").hidden = !done;
-    $("letterModal").hidden = false;
+    const modal = $("letterModal");
+    modal.dataset.activeLetter = letter.id;
+    modal.dataset.solved = String(done);
+    modal.hidden = false;
     document.body.classList.add("letter-modal-open");
-    requestAnimationFrame(() => $("letterModal").classList.add("is-visible"));
-    $("letterModal").querySelector(".letter-modal-dialog").scrollTop = 0;
-    if (!done) setTimeout(() => $("letterAnswerInput")?.focus(), 280);
+    requestAnimationFrame(() => modal.classList.add("is-visible"));
+    modal.querySelector(".letter-modal-dialog").scrollTop = 0;
+    if (!done) setTimeout(() => ( $("letterAnswerInput") || $("letterAnswerSelect") )?.focus(), 280);
   }
 
   function closeLetterModal() {
-    const modal = $("letterModal"); if (modal.dataset.solved !== "true") return; modal.classList.remove("is-visible"); document.body.classList.remove("letter-modal-open");
+    const modal = $("letterModal");
+    if (modal.hidden) return;
+    modal.classList.remove("is-visible");
+    document.body.classList.remove("letter-modal-open");
     window.setTimeout(() => { modal.hidden = true; }, 260);
   }
 
@@ -171,22 +180,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const id = modal.dataset.activeLetter;
     const letter = (window.DOSSIER_CONTENT?.letters || []).find(item => item.id === id);
     const story = window.DOSSIER_CONTENT?.letterNarratives?.[id] || {};
+    const challenge = story.challenge || { answer:letter?.answer };
     const feedback = $("letterFeedback");
     const input = $("letterAnswerInput");
-    if (!letter || !feedback || !input || modal.dataset.solved === "true") return;
-    const accepted = (story.aliases || [letter.answer]).map(normalizeLetterAnswer);
-    const submitted = normalizeLetterAnswer(input.value);
-    if (!submitted) {
-      feedback.textContent = "Bạn chưa nhập lời giải. Hãy đọc thư và thử lại.";
+    const select = $("letterAnswerSelect");
+    if (!letter || !feedback || modal.dataset.solved === "true") return;
+    const submitted = select ? select.value : input?.value;
+    if (!String(submitted || "").trim()) {
+      feedback.textContent = "Phần hồi âm còn để trống. Hãy đọc thư và điền nội dung còn thiếu.";
       feedback.classList.add("is-error");
-      input.focus();
+      (select || input)?.focus();
       return;
     }
-    const correct = accepted.includes(submitted);
-    if (!correct) {
-      feedback.textContent = "Chưa chính xác. Lá thư vẫn chưa được giải mã. Hãy đọc lại các chi tiết, đối chiếu manh mối và thử một lời giải khác.";
+    const accepted = [challenge.answer, ...(challenge.accepted || [])].filter(Boolean).map(normalizeLetterAnswer);
+    if (!accepted.includes(normalizeLetterAnswer(submitted))) {
+      feedback.textContent = "Chi tiết này chưa khớp với bức thư. Hãy đối chiếu lại mốc thời gian, tên riêng và những dòng ghi chú.";
       feedback.classList.add("is-error");
-      input.select();
+      (select || input)?.focus();
+      if (input) input.select();
       return;
     }
     state.progress.lettersCompleted = state.progress.lettersCompleted || [];
@@ -194,13 +205,11 @@ document.addEventListener("DOMContentLoaded", () => {
     state.progress.pendingLetter = "";
     saveProgress();
     modal.dataset.solved = "true";
-    feedback.textContent = "Chính xác. Bạn đã giải mã được nội dung bức thư.";
+    feedback.textContent = "Đã tìm được lời giải. Bức thư được chuyển vào ngăn tủ đã giải.";
     feedback.classList.remove("is-error");
-    input.disabled = true;
+    if (input) input.disabled = true;
+    if (select) select.disabled = true;
     $("letterAnswerSubmit").disabled = true;
-    $("letterLockNote").textContent = "Đã giải mã thành công. Bạn có thể đóng thư để trở về hòm thư.";
-    modal.querySelector("[data-letter-close]").hidden = false;
-    if (!modal.querySelector(".letter-complete-mark")) $("letterLockNote").insertAdjacentHTML("afterend", '<span class="letter-complete-mark">ĐÃ GIẢI MÃ</span>');
     renderMissions();
   }
 
@@ -248,75 +257,67 @@ document.addEventListener("DOMContentLoaded", () => {
     completeCase();
   }
 
-  function renderJournalList() {
-    const list = $("journalChapterList");
-    if (!state.events.length) {
-      list.innerHTML = '<div class="discovery-empty">Chưa có dữ liệu sự kiện từ Backend.</div>';
-      return;
-    }
 
-    const keyword = $("journalSearch").value.trim().toLocaleLowerCase("vi");
-    const filtered = state.events.filter(event => {
-      const haystack = (eventName(event) + " " + eventYear(event)).toLocaleLowerCase("vi");
-      return haystack.includes(keyword);
-    });
-
-    if (!filtered.length) {
-      list.innerHTML = '<div class="discovery-empty">Không tìm thấy dấu mốc phù hợp.</div>';
-      return;
-    }
-
-    list.innerHTML = filtered.map(event => {
-      const id = eventId(event);
-      const visited = state.progress.visited.includes(id);
-      return `
-        <button type="button" class="journal-chapter ${id === state.selectedEventId ? "active" : ""}" data-journal-event="${escapeHTML(id)}">
-          <strong>${escapeHTML(eventName(event))}</strong>
-          <small>${escapeHTML(eventYear(event))} · ${visited ? "Đã đọc" : "Chưa đọc"}</small>
-        </button>`;
-    }).join("");
+  const JOURNAL_VIEWPOINTS = {
+    resident:{label:"Người dân vùng Tây Sơn",title:"CUỐN SỔ CỦA NGƯỜI DÂN",life:"Ta đã quen với nhịp mùa vụ và những việc nhỏ trong xóm. Điều ta mong nhất vẫn là một mái nhà yên ổn để người thân có thể sống qua ngày.",intro:"Ta không biết những biến động ngoài kia rồi sẽ được hậu thế gọi tên ra sao. Ta chỉ biết chúng đang đi qua con đường làng, mái nhà và những ngày tháng bình thường của người dân.",lens:"Ta nhìn sự kiện từ những đổi thay trong đời sống cư dân, nơi chốn và cảm giác bất an hoặc hy vọng trước thời cuộc.",thought:"Nếu ngày mai mọi chuyện đổi khác, điều đầu tiên ta mong được giữ lại là gì?"},
+    soldier:{label:"Người lính trong nghĩa quân",title:"CUỐN SỔ CỦA NGƯỜI LÍNH",life:"Ta rời cuộc sống cũ để đi theo nghĩa quân. Trong túi áo luôn có một mảnh giấy ghi vài điều muốn nhớ, bởi không ai biết ngày mai sẽ đưa mình đến đâu.",intro:"Có những ngày ta chỉ kịp nhớ con đường vừa đi qua, tiếng gọi của đồng đội và tin tức truyền đến trước giờ lên đường. Sử sách có thể ghi tên trận đánh; người ở trong cuộc còn mang theo những điều khó gọi thành tên.",lens:"Ta nhìn sự kiện từ việc chuẩn bị, hành quân, tương quan lực lượng và hệ quả của chiến trận. Đây là lời kể hư cấu, không phải hồi ký của một người lính có thật.",thought:"Sau một biến cố, điều gì khiến ta tiếp tục bước đi?"},
+    trader:{label:"Người buôn bán",title:"CUỐN SỔ CỦA NGƯỜI BUÔN",life:"Ta sống nhờ những chuyến đi và mối quen ở các phiên chợ. Mỗi lần đường sá đổi khác, kế sinh nhai của gia đình cũng phải tính lại.",intro:"Ta quen đo thời gian bằng những chuyến hàng, phiên chợ và quãng đường giữa hai vùng đất. Nhưng khi thời cuộc đổi thay, con đường cũ có thể không còn như trước; tin tức đôi khi đến trước cả người khách đầu tiên.",lens:"Ta nhìn sự kiện từ giao thông, trao đổi hàng hóa, sự an toàn của đường đi và nhịp sống kinh tế. Những chi tiết đời thường là góc nhìn tưởng tượng.",thought:"Một biến động lớn có thể làm thay đổi cuộc sống của người bình thường như thế nào?"},
+    recorder:{label:"Người ghi chép sự kiện",title:"CUỐN SỔ CỦA NGƯỜI GHI CHÉP",life:"Ta mang theo sổ, bút và thói quen hỏi lại nhiều lần trước khi ghi. Ta không muốn một lời truyền miệng bị nhầm thành sự thật chỉ vì nó được viết xuống.",intro:"Ta mở sổ khi tin tức vừa đến. Có điều được xác nhận, có điều còn phải chờ đối chiếu. Ta muốn ghi lại điều đã xảy ra trước khi lời đồn, nỗi sợ và sự thiên lệch làm nhòe đi dấu vết.",lens:"Ta chú ý mốc thời gian, nhân vật, địa điểm, diễn biến và kết quả; phân biệt điều dữ liệu lịch sử ghi nhận với cảm nhận riêng của người viết.",thought:"Điều gì cần được kiểm chứng trước khi ghi thành một dòng trong sử?"}
+  };
+  const JOURNAL_REFLECTION_KEY="tay-son-su-ky.journal-reflections.v1";
+  let journalProfile="";
+  let journalReflections={};
+  try{journalReflections=JSON.parse(localStorage.getItem(JOURNAL_REFLECTION_KEY)||"{}")||{};}catch{journalReflections={};}
+  function saveJournalReflection(id,value){journalReflections[journalProfile+":"+id]=value;try{localStorage.setItem(JOURNAL_REFLECTION_KEY,JSON.stringify(journalReflections));}catch(error){console.warn("[Discovery] Không thể lưu cảm nhận:",error);}}
+  function journalDoodle(profile,year){
+    const art={
+      resident:'<path d="M45 115L110 58L175 115V160H45Z M88 160V120H130V160 M28 172Q70 150 110 172T192 172"/>',
+      soldier:'<path d="M110 35L78 90H142Z M90 90V150H130V90 M110 35V15 M100 25L110 15L120 25 M65 155L155 65"/>',
+      trader:'<path d="M48 95H172L155 155H65Z M40 95L58 58H160L180 95Z M80 58V38H140V58 M72 118H148"/>',
+      recorder:'<path d="M55 45Q110 25 165 45V155Q110 130 55 155Z M110 42V145 M70 70H98 M70 92H98 M122 70H150 M122 92H150"/>'
+    };
+    return '<svg class="journal-doodle" viewBox="0 0 220 190" role="img" aria-label="Minh họa nét vẽ tay năm '+escapeHTML(year)+'"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+(art[profile]||art.recorder)+'</g><g fill="currentColor"><circle cx="28" cy="42" r="2"/><circle cx="188" cy="62" r="2"/><path d="M25 80l10 -5m-5 14l10 -3M175 165l10 -8"/></g><text x="110" y="183" text-anchor="middle" fill="currentColor" font-size="10">'+escapeHTML(year)+' · GHI CHÉP BÊN LỀ</text></svg>';
   }
-
-  function selectJournalEvent(id) {
-    const event = state.events.find(item => eventId(item) === id);
-    if (!event) return;
-
-    state.selectedEventId = id;
-    const visited = state.progress.visited.includes(id);
-    const significance = event.significance ?? "Chưa có thông tin ý nghĩa lịch sử.";
-    const period = event.period ?? "Triều Tây Sơn (1771–1802)";
-
-    $("journalDetail").innerHTML = `
-      <span class="journal-detail-year">${escapeHTML(eventYear(event))} · ${escapeHTML(event.eventType ?? event.event_type ?? "SỰ KIỆN LỊCH SỬ")}</span>
-      <h3>${escapeHTML(eventName(event))}</h3>
-      <h4>Giai đoạn</h4>
-      <p>${escapeHTML(period)}</p>
-      <h4>Khái quát và ý nghĩa lịch sử</h4>
-      <p>${escapeHTML(significance)}</p>
-      <div class="journal-detail-actions">
-        <button type="button" id="previousChapter" ${state.events.findIndex(item => eventId(item) === id) <= 0 ? "disabled" : ""}>Dấu mốc trước</button>
-        <button type="button" id="markJournalRead" ${visited ? "disabled" : ""}>${visited ? "Đã ghi nhận đã đọc" : "Đánh dấu đã đọc"}</button>
-        <button type="button" id="nextChapter" ${state.events.findIndex(item => eventId(item) === id) >= state.events.length - 1 ? "disabled" : ""}>Dấu mốc tiếp theo</button>
-      </div>`;
-
-    renderJournalList();
-    $("journalProgress").textContent = String(state.progress.visited.length);
-    $("previousChapter")?.addEventListener("click", () => moveJournal(-1));
-    $("nextChapter")?.addEventListener("click", () => moveJournal(1));
-    $("markJournalRead")?.addEventListener("click", () => {
-      if (!state.progress.visited.includes(id)) {
-        state.progress.visited.push(id);
-        saveProgress();
-        selectJournalEvent(id);
-      }
-    });
+  function renderJournalList(){
+    const list=$("journalChapterList");if(!list||!journalProfile)return;
+    if(!state.events.length){list.innerHTML='<div class="discovery-empty">Chưa có dữ liệu sự kiện từ Backend.</div>';return;}
+    const term=$("journalSearch").value.trim().toLocaleLowerCase("vi");
+    const filtered=state.events.filter(e=>(eventName(e)+" "+eventYear(e)).toLocaleLowerCase("vi").includes(term));
+    if(!filtered.length){list.innerHTML='<div class="discovery-empty">Không tìm thấy dấu mốc phù hợp.</div>';return;}
+    const groups=new Map();filtered.forEach(e=>{const y=eventYear(e);if(!groups.has(y))groups.set(y,[]);groups.get(y).push(e);});
+    list.innerHTML=[...groups.entries()].map(([year,events])=>'<section class="journal-year-group"><div class="journal-year-heading"><strong>'+escapeHTML(year)+'</strong>'+(["1771","1785","1789","1802"].includes(year)?'<span>CHƯƠNG CHÍNH</span>':'')+'</div>'+events.map(e=>{const id=eventId(e),seen=state.progress.visited.includes(id);return '<button type="button" class="journal-chapter '+(id===state.selectedEventId?'active':'')+'" data-journal-event="'+escapeHTML(id)+'"><span class="journal-chapter-mark">'+(seen?'✓':'—')+'</span><span><strong>'+escapeHTML(eventName(e))+'</strong><small>'+(seen?'Đã đọc':'Mở trang nhật ký')+'</small></span></button>';}).join("")+'</section>').join("");
   }
+  function selectJournalEvent(id,animate){
+    const event=state.events.find(e=>eventId(e)===id);if(!event||!journalProfile)return;
+    const page=$("journalDetail"),oldIndex=state.events.findIndex(e=>eventId(e)===state.selectedEventId),newIndex=state.events.findIndex(e=>eventId(e)===id);
+    const render=function(){
+      state.selectedEventId=id;
+      const p=JOURNAL_VIEWPOINTS[journalProfile],seen=state.progress.visited.includes(id),year=eventYear(event);
+      const desc=eventDescription(event),result=event.result||event.significance||"Bản ghi hiện chưa có thông tin kết quả riêng cho sự kiện này.",significance=event.significance||"Bản ghi hiện chưa có phần đánh giá ý nghĩa riêng cho sự kiện này.";
+      const key=journalProfile+":"+id,saved=journalReflections[key]||"";
+      const img=event.imageUrl||event.image_url||event.image||event.thumbnail;
+      const illustration=typeof img==="string"&&img?'<img src="'+escapeHTML(img)+'" alt="Tư liệu minh họa '+escapeHTML(eventName(event))+'" loading="lazy">':journalDoodle(journalProfile,year);
+      page.innerHTML=
+        '<div class="journal-page-topline"><span>'+escapeHTML(p.title)+'</span><span>'+(seen?'ĐÃ ĐI QUA':'TRANG MỚI')+'</span></div>'+
+        '<div class="journal-page-date"><span>NĂM GHI CHÉP</span><strong>'+escapeHTML(year)+'</strong></div><h4 class="journal-page-title">'+escapeHTML(eventName(event))+'</h4>'+
+        '<div class="journal-page-meta">LỜI KỂ HƯ CẤU · DỮ KIỆN LỊCH SỬ GIỮ NGUYÊN THEO TƯ LIỆU</div><div class="journal-page-illustration '+(typeof img==="string"&&img?'has-image':'has-doodle')+'">'+illustration+'</div>'+
+        '<div class="journal-entry-prose"><p class="journal-entry-opening">'+escapeHTML(p.intro)+'</p><p>'+escapeHTML(p.life)+'</p><p>'+escapeHTML(p.lens)+'</p><p class="journal-fact-label">ĐIỀU ĐÃ XẢY RA</p><p>'+escapeHTML(desc)+'</p><p class="journal-fact-label">KẾT QUẢ VÀ DẤU VẾT CÒN LẠI</p><p>'+escapeHTML(result)+'</p><p class="journal-entry-closing">'+escapeHTML(p.thought)+'</p></div>'+
+        '<section class="journal-reflection"><div class="journal-reflection-heading"><span>PHẦN CỦA NGƯỜI ĐỌC</span><strong>Ta nghĩ gì nếu đang ở nơi ấy?</strong></div><p>Nhân vật đã ghi lại điều họ nhìn thấy. Giờ đến lượt bạn viết suy nghĩ, cảm xúc hoặc câu hỏi của mình.</p><textarea class="journal-reflection-input" id="journalReflectionInput" rows="4" maxlength="1800" placeholder="Nếu mình sống trong thời điểm ấy, mình sẽ cảm thấy, lựa chọn hay băn khoăn điều gì?">'+escapeHTML(saved)+'</textarea><div class="journal-reflection-footer"><span id="journalReflectionStatus">'+(saved?'Cảm nhận đã được lưu trên thiết bị này.':'Cảm nhận chỉ hiển thị trong nhật ký của bạn.')+'</span><button type="button" id="saveJournalReflection">Lưu cảm nhận</button></div></section>'+
+        '<div class="journal-history-note"><strong>ĐỐI CHIẾU LỊCH SỬ</strong><p>'+escapeHTML(significance)+'</p><small>Phần kể chuyện và cảm nhận là hư cấu; dữ kiện sự kiện lấy từ bản ghi hệ thống.</small></div>'+
+        '<div class="journal-page-actions"><button type="button" id="previousChapter" '+(newIndex<=0?'disabled':'')+'>← Trang trước</button><button type="button" id="markJournalRead" '+(seen?'disabled':'')+'>'+(seen?'Đã ghi dấu':'Đánh dấu đã đọc')+'</button><button type="button" id="nextChapter" '+(newIndex>=state.events.length-1?'disabled':'')+'>Trang sau →</button></div><div class="journal-page-number">— '+(newIndex+1)+' —</div>';
 
-  function moveJournal(direction) {
-    const index = state.events.findIndex(item => eventId(item) === state.selectedEventId);
-    const next = state.events[index + direction];
-    if (next) selectJournalEvent(eventId(next));
+      renderJournalList();$("journalProgress").textContent=String(state.progress.visited.length);$("journalPageCounter").textContent="TRANG "+(newIndex+1)+" / "+state.events.length;$("journalReadCounter").textContent=state.progress.visited.length+" dấu mốc đã đọc";
+      $("previousChapter").addEventListener("click",()=>moveJournal(-1));$("nextChapter").addEventListener("click",()=>moveJournal(1));
+      $("markJournalRead").addEventListener("click",()=>{if(!state.progress.visited.includes(id)){state.progress.visited.push(id);saveProgress();updateProgressViews();selectJournalEvent(id,false);}});
+      $("saveJournalReflection").addEventListener("click",()=>{saveJournalReflection(id,$("journalReflectionInput").value);$("journalReflectionStatus").textContent="Đã lưu cảm nhận trên thiết bị này.";});
+      $("journalReflectionInput").addEventListener("input",()=>$("journalReflectionStatus").textContent="Có thay đổi chưa lưu.");
+
+    };
+    if(animate&&oldIndex!==-1&&oldIndex!==newIndex){const leaf=document.createElement("div");leaf.className="journal-page-leaf "+(newIndex>oldIndex?"forward":"backward");leaf.innerHTML=page.innerHTML;page.appendChild(leaf);setTimeout(()=>{render();leaf.addEventListener("animationend",()=>leaf.remove(),{once:true});setTimeout(()=>leaf.remove(),850);},35);}else render();
   }
+  function moveJournal(direction){const i=state.events.findIndex(e=>eventId(e)===state.selectedEventId),next=state.events[i+direction];if(next)selectJournalEvent(eventId(next),true);}
+  function openJournalProfile(key){if(!JOURNAL_VIEWPOINTS[key])return;journalProfile=key;$("journalCover").hidden=true;$("journalBookExperience").hidden=false;$("journalBookTitle").textContent=JOURNAL_VIEWPOINTS[key].label.toLocaleUpperCase("vi");$("journalSearch").value="";renderJournalList();const current=state.events.find(e=>eventId(e)===state.selectedEventId)||state.events[0];if(current)selectJournalEvent(eventId(current),false);}
+  function closeJournalToCover(){$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
 
   function renderAchievements() {
     const missionCount = (state.progress.lettersCompleted || []).length;
@@ -393,15 +394,17 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("letterModal").addEventListener("click", event => {
     if (event.target.closest("[data-letter-close]")) closeLetterModal();
-    if (event.target === $("letterModal") && $("letterModal").dataset.solved === "true") closeLetterModal();
+    if (event.target === $("letterModal")) closeLetterModal();
     if (event.target.closest("#letterAnswerSubmit")) handleLetterAnswer();
     if (event.target.closest("#letterHint")) { $("letterHintText").hidden = !$("letterHintText").hidden; $("letterHint").textContent = $("letterHintText").hidden ? "Mở một manh mối" : "Ẩn manh mối"; }
   });
-  document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("letterModal").hidden && $("letterModal").dataset.solved === "true") closeLetterModal(); if (event.key === "Enter" && !$("letterModal").hidden && $("letterModal").dataset.solved !== "true" && event.target.id === "letterAnswerInput") handleLetterAnswer(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("letterModal").hidden) closeLetterModal(); if (event.key === "Enter" && !$("letterModal").hidden && $("letterModal").dataset.solved !== "true" && ["letterAnswerInput","letterAnswerSelect"].includes(event.target.id)) handleLetterAnswer(); });
 
+  $("journalPersonas").addEventListener("click", event => { const p=event.target.closest("[data-journal-profile]"); if(p)openJournalProfile(p.dataset.journalProfile); });
+  $("journalChangeProfile").addEventListener("click", closeJournalToCover);
   $("journalChapterList").addEventListener("click", event => {
     const button = event.target.closest("[data-journal-event]");
-    if (button) selectJournalEvent(button.dataset.journalEvent);
+    if (button) selectJournalEvent(button.dataset.journalEvent, true);
   });
 
   $("journalSearch").addEventListener("input", renderJournalList);

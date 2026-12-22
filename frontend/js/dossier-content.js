@@ -104,106 +104,306 @@ window.DOSSIER_CONTENT = {
   ],
 
   letterNarratives: {
-    "letter-1771": { salutation:"Gửi người đang lần tìm dấu tích xưa,", paragraphs:[
-      "Ta gửi lá thư này từ miền đất từng là nơi khởi đầu của một biến chuyển lớn. Đừng vội tìm tên phong trào trong nhan đề, bởi điều ta muốn người đọc nhận ra nằm trong những dấu vết địa lý và con người được nhắc đến ở đây.",
-      "Ở nửa sau thế kỷ XVIII, Đàng Trong trải qua nhiều bất ổn. Từ vùng đất Bình Định, ba anh em cùng mang họ Nguyễn tập hợp lực lượng. Một người về sau nổi tiếng với danh hiệu Quang Trung; người anh cả giữ vai trò thủ lĩnh trong buổi đầu; người em còn lại cũng tham gia phong trào. Căn cứ ban đầu gắn với vùng thượng đạo, nơi nối miền núi với duyên hải.",
-      "Ta không hỏi tên một nhân vật hay tên địa danh. Hãy ghép ba dấu hiệu: vùng đất khởi phát, ba anh em họ Nguyễn và phong trào đã phát triển thành một lực lượng làm thay đổi cục diện Đàng Trong. Tên gọi nào bao quát được tất cả?"
-    ], question:"Từ ba dấu hiệu trong thư, hãy viết tên phong trào khởi nghĩa được nhắc đến.", aliases:["Tây Sơn","phong trào Tây Sơn","khởi nghĩa Tây Sơn"], hint:"Tên phong trào cũng là tên vùng đất gắn với ba anh em Nguyễn Nhạc, Nguyễn Huệ và Nguyễn Lữ." },
-    "letter-1773": { salutation:"Gửi người nhận tin ở miền duyên hải,", paragraphs:[
-      "Ta vừa nhận được tin từ một thành trì quan trọng ở phía nam Đàng Trong. Muốn hiểu vì sao tin này khiến cục diện thay đổi, hãy nhìn vào vị trí của nó: đây không phải một làng nhỏ hay một căn cứ trên núi, mà là trung tâm hành chính và quân sự của cả khu vực.",
-      "Người chỉ huy đã dùng kế nghi binh để khiến lực lượng phòng thủ sơ hở. Khi thành bị chiếm, phong trào không còn chỉ dựa vào căn cứ ban đầu. Nó có thêm một trung tâm, thêm nguồn lực và một vị thế mới trong cuộc đối đầu với chính quyền chúa Nguyễn.",
-      "Ta không cần người đọc nhắc lại năm tháng. Hãy xác định đúng tên tòa thành ở phủ cùng tên, nơi việc chiếm giữ đã tạo bước ngoặt mở rộng địa bàn."
-    ], question:"Tên thành trì nào bị nghĩa quân chiếm giữ, tạo bước ngoặt mở rộng địa bàn?", aliases:["thành Quy Nhơn","Quy Nhơn"], hint:"Tên thành trùng với tên phủ ở vùng Bình Định ngày nay." },
-    "letter-1776": { salutation:"Gửi người nghiên cứu những danh xưng xưa,", paragraphs:[
-      "Ta tìm thấy một bản ghi về sự thay đổi trong cách tổ chức quyền lực của phong trào. Người đứng đầu không còn chỉ được nhắc đến như một thủ lĩnh khởi nghĩa; ông tự đặt cho mình một vương hiệu, đồng thời phân định vai trò cho hai người em.",
-      "Đừng nhầm danh xưng này với danh hiệu Hoàng đế hay với những tước hiệu gắn với hai người em ở các giai đoạn sau. Lá thư chỉ hỏi về vương hiệu Nguyễn Nhạc sử dụng trong năm 1776.",
-      "Hãy đọc kỹ sự khác nhau giữa một tước vương và danh hiệu hoàng đế. Một từ trong tên gọi sẽ giúp người đọc tìm ra đáp án."
-    ], question:"Nguyễn Nhạc tự xưng vương với danh hiệu nào vào năm 1776?", aliases:["Tây Sơn vương"], hint:"Danh hiệu gồm tên phong trào và tước vị 'vương'." },
-    "letter-1776-gd": { salutation:"Gửi người lần theo dấu chân đoàn quân phương Nam,", paragraphs:[
-      "Ta muốn người đọc hình dung một chiến dịch rời miền Trung, hướng về vùng đất có mạng lưới sông ngòi và giữ vai trò quan trọng đối với thế lực chúa Nguyễn. Đích đến không chỉ là một điểm trên bản đồ; đó còn là trung tâm kiểm soát vùng đất phía Nam.",
-      "Trong chiến dịch năm 1776, người em út trong ba anh em Tây Sơn được giao chỉ huy lực lượng tiến vào địa bàn này. Quân Tây Sơn từng chiếm được kho lương rồi rút lui; quyền kiểm soát nơi đây tiếp tục biến động, cho thấy chiếm được một vị trí chưa đồng nghĩa với giữ được nó lâu dài.",
-      "Ta không hỏi tên người chỉ huy. Hãy tìm tên vùng đất mà chiến dịch hướng tới, nơi về sau thường được nhắc đến như một địa bàn tranh chấp kéo dài."
-    ], question:"Địa bàn chiến lược ở phía Nam mà chiến dịch này hướng tới có tên gọi nào?", aliases:["Gia Định"], hint:"Tên gọi lịch sử này gắn với khu vực trung tâm Nam Bộ." },
-    "letter-1785": { salutation:"Gửi người đọc bức thư bên dòng sông Tiền,", paragraphs:[
-      "Ta viết từ một vùng sông nước mà địa hình đã góp phần quyết định kết quả trận đánh. Dòng sông, các nhánh rạch và những đoạn nước được lựa chọn không phải phông nền ngẫu nhiên; chúng liên quan trực tiếp đến cách bố trí và thời điểm giao chiến.",
-      "Năm 1785, Nguyễn Huệ chỉ huy quân Tây Sơn đối đầu với lực lượng từ Xiêm cùng lực lượng của Nguyễn Ánh. Trận đánh được gọi theo hai địa danh ven sông, bắt đầu bằng tên một con rạch rồi đến tên một xóm hoặc địa điểm ven sông. Đừng nhầm đối thủ trong trận này với lực lượng Thanh xuất hiện trong chiến dịch năm 1789.",
-      "Ta cần người đọc ghép đúng hai địa danh theo thứ tự thường được nhắc đến. Chỉ nhớ tên một dòng sông là chưa đủ."
-    ], question:"Hãy viết đầy đủ tên trận đánh được ghép từ hai địa danh ven sông.", aliases:["Rạch Gầm – Xoài Mút","Rạch Gầm-Xoài Mút","Rạch Gầm Xoài Mút"], hint:"Tên trận gồm hai địa danh: địa danh thứ nhất là Rạch Gầm." },
-    "letter-1786-phuxuan": { salutation:"Gửi người đang dựng lại hành trình ra Bắc,", paragraphs:[
-      "Ta nhận được tin về một thành trì từng giữ vai trò trung tâm của chính quyền các chúa Nguyễn ở Đàng Trong. Vị trí của nó nằm ở khu vực Thuận Hóa, phía nam sông Gianh. Khi thành này thất thủ vào tháng 6 năm 1786, cục diện mở ra một hướng phát triển mới cho quân Tây Sơn.",
-      "Người chỉ huy chiến dịch là Nguyễn Huệ. Từ địa bàn vừa làm chủ, lực lượng Tây Sơn có điều kiện tiếp tục tiến ra Bắc Hà. Vì thế, sự kiện không chỉ là việc chiếm một thành trì mà còn là bước nối giữa chiến trường Đàng Trong và biến động chính trị ở Đàng Ngoài.",
-      "Hãy xác định tên thành, không phải tên vùng rộng lớn hay tên kinh đô mà quân Tây Sơn tiến đến sau đó."
-    ], question:"Thành trì nào thất thủ vào tháng 6 năm 1786, mở đường cho bước tiến tiếp theo?", aliases:["Phú Xuân","thành Phú Xuân"], hint:"Đây từng là trung tâm của các chúa Nguyễn, thuộc khu vực Thuận Hóa." },
-    "letter-1786-bac": { salutation:"Gửi người đọc tin từ Bắc Hà,", paragraphs:[
-      "Ta muốn người đọc đặt mình vào bối cảnh năm 1786: danh nghĩa nhà Lê vẫn còn, nhưng quyền lực thực tế ở Đàng Ngoài nằm trong tay chúa Trịnh. Nguyễn Huệ đưa quân ra Bắc và sử dụng một khẩu hiệu chính trị gồm hai vế, thể hiện mục tiêu dựa vào danh nghĩa nhà Lê để lật đổ họ Trịnh.",
-      "Khẩu hiệu ấy không thuộc buổi đầu khởi nghĩa năm 1771. Nó gắn với chiến dịch tiến ra Bắc Hà, khi tình hình chính trị đã khác hẳn. Hãy chú ý từng vế, bởi nếu đảo hoặc thay một chữ, ý nghĩa chính trị sẽ thay đổi.",
-      "Ta không hỏi người đọc nhớ tên trận đánh. Ta muốn người đọc khôi phục đúng khẩu hiệu gồm sáu tiếng, thường được nhắc đến trong sự kiện này."
-    ], question:"Hãy viết đúng khẩu hiệu chính trị Nguyễn Huệ sử dụng trong cuộc tiến quân ra Bắc năm 1786.", aliases:["Phò Lê diệt Trịnh"], hint:"Hai vế lần lượt nói đến việc ủng hộ nhà Lê và lật đổ họ Trịnh." },
-    "letter-1789": { salutation:"Gửi người nhận thư vào mùa xuân Kỷ Dậu,", paragraphs:[
-      "Ta viết lá thư này sau một chiến dịch mà kết quả đã làm thay đổi cục diện ở Bắc Hà. Cuối năm trước, Nguyễn Huệ lên ngôi Hoàng đế, lấy niên hiệu mới rồi tổ chức tiến quân ra Bắc. Đối thủ lần này không phải quân Xiêm từng giao chiến ở vùng sông nước phía Nam.",
-      "Trong chiến dịch mùa xuân, hai địa danh thường được nhắc liền nhau: một nơi gắn với phòng tuyến phía nam Thăng Long, nơi còn lại gắn với trận đánh ở khu vực Đống Đa. Chiến thắng đã đánh bại lực lượng nhà Thanh và mở đường tiến vào Thăng Long.",
-      "Ta không hỏi tên niên hiệu hay tên vị hoàng đế. Hãy xác định năm âm lịch thường gắn với mùa xuân chiến thắng này."
-    ], question:"Chiến thắng Ngọc Hồi – Đống Đa diễn ra vào năm dương lịch nào?", aliases:["1789"], hint:"Đó là năm Kỷ Dậu, ngay sau khi Nguyễn Huệ lên ngôi cuối năm 1788." },
-    "letter-1789-policy": { salutation:"Gửi người quan tâm đến đời sống sau chiến tranh,", paragraphs:[
-      "Ta tìm thấy một chiếu thư không bàn về việc điều binh hay mở rộng bờ cõi. Nội dung hướng đến ruộng đồng, những người dân phải rời quê vì chiến tranh và nhu cầu khôi phục sản xuất.",
-      "Người ban hành muốn dân lưu tán trở về quê quán, khai khẩn ruộng đất và ổn định canh tác. Chính sách ấy cho thấy chính quyền Quang Trung phải giải quyết những vấn đề của đời sống thường nhật bên cạnh nhiệm vụ quân sự.",
-      "Ta không hỏi tên một đạo luật nổi tiếng từ triều đại khác. Hãy gọi đúng tên chiếu thư có mục tiêu khuyến khích nông nghiệp."
-    ], question:"Tên chiếu thư nào được ban hành nhằm khuyến khích khôi phục sản xuất nông nghiệp?", aliases:["Chiếu khuyến nông"], hint:"Tên văn bản nói trực tiếp đến việc khuyến khích nghề làm ruộng." },
-    "letter-1792": { salutation:"Gửi người đọc những dòng cuối tại Phú Xuân,", paragraphs:[
-      "Ta phải báo một tin buồn: vị hoàng đế gắn với chiến thắng mùa xuân Kỷ Dậu đã qua đời. Người kế vị còn trẻ, triều đình bước vào giai đoạn mới với nhiều thách thức về quyền lực và điều hành.",
-      "Bản ghi chép cho biết sau khi nhà vua mất, Thái tử Quang Toản nối ngôi và lấy niên hiệu Cảnh Thịnh. Trong triều, ảnh hưởng của một đại thần ngày càng tăng. Nhưng đừng vội kết luận rằng sự kiện này là nguyên nhân duy nhất dẫn đến sự suy yếu của Tây Sơn.",
-      "Hãy dựa vào mốc kế vị và niên hiệu Cảnh Thịnh để xác định năm nhà vua qua đời."
-    ], question:"Quang Trung qua đời vào năm nào?", aliases:["1792"], hint:"Sự kiện xảy ra trước biến loạn nội bộ năm 1795." },
-    "letter-1777": { salutation:"Gửi người lần theo dấu vết một người sống sót,", paragraphs:[
-      "Ta ghi lại một chiến dịch dữ dội ở Gia Định. Lực lượng của chính quyền chúa Nguyễn liên tiếp thất bại, nhưng cuộc đối đầu chưa chấm dứt bởi một nhân vật quan trọng đã thoát khỏi vòng vây.",
-      "Người này tiếp tục tìm cách tập hợp lực lượng và về sau trở thành đối thủ lâu dài của Tây Sơn. Đừng nhầm ông với người đứng đầu phong trào Tây Sơn hay với một vị tướng của Nguyễn Ánh.",
-      "Ta muốn người đọc gọi đúng tên nhân vật đã trốn thoát sau thất bại năm 1777, người sau này lập nên triều Nguyễn."
-    ], question:"Nhân vật nào trốn thoát và tiếp tục cuộc đối đầu với Tây Sơn?", aliases:["Nguyễn Ánh"], hint:"Ông là vị vua đầu tiên của triều Nguyễn, sau này lấy niên hiệu Gia Long." },
-    "letter-1778": { salutation:"Gửi người nghiên cứu niên hiệu triều Tây Sơn,", paragraphs:[
-      "Ta tìm được một bản ghi về buổi lễ đưa phong trào bước sang hình thức chính thể. Người đứng đầu là Nguyễn Nhạc, không phải Nguyễn Huệ. Ông lên ngôi Hoàng đế và đổi thành Đồ Bàn thành thành Hoàng Đế.",
-      "Điều ta muốn người đọc phân biệt là niên hiệu. Nguyễn Nhạc có niên hiệu riêng; Nguyễn Huệ về sau cũng lên ngôi và dùng một niên hiệu khác. Nếu chỉ nhớ chung rằng cả hai đều từng là Hoàng đế, người đọc sẽ dễ nhầm.",
-      "Hãy tìm niên hiệu gắn với Nguyễn Nhạc trong sự kiện năm 1778."
-    ], question:"Nguyễn Nhạc sử dụng niên hiệu nào khi lên ngôi Hoàng đế?", aliases:["Thái Đức"], hint:"Không phải Quang Trung; đây là niên hiệu của Nguyễn Nhạc." },
-    "letter-1782": { salutation:"Gửi người đọc bản đồ đường thủy Gia Định,", paragraphs:[
-      "Ta gửi kèm một ghi chú về trận thủy chiến diễn ra vào tháng 4 năm 1782. Các lực lượng di chuyển qua cửa Cần Giờ, rồi giao chiến tại một khu vực sông nước có nhiều nhánh giao nhau.",
-      "Tên gọi của địa điểm này còn được ghi bằng một tên khác gồm ba chữ, mang nghĩa liên quan đến bảy dòng sông. Hãy nhớ rằng đây không phải Rạch Gầm – Xoài Mút, trận đánh diễn ra muộn hơn và ở một địa điểm khác.",
-      "Ta muốn người đọc nêu tên địa điểm thường gọi và tên khác được ghi trong tư liệu."
-    ], question:"Địa điểm trận thủy chiến năm 1782 còn được gọi bằng tên nào trong ngoặc?", aliases:["Ngã Bảy","Thất Kỳ Giang","Ngã Bảy (Thất Kỳ Giang)"], hint:"Tên gọi thứ hai có ba tiếng và bắt đầu bằng 'Thất'." },
-    "letter-1783": { salutation:"Gửi người lần theo dấu chân trên biển,", paragraphs:[
-      "Ta nhận được tin về một lần Nguyễn Ánh phải rời Gia Định sau thất bại trước quân Tây Sơn. Hành trình rút lui không dừng lại ở đất liền. Các địa danh được nhắc đến đều nằm ngoài khơi phía Nam, cho thấy biển đảo đã trở thành nơi trú ẩn và duy trì lực lượng.",
-      "Bản ghi nêu hai nơi theo đúng thứ tự: trước hết là hòn đảo lớn ở vùng biển Tây Nam, sau đó là quần đảo mà ngày nay thường được gọi bằng tên Côn Đảo. Người đọc cần nhớ cả hai, không chỉ một.",
-      "Hãy viết đủ hai địa danh và giữ đúng thứ tự xuất hiện trong thư."
-    ], question:"Hai địa danh đảo nào được nhắc đến trong hành trình rút lui của Nguyễn Ánh?", aliases:["Phú Quốc và Côn Lôn","Phú Quốc, Côn Lôn","Phú Quốc và Côn Đảo","Phú Quốc Côn Lôn"], hint:"Địa danh thứ nhất là đảo lớn ở Kiên Giang; địa danh thứ hai là tên gọi lịch sử của Côn Đảo." },
-    "letter-1787": { salutation:"Gửi người nhận tin từ Thăng Long,", paragraphs:[
-      "Ta viết trong lúc Bắc Hà lại rối ren. Sau cuộc tiến quân năm 1786, quyền lực tại đây chưa ổn định. Nguyễn Hữu Chỉnh trở thành một nhân vật có ảnh hưởng, khiến triều đình Tây Sơn phải cử tướng ra xử lý tình hình.",
-      "Trong sự kiện cuối năm 1787 và đầu năm 1788, một viên tướng được cử ra Bắc cùng Ngô Văn Sở. Tên ông đứng trước tên Ngô Văn Sở trong bản ghi. Đừng nhầm ông với Nguyễn Huệ, người trực tiếp can thiệp ở giai đoạn tiếp theo.",
-      "Hãy xác định người được cử ra Bắc cùng Ngô Văn Sở."
-    ], question:"Ai được cử ra Bắc cùng Ngô Văn Sở để đối phó Nguyễn Hữu Chỉnh?", aliases:["Vũ Văn Nhậm"], hint:"Tên nhân vật gồm ba tiếng, bắt đầu bằng Vũ." },
-    "letter-1788": { salutation:"Gửi người theo dõi những biến động trong triều,", paragraphs:[
-      "Ta nhận được báo cáo rằng một viên tướng được giao quyền ở Bắc Hà đã vượt quá giới hạn, khiến trung tâm quyền lực phải trực tiếp can thiệp. Nguyễn Huệ tự dẫn quân ra Thăng Long, bắt và xử lý người này, rồi tổ chức lại bộ máy cai quản.",
-      "Nhân vật bị xử lý từng được cử ra Bắc trong giai đoạn trước. Ông không phải Nguyễn Hữu Chỉnh, người bị đánh bại trước đó, mà là viên tướng được giao quyền sau biến động ấy.",
-      "Hãy đọc kỹ mối liên hệ giữa hai sự kiện liên tiếp để xác định người bị Nguyễn Huệ xử lý."
-    ], question:"Viên tướng nào bị Nguyễn Huệ bắt và xử tử trong lần ra Bắc năm 1788?", aliases:["Vũ Văn Nhậm"], hint:"Ông cũng là nhân vật được nhắc đến trong bức thư về việc cử tướng ra Bắc." },
-    "letter-1788-king": { salutation:"Gửi người nhận chiếu từ núi Bân,", paragraphs:[
-      "Ta ghi lại một buổi lễ diễn ra vào cuối năm 1788. Trước tình thế quân Thanh tiến vào Thăng Long, Nguyễn Huệ làm lễ tế trời đất tại núi Bân, chính thức lên ngôi Hoàng đế rồi lập tức chuẩn bị tiến quân ra Bắc.",
-      "Trong kho tư liệu có một niên hiệu dễ bị nhầm với niên hiệu của Nguyễn Nhạc. Hãy nhớ người trong thư là Nguyễn Huệ, và sự kiện diễn ra ngay trước chiến dịch mùa xuân năm sau.",
-      "Ta không hỏi tên ngọn núi hay tên người lên ngôi. Điều cần tìm là niên hiệu mới mà Nguyễn Huệ lựa chọn."
-    ], question:"Nguyễn Huệ lấy niên hiệu nào khi lên ngôi Hoàng đế cuối năm 1788?", aliases:["Quang Trung"], hint:"Đây cũng là danh hiệu gắn với chiến thắng Ngọc Hồi – Đống Đa." },
-    "letter-1789-hahoi": { salutation:"Gửi người sắp xếp lại từng ngày của chiến dịch,", paragraphs:[
-      "Ta muốn người đọc chú ý đến một trận đánh thường bị bỏ qua khi chỉ nhắc đến chiến thắng lớn nhất mùa xuân Kỷ Dậu. Trước khi tiến đến các vị trí phòng thủ quan trọng quanh Thăng Long, quân Tây Sơn đã bao vây một đồn tiền tiêu và khiến quân phòng thủ đầu hàng.",
-      "Bản ghi xác định trận này diễn ra ngày 28 tháng 1 năm 1789. Hai ngày sau mới đến các trận đánh tại Ngọc Hồi và Đống Đa. Vì vậy, câu trả lời không phải tên của một trong hai địa danh nổi tiếng kia.",
-      "Hãy xác định tên đồn tiền tiêu bị bao vây trước trận Ngọc Hồi – Đống Đa."
-    ], question:"Đồn tiền tiêu nào đầu hàng quân Tây Sơn ngày 28/01/1789?", aliases:["Hà Hồi","đồn Hà Hồi"], hint:"Tên đồn gồm hai tiếng, bắt đầu bằng chữ H." },
-    "letter-1795": { salutation:"Gửi người giữ biên bản nội bộ triều đình,", paragraphs:[
-      "Ta không gửi tin về một trận đánh ngoài chiến trường, mà về rạn nứt ngay trong triều đình. Năm 1795, một biến loạn liên quan đến các tướng lĩnh và đại thần khiến sự phối hợp quyền lực trong nội bộ Tây Sơn thêm bất ổn.",
-      "Một nhân vật giữ ảnh hưởng lớn trong triều là tâm điểm của biến cố. Tên ông thường đi cùng tên Vũ Văn Dũng khi nhắc đến sự kiện này. Tuy nhiên, đừng suy diễn rằng một biến cố đơn lẻ giải thích toàn bộ sự suy yếu của triều Tây Sơn.",
-      "Hãy xác định vị đại thần được nhắc đến trong biên bản."
-    ], question:"Biến loạn nội bộ năm 1795 gắn với đại thần nào?", aliases:["Bùi Đắc Tuyên"], hint:"Tên ông gồm ba tiếng, bắt đầu bằng Bùi." },
-    "letter-1801": { salutation:"Gửi người đọc tin từ cửa biển miền Trung,", paragraphs:[
-      "Ta gửi lá thư cuối cùng trong tập này từ một cửa biển có vị trí chiến lược đối với thủy quân Tây Sơn. Nơi đây nằm gần Quy Nhơn, có đầm nước rộng và giữ vai trò quan trọng đối với hoạt động tiếp tế.",
-      "Đầu năm 1801, thủy quân của Nguyễn Ánh tiến công lực lượng Tây Sơn tại khu vực này. Thất bại khiến vị trí phòng thủ trên biển của Tây Sơn suy yếu nghiêm trọng và góp phần làm thay đổi cục diện giai đoạn cuối.",
-      "Ta không hỏi tên một nhân vật hay triều đại. Hãy tìm tên cửa biển và đầm nước được nhắc đến trong bức thư."
-    ], question:"Trận thủy chiến đầu năm 1801 diễn ra tại cửa biển và đầm nào?", aliases:["Thị Nại","cửa biển Thị Nại","đầm Thị Nại"], hint:"Địa danh này nằm ở khu vực Quy Nhơn, Bình Định." }
+  "letter-1771": {
+    "salutation": "Kính gửi người giữ lại những trang sử,",
+    "paragraphs": [
+      "Năm ấy, vùng đất Bình Định truyền đi tin về một cuộc nổi dậy mới. Ba anh em cùng mang họ Nguyễn – người anh cả Nguyễn Nhạc, người em Nguyễn Huệ và người em út Nguyễn Lữ – đã tập hợp lực lượng, dựng căn cứ ở vùng Tây Sơn Thượng đạo. Từ miền núi nối xuống vùng duyên hải, phong trào dần thu hút thêm người dân bất bình với chính quyền họ Nguyễn ở Đàng Trong.",
+      "Trong sổ ghi chép cũ, niên đại mở đầu bị nhòe mất hai chữ số cuối. Dòng bên cạnh còn nguyên: sự kiện xảy ra vào đầu thập niên thứ tám của thế kỷ XVIII, trước khi nghĩa quân đánh chiếm thành Quy Nhơn hai năm. Xin điền lại năm khởi đầu vào chỗ trống trong bản sao này."
+    ],
+    "challenge": {
+      "type": "fill",
+      "prompt": "Phong trào khởi nghĩa Tây Sơn bắt đầu năm _____.",
+      "answer": "1771",
+      "hint": "Thành Quy Nhơn bị chiếm năm 1773; cuộc khởi nghĩa bắt đầu trước đó hai năm."
+    }
+  },
+  "letter-1773": {
+    "salutation": "Kính gửi người phụ trách bản đồ hành chính,",
+    "paragraphs": [
+      "Tin từ phủ Quy Nhơn báo về một biến chuyển lớn vào mùa thu năm 1773. Nghĩa quân đã dùng kế nghi binh, khiến lực lượng giữ thành mất cảnh giác. Tòa thành nằm ở vị trí kiểm soát vùng duyên hải, giữ vai trò trung tâm hành chính và quân sự của phủ.",
+      "Khi thành rơi vào tay nghĩa quân, phong trào có thêm một địa bàn quan trọng và nguồn lực để mở rộng hoạt động. Trong bản tường trình, tên thành bị mất khỏi dòng cuối; phần địa danh còn sót lại là tên phủ Bình Định thời bấy giờ."
+    ],
+    "challenge": {
+      "type": "select",
+      "prompt": "Thành trì nào được nhắc đến trong bức thư?",
+      "options": [
+        "Thành Quy Nhơn",
+        "Thành Phú Xuân",
+        "Thành Gia Định",
+        "Thành Thăng Long"
+      ],
+      "answer": "Thành Quy Nhơn",
+      "hint": "Tên thành trùng với tên phủ mà thư nhắc đến."
+    }
+  },
+  "letter-1776": {
+    "salutation": "Kính gửi người tra cứu các tước hiệu Tây Sơn,",
+    "paragraphs": [
+      "Đến năm 1776, vị thủ lĩnh đứng đầu phong trào đã bắt đầu sử dụng một danh xưng thể hiện địa vị chính trị mới. Nguyễn Nhạc tự đặt mình ở ngôi vương; Nguyễn Huệ và Nguyễn Lữ cũng được phân định vai trò trong lực lượng.",
+      "Một bản sao chép bị mất phần mực ngay sau hai chữ “Tây Sơn”. Người chép chỉ để lại dấu vết rằng danh xưng ấy kết thúc bằng tước vị dành cho người đứng đầu một vương quốc."
+    ],
+    "challenge": {
+      "type": "fill",
+      "prompt": "Danh hiệu Nguyễn Nhạc sử dụng năm 1776: Tây Sơn _____.",
+      "answer": "vương",
+      "hint": "Đây là tước vị đứng sau tên phong trào."
+    }
+  },
+  "letter-1776-gd": {
+    "salutation": "Kính gửi người lưu trữ nhật ký hành quân,",
+    "paragraphs": [
+      "Năm 1776, một cánh quân Tây Sơn rời miền Trung, tiến vào vùng đất phía Nam vốn là địa bàn trọng yếu của chính quyền chúa Nguyễn. Người được giao chỉ huy là em út trong ba anh em lãnh đạo phong trào. Trong chiến dịch, quân Tây Sơn chiếm được kho lương, nhưng sau đó phải rút lui trước những biến động của chiến trường.",
+      "Tên người chỉ huy đã bị mờ ở bản sao. Ghi chú gia đình bên lề cho biết ông là em út của Nguyễn Nhạc và Nguyễn Huệ."
+    ],
+    "challenge": {
+      "type": "text",
+      "prompt": "Hãy ghi tên người chỉ huy chiến dịch tiến vào Gia Định.",
+      "answer": "Nguyễn Lữ",
+      "hint": "Ông là người em út trong ba anh em Tây Sơn."
+    }
+  },
+  "letter-1785": {
+    "salutation": "Kính gửi người giữ bản đồ sông Tiền,",
+    "paragraphs": [
+      "Tháng Giêng năm 1785, chiến thuyền của đối phương tiến sâu vào vùng sông nước phía Nam. Nguyễn Huệ lựa chọn khúc sông từ Rạch Gầm đến Xoài Mút làm nơi quyết chiến. Địa hình nhiều nhánh sông và cách bố trí lực lượng đã góp phần tạo nên thắng lợi lớn của quân Tây Sơn.",
+      "Bản ghi chép còn lưu tên hai địa danh nhưng phần nói về đối thủ bị nhòe. Một dòng khác ghi rõ lực lượng ấy đến từ Xiêm La, tham gia cuộc xung đột cùng phe Nguyễn Ánh."
+    ],
+    "challenge": {
+      "type": "select",
+      "prompt": "Lực lượng ngoại bang nào bị đánh bại trong trận này?",
+      "options": [
+        "Quân Xiêm",
+        "Quân Thanh",
+        "Quân Trịnh",
+        "Quân Pháp"
+      ],
+      "answer": "Quân Xiêm",
+      "hint": "Tên nước trong tư liệu cũ là Xiêm La."
+    }
+  },
+  "letter-1786-phuxuan": {
+    "salutation": "Kính gửi người phụ trách tuyến đường Thuận Hóa,",
+    "paragraphs": [
+      "Tháng 6 năm 1786, quân Tây Sơn dưới quyền chỉ huy của Nguyễn Huệ tiến đánh trung tâm quyền lực của các chúa Nguyễn ở phía nam sông Gianh. Thành trì này nằm tại Thuận Hóa, từng là nơi đặt phủ chúa và giữ vị trí then chốt trong hệ thống phòng thủ Đàng Trong.",
+      "Sau khi thành thất thủ, quân Tây Sơn làm chủ vùng đất quan trọng này và có điều kiện tiếp tục tiến ra Bắc Hà. Bản đồ kèm thư bị rách mất tên thành, nhưng phần chú giải vẫn ghi rõ địa danh Phú Xuân."
+    ],
+    "challenge": {
+      "type": "fill",
+      "prompt": "Tên thành bị hạ vào tháng 6 năm 1786: thành _____.",
+      "answer": "Phú Xuân",
+      "hint": "Tên địa danh còn nguyên trong phần chú giải bản đồ."
+    }
+  },
+  "letter-1786-bac": {
+    "salutation": "Kính gửi người biên chép công văn Bắc Hà,",
+    "paragraphs": [
+      "Khi quân Tây Sơn tiến ra Bắc năm 1786, danh nghĩa nhà Lê vẫn còn, trong khi quyền lực thực tế nằm trong tay chúa Trịnh. Nguyễn Huệ nêu khẩu hiệu nhằm tranh thủ danh nghĩa chính thống của nhà Lê và tập trung chống lại họ Trịnh.",
+      "Công văn cũ ghi khẩu hiệu thành hai vế. Vế đầu bắt đầu bằng chữ “Phò”, nói đến triều Lê; vế sau bắt đầu bằng chữ “diệt”, chỉ họ Trịnh. Mực ở giữa hai vế đã nhạt, cần khôi phục lại nguyên văn."
+    ],
+    "challenge": {
+      "type": "fill",
+      "prompt": "Khôi phục khẩu hiệu: “Phò Lê _____”.",
+      "answer": "diệt Trịnh",
+      "hint": "Vế sau gồm động từ chỉ việc lật đổ và họ của tập đoàn đang nắm quyền."
+    }
+  },
+  "letter-1789": {
+    "salutation": "Kính gửi người lưu giữ lịch Kỷ Dậu,",
+    "paragraphs": [
+      "Cuối năm 1788, trước tình thế quân Thanh tiến vào Thăng Long, Nguyễn Huệ lên ngôi Hoàng đế, lấy niên hiệu Quang Trung rồi trực tiếp chỉ huy cuộc tiến quân ra Bắc. Sang mùa xuân năm sau, quân Tây Sơn giành thắng lợi tại Ngọc Hồi và Đống Đa, đánh bại lực lượng Thanh.",
+      "Trang lịch kẹp trong thư ghi năm âm lịch Kỷ Dậu. Góc giấy còn nguyên hai chữ số cuối của năm dương lịch là 89; hai chữ số đầu đã bị mờ."
+    ],
+    "challenge": {
+      "type": "fill",
+      "prompt": "Chiến thắng Ngọc Hồi – Đống Đa diễn ra năm 17____.",
+      "answer": "89",
+      "hint": "Năm âm lịch Kỷ Dậu tương ứng với năm dương lịch có hai chữ số cuối là 89."
+    }
+  },
+  "letter-1789-policy": {
+    "salutation": "Kính gửi người phụ trách sổ ruộng đồng,",
+    "paragraphs": [
+      "Sau những năm chiến tranh, nhiều thửa ruộng bị bỏ hoang, dân phiêu tán chưa trở về quê cũ. Chính quyền Quang Trung ban hành một văn bản kêu gọi dân lưu tán trở về, khai khẩn ruộng đất và khôi phục sản xuất.",
+      "Trong bản sao, phần tên văn bản bị rách. Dòng nội dung còn lại nhắc đến việc khuyến khích nghề nông; tên gọi của văn bản cũng bắt đầu bằng hai chữ “Chiếu khuyến…”. "
+    ],
+    "challenge": {
+      "type": "fill",
+      "prompt": "Tên văn bản: Chiếu khuyến_____.",
+      "answer": "nông",
+      "hint": "Từ còn thiếu chỉ hoạt động canh tác ruộng đất."
+    }
+  },
+  "letter-1792": {
+    "salutation": "Kính gửi người ghi chép việc kế vị ở Phú Xuân,",
+    "paragraphs": [
+      "Ngày 16 tháng 9, vị hoàng đế từng chỉ huy chiến thắng mùa xuân Kỷ Dậu qua đời. Thái tử Quang Toản nối ngôi, lấy niên hiệu Cảnh Thịnh. Triều đình bước vào giai đoạn mới khi người kế vị còn trẻ và nhiều đại thần có ảnh hưởng trong chính sự.",
+      "Tờ lịch kẹp trong thư ghi rõ ngày tháng nhưng phần năm bị nhòe. Ghi chú bên cạnh cho biết sự kiện xảy ra sau chiến thắng năm 1789 ba năm."
+    ],
+    "challenge": {
+      "type": "select",
+      "prompt": "Năm Quang Trung qua đời là năm nào?",
+      "options": [
+        "1789",
+        "1792",
+        "1795",
+        "1801"
+      ],
+      "answer": "1792",
+      "hint": "Lấy mốc 1789 cộng thêm ba năm."
+    }
+  },
+  "letter-1777": {
+    "salutation": "Kính gửi người lần theo dấu vết cuộc lui quân,",
+    "paragraphs": [
+      "Năm 1777, lực lượng Tây Sơn tiến công Gia Định, khiến chính quyền chúa Nguyễn chịu tổn thất nặng nề. Trong biến động ấy, một nhân vật quan trọng đã thoát khỏi vòng vây, tiếp tục tập hợp lực lượng và nhiều lần tìm cách khôi phục thế lực.",
+      "Người này về sau thống nhất đất nước dưới triều Nguyễn, lấy niên hiệu Gia Long. Tên khai sinh thường được nhắc đến trong các ghi chép về cuộc đối đầu kéo dài với Tây Sơn."
+    ],
+    "challenge": {
+      "type": "text",
+      "prompt": "Hãy ghi tên nhân vật đã trốn thoát và tiếp tục cuộc đối đầu với Tây Sơn.",
+      "answer": "Nguyễn Ánh",
+      "hint": "Ông là vị vua mở đầu triều Nguyễn, niên hiệu Gia Long."
+    }
+  },
+  "letter-1778": {
+    "salutation": "Kính gửi người tra cứu niên hiệu triều Tây Sơn,",
+    "paragraphs": [
+      "Năm 1778, Nguyễn Nhạc lên ngôi Hoàng đế, đổi thành Đồ Bàn thành thành Hoàng Đế. Sự kiện cho thấy phong trào đã chuyển dần từ một cuộc khởi nghĩa thành một chính thể có tổ chức quyền lực riêng.",
+      "Niên hiệu của Nguyễn Nhạc được ghi ở đầu chiếu thư. Cần phân biệt với niên hiệu Quang Trung của Nguyễn Huệ và Cảnh Thịnh của người kế vị sau này. Trong bản sao, phần tên niên hiệu còn lại hai chữ đầu: “Thái Đ…”. "
+    ],
+    "challenge": {
+      "type": "fill",
+      "prompt": "Hoàn thành niên hiệu: Thái Đ____.",
+      "answer": "ức",
+      "hint": "Niên hiệu gồm hai tiếng, thường viết là Thái Đức."
+    }
+  },
+  "letter-1782": {
+    "salutation": "Kính gửi người giữ hải đồ cửa Cần Giờ,",
+    "paragraphs": [
+      "Tháng 4 năm 1782, thủy quân Tây Sơn tiến vào cửa Cần Giờ và giao chiến với lực lượng của Nguyễn Ánh tại một khu vực sông nước có nhiều nhánh giao nhau. Ghi chép gọi nơi này bằng một tên thuần Việt và một tên Hán-Việt gồm ba tiếng.",
+      "Trong bản đồ, tên thứ hai được ghi là Thất Kỳ Giang. Tên gọi dân gian của địa điểm bắt đầu bằng hai chữ “Ngã Bảy”."
+    ],
+    "challenge": {
+      "type": "select",
+      "prompt": "Tên địa điểm nào khớp với tên gọi Thất Kỳ Giang?",
+      "options": [
+        "Ngã Bảy",
+        "Rạch Gầm – Xoài Mút",
+        "Thị Nại",
+        "Cần Giờ"
+      ],
+      "answer": "Ngã Bảy",
+      "hint": "Tên gọi thường dùng gồm hai tiếng, bắt đầu bằng 'Ngã'."
+    }
+  },
+  "letter-1783": {
+    "salutation": "Kính gửi người giữ nhật ký hải trình,",
+    "paragraphs": [
+      "Sau những thất bại ở Gia Định, Nguyễn Ánh nhiều lần phải rút lui bằng đường biển. Một ghi chép về năm 1783 nhắc đến hành trình qua hai địa danh đảo ở vùng biển phía Nam: trước hết là hòn đảo lớn thuộc vùng Hà Tiên, sau đó là đảo Côn Lôn.",
+      "Tên thứ nhất gồm hai tiếng, gắn với địa danh Phú Quốc ngày nay. Tên thứ hai là cách gọi xưa của quần đảo Côn Đảo. Bản sao đã mất tên riêng, chỉ còn lại hai dòng mô tả."
+    ],
+    "challenge": {
+      "type": "text",
+      "prompt": "Ghi tên hai địa danh theo đúng thứ tự được nhắc trong thư.",
+      "answer": "Phú Quốc và Côn Lôn",
+      "accepted": [
+        "Phú Quốc, Côn Lôn",
+        "Phú Quốc và Côn Đảo"
+      ],
+      "hint": "Địa danh thứ nhất là Phú Quốc; tên lịch sử của địa danh thứ hai là Côn Lôn."
+    }
+  },
+  "letter-1787": {
+    "salutation": "Kính gửi người ghi chép biến động ở Bắc Hà,",
+    "paragraphs": [
+      "Sau khi Nguyễn Hữu Chỉnh bị đánh bại, tình hình Bắc Hà vẫn chưa yên. Cuối năm 1787, một viên tướng Tây Sơn được cử ra Bắc cùng Ngô Văn Sở để ổn định tình hình. Người này sau đó nắm quyền chỉ huy tại Bắc Hà và ngày càng có hành động vượt khỏi sự kiểm soát của triều đình.",
+      "Danh sách quân lệnh bị rách mất tên viên tướng. Phần còn lại ghi họ Vũ, tên đệm Văn và tên Nhậm."
+    ],
+    "challenge": {
+      "type": "fill",
+      "prompt": "Hoàn thành tên viên tướng: Vũ Văn _____.",
+      "answer": "Nhậm",
+      "hint": "Tên đầy đủ gồm ba tiếng; tiếng cuối bắt đầu bằng chữ N."
+    }
+  },
+  "letter-1788": {
+    "salutation": "Kính gửi người lưu trữ lệnh chỉnh đốn Bắc Hà,",
+    "paragraphs": [
+      "Khi nhận tin viên tướng được giao quyền ở Bắc Hà có hành động vượt quá giới hạn, Nguyễn Huệ trực tiếp đem quân ra Thăng Long. Người ấy bị bắt và xử lý vào năm 1788; bộ máy cai quản sau đó được tổ chức lại.",
+      "Trong hồ sơ trước, tên viên tướng này xuất hiện cùng Ngô Văn Sở khi được cử ra Bắc. Cả hai bản ghi đều nhắc đến một người mang họ Vũ, tên đệm Văn và tên Nhậm."
+    ],
+    "challenge": {
+      "type": "select",
+      "prompt": "Ai là viên tướng bị Nguyễn Huệ xử lý trong sự kiện này?",
+      "options": [
+        "Vũ Văn Nhậm",
+        "Nguyễn Hữu Chỉnh",
+        "Trịnh Khải",
+        "Tôn Sĩ Nghị"
+      ],
+      "answer": "Vũ Văn Nhậm",
+      "hint": "Đối chiếu tên người được cử ra Bắc trong thư về biến động năm 1787."
+    }
+  },
+  "letter-1788-king": {
+    "salutation": "Kính gửi người giữ bản sao chiếu lên ngôi,",
+    "paragraphs": [
+      "Cuối năm 1788, tại núi Bân ở Phú Xuân, Nguyễn Huệ làm lễ tế trời đất và chính thức lên ngôi Hoàng đế. Việc lên ngôi diễn ra trong bối cảnh quân Thanh đã tiến vào Thăng Long, trước khi ông tổ chức cuộc tiến quân ra Bắc.",
+      "Tên niên hiệu mới được đặt theo danh hiệu mà Nguyễn Huệ gắn liền trong lịch sử. Bản sao bị mất dòng ghi niên hiệu, nhưng các thư từ chiến dịch mùa xuân năm sau đều gọi ông bằng danh xưng ấy."
+    ],
+    "challenge": {
+      "type": "text",
+      "prompt": "Nguyễn Huệ lấy niên hiệu nào khi lên ngôi cuối năm 1788?",
+      "answer": "Quang Trung",
+      "hint": "Đây là danh hiệu gắn với chiến thắng mùa xuân Kỷ Dậu."
+    }
+  },
+  "letter-1789-hahoi": {
+    "salutation": "Kính gửi người sắp xếp lại nhật ký chiến dịch,",
+    "paragraphs": [
+      "Ngày 28 tháng Giêng năm 1789, quân Tây Sơn tiến công đồn Hà Hồi và buộc quân phòng thủ đầu hàng. Hai ngày sau, các trận đánh lớn tại Ngọc Hồi và Đống Đa diễn ra, góp phần quyết định thắng lợi của chiến dịch.",
+      "Trong bản lịch trình, dòng ghi về Hà Hồi nằm ở vị trí trước hai trận đánh được nhắc đến sau đó. Người sao chép bỏ trống một từ chỉ thứ tự thời gian."
+    ],
+    "challenge": {
+      "type": "select",
+      "prompt": "Điền từ còn thiếu: Trận Hà Hồi diễn ra _____ trận Ngọc Hồi – Đống Đa.",
+      "options": [
+        "Trước",
+        "Sau",
+        "Cùng ngày",
+        "Không liên quan"
+      ],
+      "answer": "Trước",
+      "hint": "Thư ghi ngày 28 tháng Giêng; hai trận tiếp theo diễn ra hai ngày sau."
+    }
+  },
+  "letter-1795": {
+    "salutation": "Kính gửi người lưu trữ biên bản triều chính,",
+    "paragraphs": [
+      "Năm 1795, triều đình Tây Sơn xảy ra biến động nội bộ liên quan đến một đại thần có ảnh hưởng lớn. Sự kiện gắn với Vũ Văn Dũng và việc xử lý phe cánh trong triều, làm gia tăng bất ổn trong bộ máy quyền lực.",
+      "Tên đại thần bị mất ở đầu biên bản. Phần cuối còn lưu chức vụ và ba tiếng trong tên: Bùi – Đắc – Tuyên."
+    ],
+    "challenge": {
+      "type": "fill",
+      "prompt": "Hoàn thành tên đại thần: Bùi Đắc _____.",
+      "answer": "Tuyên",
+      "hint": "Tên gồm ba tiếng; tiếng cuối bắt đầu bằng T."
+    }
+  },
+  "letter-1801": {
+    "salutation": "Kính gửi người giữ hải đồ vùng Quy Nhơn,",
+    "paragraphs": [
+      "Đầu năm 1801, thủy quân của Nguyễn Ánh tiến công lực lượng Tây Sơn tại một cửa biển gần Quy Nhơn. Khu vực này có đầm nước rộng, giữ vị trí quan trọng đối với hoạt động của thủy quân và việc tiếp tế cho thành trì trong vùng.",
+      "Bản hải đồ còn giữ tên địa danh ở phần chú giải: cửa biển và đầm cùng mang tên của một địa điểm nổi tiếng ở Bình Định. Dòng cuối chỉ còn bốn chữ đầu của tên gọi."
+    ],
+    "challenge": {
+      "type": "text",
+      "prompt": "Tên cửa biển và đầm nước diễn ra trận thủy chiến đầu năm 1801 là gì?",
+      "answer": "Thị Nại",
+      "hint": "Địa danh này nằm gần Quy Nhơn, Bình Định."
+    }
   }
+}
 
 };

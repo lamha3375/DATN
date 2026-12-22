@@ -515,7 +515,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         const body = paths[type] || paths.Unknown;
         const palette = getNodeColor(type);
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 72 72"><circle cx="36" cy="36" r="27" fill="${palette.background}" stroke="#ffffff" stroke-width="2.2"/><g transform="translate(4 4)" fill="none" stroke="#ffffff" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="29" fill="${palette.background}" stroke="${palette.border}" stroke-width="2.8"/><g transform="translate(4 4)" fill="none" stroke="#493726" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
         return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
@@ -538,23 +538,24 @@ document.addEventListener("DOMContentLoaded", () => {
         return {
             id,
             label: emphasized ? nodeLabel : "",
-            title: escapeHTML(name),
+            title: `${name} · ${LABELS[type] || "Thực thể"}`,
             group: type,
             shape: "image",
             image: getNodeIconData(type),
-            size: selected ? 30 : related ? 23 : 19,
+            size: selected ? 36 : related ? 29 : 25,
             color: {
                 background: emphasized ? color.background : "#e9e4db",
-                border: selected ? "#805a2b" : emphasized ? color.border : "#d5cdbf",
-                highlight: { background: color.background, border: "#805a2b" },
-                hover: { background: color.background, border: "#805a2b" }
+                border: selected ? "#684523" : emphasized ? color.border : "#b9ad9c",
+                highlight: { background: color.background, border: "#684523" },
+                hover: { background: color.background, border: "#684523" }
             },
-            borderWidth: selected ? 4 : related ? 2.5 : 1.5,
+            borderWidth: selected ? 4 : related ? 3 : 2,
             font: {
                 face: "Be Vietnam Pro",
-                size: selected ? 14 : 11,
-                color: emphasized ? "#35291f" : "#aaa194",
-                strokeWidth: 4,
+                size: selected ? 15 : 13,
+                color: emphasized ? "#30271f" : "#6f6253",
+                bold: selected,
+                strokeWidth: 3,
                 strokeColor: "#fffdf8"
             },
             hidden: !isNodeAllowed(node)
@@ -578,8 +579,8 @@ document.addEventListener("DOMContentLoaded", () => {
             title: escapeHTML(relationship),
             font: {
                 face: "Be Vietnam Pro",
-                size: 10,
-                color: "#80613e",
+                size: 11,
+                color: "#59452f",
                 background: "#fffdf8",
                 strokeWidth: 0,
                 align: "middle"
@@ -620,10 +621,26 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        const legendIcons = {
+            Person: "bi-person-fill",
+            Event: "bi-calendar-event-fill",
+            Location: "bi-geo-alt-fill",
+            Faction: "bi-flag-fill",
+            Policy: "bi-bank",
+            Document: "bi-file-earmark-text-fill",
+            Unit: "bi-shield-fill",
+            Tactics: "bi-diagram-2-fill",
+            Source: "bi-journal-bookmark-fill",
+            Unknown: "bi-circle-fill"
+        };
         container.innerHTML = items.map(type => {
             const palette = getNodeColor(type);
             const label = LABELS[type] || "Thực thể";
-            return `<span class="canvas-legend-item"><i class="canvas-legend-dot" style="background:${palette.background}"></i>${escapeHTML(label)}</span>`;
+            const icon = legendIcons[type] || "bi-circle-fill";
+            return `<span class="canvas-legend-item" title="${escapeHTML(label)}">
+                <i class="canvas-legend-icon bi ${icon}" style="--legend-color:${palette.border};--legend-bg:${palette.background}" aria-hidden="true"></i>
+                <span>${escapeHTML(label)}</span>
+            </span>`;
         }).join("");
     }
 
@@ -1203,6 +1220,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const params = new URLSearchParams(window.location.search);
+            const requestedNodeType = params.get("nodeType") || "Person";
             const requestedName = params.get("personName") || params.get("character") ||
                 params.get("person") || params.get("name") || "Nguyễn Huệ";
             const requestedNodeId = params.get("nodeId") || params.get("personId") ||
@@ -1218,7 +1236,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     (Array.isArray(detail?.nodes)
                         ? detail.nodes.find(item => normalizeId(item.id) === normalizeId(requestedNodeId))
                         : null);
-                if (!center) throw new Error("Không tìm thấy nhân vật theo mã định danh trên trang.");
+                if (!center) throw new Error("Không tìm thấy thực thể theo mã định danh trên trang.");
                 response = { results: [{
                     ...center,
                     node_id: center.id,
@@ -1228,21 +1246,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 response = await API.get("/api/graph/search", {
                     keyword: requestedName,
                     limit: CONFIG.SEARCH_LIMIT,
-                    entity_type: "Person"
+                    entity_type: requestedNodeType
                 });
             }
             const results = Array.isArray(response?.results) ? response.results : [];
             const normalizedQuery = requestedName.toLocaleLowerCase("vi");
-            const root = results.find(item => {
-                const labels = Array.isArray(item.labels) ? item.labels : [item.labels];
-                const name = String(item.name || item.properties?.name || item.properties?.full_name || "").toLocaleLowerCase("vi");
-                return labels.includes("Person") && name === normalizedQuery;
-            }) || results.find(item => {
-                const labels = Array.isArray(item.labels) ? item.labels : [item.labels];
-                return labels.includes("Person");
-            });
+            const root = requestedNodeId
+                ? results[0]
+                : (results.find(item => {
+                    const labels = Array.isArray(item.labels) ? item.labels : [item.labels];
+                    const name = String(item.name || item.properties?.name || item.properties?.full_name || "").toLocaleLowerCase("vi");
+                    return labels.includes(requestedNodeType) && name === normalizedQuery;
+                }) || results.find(item => {
+                    const labels = Array.isArray(item.labels) ? item.labels : [item.labels];
+                    return labels.includes(requestedNodeType);
+                }));
 
-            if (!root) throw new Error(`Không tìm thấy nhân vật "${requestedName}" trong dữ liệu.`);
+            if (!root) throw new Error(`Không tìm thấy thực thể "${requestedName}" trong dữ liệu.`);
 
             if (!state.network) initializeNetwork();
             state.nodeMap.clear(); state.edgeMap.clear();

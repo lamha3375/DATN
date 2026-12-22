@@ -1,5 +1,5 @@
-﻿Mã văn kiện (ID),Tên văn kiện / Tấu biểu,Tác giả / Ngự soạn,Năm ban hành,Thể loại,Nội dung văn kiện
-DOC_001,Chiếu cầu hiền,Ngô Thì Nhậm (thay mặt vua Quang Trung),1788,Văn kiện chính trị,Chiếu dâng lên sĩ phu Bắc Hà kêu gọi người có tài có đức ra giúp nước kiến thiết xã hội.
-DOC_002,Lời dụ duyệt binh ở Nghệ An,Quang Trung Nguyễn Huệ,1788,Hịch văn quân sự,Tuyên ngôn hào hùng đọc trước 10 vạn quân sĩ tại Nghệ An khẳng định chủ quyền dân tộc và quyết tâm đánh đuổi quân xâm lược Mãn Thanh.
-DOC_003,Biểu văn bang giao dâng Càn Long,Ngô Thì Nhậm / Phan Huy Ích,1789,Văn kiện ngoại giao,"Tập biểu văn ngoại giao mềm dẻo nhưng kiên quyết, buộc vua Càn Long bãi binh và công nhận Quang Trung làm An Nam Quốc Vương."
-DOC_004,Chiếu lập Viện Sùng Chính,Quang Trung Nguyễn Huệ,1791,Văn kiện giáo dục,Chiếu ban cho La Sơn phu tử Nguyễn Thiếp giao quyền viện trưởng dịch thuật kinh thư Hán Nôm.
+﻿document_id,title,author,year,category,description,source_ids,verification_status
+DOC_001,Chiếu Cầu Hiền,Ngô Thì Nhậm (thừa lệnh Quang Trung),1788,Văn kiện chính trị,"Bài chiếu cầu hiền tài nổi tiếng kêu gọi cựu thần nhà Lê và sĩ phu Bắc Hà ra gánh vác việc nước, xóa bỏ định kiến phe phái.",,NEEDS_SOURCE_REVIEW
+DOC_002,Lời Dụ Duyệt Binh ở Nghệ An,Quang Trung Nguyễn Huệ,1788,Văn kiện quân sự / Tuyên ngôn,"Hịch dụ hào hùng đọc trước 10 vạn quân tại Nghệ An trước khi tiến ra Bắc đại phá quân Thanh, khẳng định chủ quyền dân tộc và quyết tâm đánh giặc.",,NEEDS_SOURCE_REVIEW
+DOC_003,Biểu văn Ngoại giao dâng vua Càn Long,Ngô Thì Nhậm / Phan Huy Ích,1789,Văn kiện ngoại giao,"Hệ thống biểu văn mềm mỏng nhưng kiên quyết, giải thích lý do đánh quân Thanh và đề nghị nhà Thanh công nhận chính thống, trao sắc phong An Nam Quốc Vương.",,NEEDS_SOURCE_REVIEW
+DOC_004,Chiếu Lập Viện Sùng Chính,Quang Trung Nguyễn Huệ,1791,Văn kiện văn hóa,Chiếu ban cho La Sơn phu tử Nguyễn Thiếp lập Viện Sùng Chính tại núi Bút Sơn (Nghệ An) để dịch kinh sách sang chữ Nôm và chấn hưng quốc học.,,NEEDS_SOURCE_REVIEW

@@ -1,23 +1,45 @@
-﻿Mã địa danh (ID),Tên địa danh chuẩn,Tên lịch sử / Cổ sử,Địa danh ngày nay,Vùng miền,Bối cảnh lịch sử
-LOC_001,Thăng Long,Đông Đô; Tràng An; Kinh thành Thăng Long,Thủ đô Hà Nội,Bắc Hà,"Kinh đô ngàn năm của Đại Việt, trung tâm chính trị triều Lê - Trịnh, được Tây Sơn giải phóng 1786 và 1789."
-LOC_002,Phú Xuân,Thành Phú Xuân; Thuận Hóa,"Thành phố Huế, tỉnh Thừa Thiên Huế",Trung Bộ,"Thủ phủ chúa Nguyễn ở Đàng Trong, sau trở thành kinh đô của triều đại Tây Sơn dưới thời vua Quang Trung."
-LOC_003,Quy Nhơn,Thành Quy Nhơn; Chà Bàn; Đồ Bàn,"Thị xã An Nhơn & TP. Quy Nhơn, tỉnh Bình Định",Trung Bộ,"Đại bản doanh ban đầu của ba anh em Tây Sơn, nơi Nguyễn Nhạc xưng Hoàng đế (Thái Đức)."
-LOC_004,Gia Định,Bến Nghé; Thành Gia Định; Sài Gòn,Thành phố Hồ Chí Minh,Nam Bộ,"Trung tâm kinh tế - quân sự Nam Bộ, nơi diễn ra các cuộc giằng co quyết liệt giữa Tây Sơn và Nguyễn Ánh."
-LOC_005,Tây Sơn Thượng đạo,Căn cứ An Khê,"Thị xã An Khê, tỉnh Gia Lai",Tây Nguyên,Căn cứ khởi nguyên của phong trào khởi nghĩa Tây Sơn năm 1771.
-LOC_006,Vị Hoàng,Đồn Vị Hoàng; Trấn Sơn Nam,"Thành phố Nam Định, tỉnh Nam Định",Bắc Bộ,Kho lương lớn của chúa Trịnh bị Nguyễn Huệ và Nguyễn Hữu Chỉnh đánh chiếm tháng 6/1786.
-LOC_007,Cửa Luộc,Sông Luộc; Tuyến phòng thủ Sơn Nam,Khúc sông Luộc giáp ranh Hưng Yên - Thái Bình,Bắc Bộ,Nơi Nguyễn Huệ dùng mưu rơm dấp nước nhử quân Trịnh của Đinh Tích Nhưỡng bắn hết thuốc đạn (1786).
-LOC_008,Đồn Ngọc Hồi,Cứ điểm Ngọc Hồi,"Xã Ngọc Hồi, huyện Thanh Trì, Hà Nội",Bắc Bộ,Cứ điểm kiên cố nhất của quân Thanh bị vua Quang Trung san phẳng rạng sáng mồng 5 Tết Kỷ Dậu (1789).
-LOC_009,Gò Đống Đa,Đồn Khương Thượng; Loạn Sầm Nghi Đống,"Phường Quang Trung, quận Đống Đa, Hà Nội",Bắc Bộ,"Nơi Đô đốc Long đánh úp tiêu diệt đồn Khương Thượng, buộc Sầm Nghi Đống thắt cổ tự sát (1789)."
-LOC_010,Đồn Hà Hồi,Cứ điểm Hà Hồi,"Xã Hà Hồi, huyện Thường Tín, Hà Nội",Bắc Bộ,Đồn quân Thanh bị vua Quang Trung bí mật bao vây và thu phục không tốn một mũi tên đêm mồng 3 Tết (1789).
-LOC_011,Tam Điệp - Biện Sơn,Phòng tuyến Tam Điệp,Thành phố Tam Điệp (Ninh Bình) & Biện Sơn (Thanh Hóa),Trung Bộ,Phòng tuyến liên hoàn thủy bộ do Ngô Thì Nhậm dâng kế rút quân bảo toàn lực lượng đón vua Quang Trung ra.
-LOC_012,Rạch Gầm - Xoài Mút,Khúc sông Rạch Gầm - Xoài Mút,"Huyện Châu Thành, tỉnh Tiền Giang",Nam Bộ,Nơi Nguyễn Huệ đại phá 5 vạn quân thủy bộ Xiêm La đêm 19 rạng 20 tháng 1 năm 1785.
-LOC_013,Đầm Thị Nại,Cửa biển Thị Nại; Hải môn Thị Nại,"Thành phố Quy Nhơn, tỉnh Bình Định",Trung Bộ,Trận đại thủy chiến ác liệt nhất năm 1801 giữa hạm đội Tây Sơn và thủy quân Lê Văn Duyệt.
-LOC_014,Đèo Hải Vân,Ải Hải Vân,Ranh giới Thừa Thiên Huế và Đà Nẵng,Trung Bộ,Ải hiểm yếu quân Tây Sơn vượt qua năm 1786 để đánh chiếm thành Phú Xuân.
-LOC_015,Cẩm Sa,Trận Cẩm Sa,"Xã Hòa Tiến, huyện Hòa Vang, Đà Nẵng",Trung Bộ,Trận chạm trán lịch sử giữa quân Tây Sơn (Nguyễn Nhạc) và quân Trịnh (Hoàng Ngũ Phúc) năm 1775.
-LOC_016,Sông Gianh,Linh Giang; Ranh giới Đàng Trong - Đàng Ngoài,Tỉnh Quảng Bình,Trung Bộ,Ranh giới phân chia lịch sử gần 200 năm giữa chúa Trịnh và chúa Nguyễn.
-LOC_017,Phượng Hoàng Trung Đô,Kinh đô Phượng Hoàng,"Khối 3, phường Trung Đô, TP. Vinh, Nghệ An",Trung Bộ,Dự án kinh đô dự định của vua Quang Trung được xây dựng từ năm 1788.
-LOC_018,Đầm Mực,Trận Đầm Mực,"Xã Vĩnh Quỳnh, huyện Thanh Trì, Hà Nội",Bắc Bộ,Nơi voi chiến Đô đốc Bảo mai phục tiêu diệt hàng vạn tàn quân Thanh tháo chạy từ Ngọc Hồi (1789).
-LOC_019,Bến Ngã Bảy,Thất Kỳ Giang,"Huyện Cần Giờ, TP. Hồ Chí Minh",Nam Bộ,Nơi Nguyễn Huệ đánh tan thủy quân Nguyễn Ánh và đánh chìm tàu chiến Mạn Hòe năm 1782.
-LOC_020,Bến Thúy Ái,Bến sông Thúy Ái,"Quận Long Biên, Hà Nội",Bắc Bộ,Nơi Nguyễn Huệ đánh úp tiêu diệt đội thủy quân Tứ thị của quân Trịnh ngày 26/6/1786.
-LOC_021,Yên Kinh - Nhiệt Hà,Bắc Kinh - Sơn Hải Quan,"Bắc Kinh và Thừa Đức, Trung Quốc",Ngoại quốc,Nơi sứ bộ Giả vương Phạm Công Trị sang triều kiến Hoàng đế Càn Long năm 1790.
-LOC_022,Trấn Giang / Vọng C閣,Bangkok; Xiêm La,"Thủ đô Bangkok, Thái Lan",Ngoại quốc,"Đại bản doanh của chúa Xiêm Rama I, nơi Nguyễn Ánh sống lưu vong cầu viện năm 1784."
+﻿location_id,name,historical_name,modern_name,region,historical_context,source_ids,verification_status
+LOC_001,Thăng Long,Đông Đô; Tràng An; Kinh thành Thăng Long,Thủ đô Hà Nội,Bắc Hà,"Kinh đô ngàn năm của Đại Việt, trung tâm chính trị triều Lê - Trịnh, được Tây Sơn giải phóng 1786 và 1789.",SRC_001; SRC_003; SRC_004; SRC_006; SRC_009; SRC_035; SRC_042,HAS_CITED_RELATION_SOURCE
+LOC_002,Phú Xuân,Thuận Hóa; Thành Phú Xuân,"Thành phố Huế, tỉnh Thừa Thiên Huế",Trung Bộ,"Kinh đô chúa Nguyễn, Tây Sơn giải phóng 1786 và chọn làm kinh đô triều vua Quang Trung.",SRC_003; SRC_004; SRC_040; SRC_041,HAS_CITED_RELATION_SOURCE
+LOC_003,Quy Nhơn,Phủ Quy Nhơn; Thành Quy Nhơn,"Thành phố Quy Nhơn, tỉnh Bình Định",Nam Trung Bộ,Địa bàn trung tâm của phủ Quy Nhơn; cần phân biệt với thành Đồ Bàn/Hoàng Đế nằm tại khu vực An Nhơn ngày nay.,SRC_001; SRC_003; SRC_004; SRC_009; SRC_036; SRC_041,HAS_CITED_RELATION_SOURCE
+LOC_004,Gia Định,Sài Gòn; Bến Nghé; Thành Phiên An,Thành phố Hồ Chí Minh,Nam Bộ,"Trung tâm kinh tế quân sự Nam Bộ, địa bàn giao tranh ác liệt giữa Tây Sơn và chúa Nguyễn.",SRC_001; SRC_003; SRC_008; SRC_031; SRC_036; SRC_038; SRC_039,HAS_CITED_RELATION_SOURCE
+LOC_005,Tây Sơn Thượng đạo,Căn cứ An Khê,"Thị xã An Khê, tỉnh Gia Lai",Tây Nguyên,Căn cứ đầu tiên nơi ba anh em Tây Sơn dấy binh khởi nghĩa năm 1771.,SRC_004,HAS_CITED_RELATION_SOURCE
+LOC_006,Vị Hoàng,Phố Hiến - Vị Hoàng; Đồn Vị Hoàng,"Thành phố Nam Định, tỉnh Nam Định",Bắc Hà,"Kho lương quân sự lớn nhất của chúa Trịnh ở Đàng Ngoài, bị Nguyễn Hữu Chỉnh đánh chiếm năm 1786.",SRC_004,HAS_CITED_RELATION_SOURCE
+LOC_007,Cửa Luộc,Khúc sông Luộc,"Sông Luộc, tỉnh Hưng Yên / Thái Bình",Bắc Hà,Nơi Nguyễn Huệ dùng mưu bù nhìn rơm nhử thủy quân Đinh Tích Nhưỡng bắn hết đạn năm 1786.,SRC_004,HAS_CITED_RELATION_SOURCE
+LOC_008,Đồn Ngọc Hồi,Cứ điểm Ngọc Hồi,"Xã Ngọc Hồi, huyện Thanh Trì, Hà Nội",Bắc Hà,"Cứ điểm phòng ngự kiên cố nhất của 29 vạn quân Thanh, bị voi chiến Tây Sơn đập tan sáng mồng 5 Tết 1789.",SRC_004,HAS_CITED_RELATION_SOURCE
+LOC_009,Gò Đống Đa,Đồn Khương Thượng,"Quận Đống Đa, Hà Nội",Bắc Hà,Nơi Đô đốc Long đánh úp khiến Thái thú Sầm Nghi Đống thắt cổ tự tử sáng mồng 5 Tết Kỷ Dậu (1789).,SRC_004,HAS_CITED_RELATION_SOURCE
+LOC_010,Đồn Hà Hồi,Cứ điểm Hà Hồi,"Huyện Thường Tín, Hà Nội",Bắc Hà,Nơi quân Tây Sơn vây chặt bắc loa gọi hàng đêm mồng 3 Tết Kỷ Dậu (1789) không tốn một mũi tên.,,NEEDS_SOURCE_REVIEW
+LOC_011,Tam Điệp - Biện Sơn,Đèo Ba Dội - Biện Sơn,Ranh giới Ninh Bình - Thanh Hóa,Trung Bộ,Phòng tuyến liên hoàn thủy bộ do Ngô Thì Nhậm dâng kế lui quân bảo toàn lực lượng năm 1788.,SRC_009; SRC_035; SRC_042,HAS_CITED_RELATION_SOURCE
+LOC_012,Rạch Gầm - Xoài Mút,Khúc sông Rạch Gầm - Xoài Mút,"Huyện Châu Thành, tỉnh Tiền Giang",Nam Bộ,Nơi Nguyễn Huệ gài bẫy phục kích đập tan 5 vạn quân thủy bộ Xiêm La đêm 19 rạng 20/01/1785.,,NEEDS_SOURCE_REVIEW
+LOC_013,Đầm Thị Nại,Cửa biển Thị Nại; Hải môn Thị Nại,"Thành phố Quy Nhơn, tỉnh Bình Định",Nam Trung Bộ,Nơi diễn ra trận đại thủy chiến ác liệt nhất lịch sử giữa thủy quân Nguyễn Ánh và Tây Sơn năm 1801.,,NEEDS_SOURCE_REVIEW
+LOC_014,Đèo Hải Vân,Ải Hải Vân,Ranh giới Thừa Thiên Huế - Đà Nẵng,Trung Bộ,Cửa ải chiến lược quân sự ranh giới Thuận Hóa và Quảng Nam.,,NEEDS_SOURCE_REVIEW
+LOC_015,Làng Cẩm Sa,Cẩm Sa chiến trường,"Huyện Hòa Vang, thành phố Đà Nẵng",Trung Bộ,Nơi diễn ra trận đánh lớn giữa quân Trịnh (Hoàng Ngũ Phúc) và quân Tây Sơn (Nguyễn Nhạc) năm 1775.,,NEEDS_SOURCE_REVIEW
+LOC_016,Sông Gianh,Linh Giang,Tỉnh Quảng Bình,Trung Bộ,Ranh giới phân chia lịch sử Đàng Trong - Đàng Ngoài suốt 200 năm.,,NEEDS_SOURCE_REVIEW
+LOC_017,Phượng Hoàng Trung Đô,Trung Đô Nghệ An,"Thành phố Vinh, tỉnh Nghệ An",Trung Bộ,Kinh đô dự định được vua Quang Trung chỉ định xây dựng ở chân núi Dũng Quyết.,,NEEDS_SOURCE_REVIEW
+LOC_018,Đầm Mực,Quỳnh Đô,"Huyện Thanh Trì, Hà Nội",Bắc Hà,Nơi voi trận Đô đốc Bảo mai phục dồn dập tiêu diệt hàng vạn tàn quân Thanh tháo chạy từ Ngọc Hồi.,,NEEDS_SOURCE_REVIEW
+LOC_019,Thất Kỳ Giang,Sông Ngã Bảy,"Huyện Nhà Bè, Thành phố Hồ Chí Minh",Nam Bộ,"Nơi diễn ra trận thủy chiến năm 1782, Nguyễn Huệ bắn cháy tàu chiến Manuel Bồ Đào Nha.",,NEEDS_SOURCE_REVIEW
+LOC_020,Bến Thúy Ái,Thúy Ái bến sông,"Quận Hai Bà Trưng, Hà Nội",Bắc Hà,Nơi thủy quân Tây Sơn cập bến đánh úp tiêu diệt đội Tứ thị thủy chúa Trịnh rạng sáng 26/6/1786.,SRC_004,HAS_CITED_RELATION_SOURCE
+LOC_021,Yên Kinh - Nhiệt Hà,Bắc Kinh - Nhiệt Hà (Trung Quốc),"Bắc Kinh và Thừa Đức, Trung Quốc",Ngoại quốc,Kinh đô Mãn Thanh nơi Sứ bộ Giả vương Phạm Công Trị dâng biểu triều cận Càn Long năm 1790.,SRC_004,HAS_CITED_RELATION_SOURCE
+LOC_022,Xiêm La,Vương quốc Xiêm; Băng Cốc,Thái Lan,Ngoại quốc,Nơi Nguyễn Ánh bôn tẩu sang cầu viện quân sự năm 1784.,,NEEDS_SOURCE_REVIEW
+LOC_023,Kiên Thành (Tây Sơn Hạ đạo),Đồn Kiên Thành; ấp Tây Sơn,"Khu vực huyện Tây Sơn, tỉnh Bình Định",Nam Trung Bộ,Địa danh gắn với quê quán và căn cứ của gia đình ba anh em Tây Sơn. Không đồng nhất với Cửa Luộc (LOC_007). Mức độ chính xác đến cấp làng cần đối chiếu theo từng nhân vật và nguồn.,,NEEDS_SOURCE_REVIEW
+LOC_024,Thành Hoàng Đế (Đồ Bàn),Thành Đồ Bàn; Hoàng Đế thành,"Khu vực An Nhơn, tỉnh Bình Định",Nam Trung Bộ,"Thành Đồ Bàn được Nguyễn Nhạc tu sửa, chọn làm trung tâm chính trị; năm 1778 đổi tên thành Hoàng Đế. Phân biệt với địa danh đô thị Quy Nhơn hiện nay.",,NEEDS_SOURCE_REVIEW
+LOC_025,Vĩnh Dinh (Nghệ An),Vĩnh Dinh,Khu vực Nghệ An (vị trí hành chính lịch sử cần đối chiếu),Bắc Trung Bộ,Địa điểm được nghiên cứu của Tạp chí Hán Nôm ghi là nơi Hoàng Ngũ Phúc mất trên thuyền ngày 17 tháng Giêng năm Bính Thân (06/03/1776).,SRC_034,HAS_CITED_RELATION_SOURCE
+LOC_026,Bình Thuận,Phan Rí; Phan Rang (các địa bàn lịch sử liên quan),Tỉnh Bình Thuận và khu vực lân cận theo địa giới hiện nay,Nam Trung Bộ,Địa bàn tranh chấp trong các đợt tiến công giữa lực lượng Nguyễn Ánh và Tây Sơn giai đoạn cuối thế kỷ XVIII.,,NEEDS_SOURCE_REVIEW
+LOC_027,Vạn Tượng (Viêng Chăn),Vạn Tượng; Viêng Chăn,"Viêng Chăn, Lào",Lào,Trung tâm chính trị của Vạn Tượng; có liên quan đến hoạt động quân sự và ngoại giao Tây Sơn với các thế lực Lào và Xiêm đầu thập niên 1790.,,NEEDS_SOURCE_REVIEW
+LOC_028,Phú Quốc,Đảo Phú Quốc,"Thành phố Phú Quốc, tỉnh Kiên Giang",Nam Bộ,Địa điểm Nguyễn Ánh từng lánh nạn sau các đợt tiến công của Tây Sơn đầu thập niên 1780.,,NEEDS_SOURCE_REVIEW
+LOC_029,Hà Tiên,Trấn Hà Tiên,"Thành phố Hà Tiên, tỉnh Kiên Giang",Nam Bộ,"Địa bàn ven biển Tây Nam Bộ, có liên hệ với các mạng lưới quyền lực và giao thương khu vực.",,NEEDS_SOURCE_REVIEW
+LOC_030,Cần Giờ,Cần Giờ; cửa biển vùng Gia Định,"Huyện Cần Giờ, Thành phố Hồ Chí Minh",Nam Bộ,Khu vực cửa biển gắn với các hoạt động thủy quân và giao thông đường biển ở Gia Định.,,NEEDS_SOURCE_REVIEW
+LOC_031,Hội An,Faifo; phố Hội An,"Thành phố Hội An, tỉnh Quảng Nam",Trung Bộ,"Đô thị thương mại ven biển có cộng đồng thương nhân Việt, Hoa và mạng lưới giao thương khu vực.",,NEEDS_SOURCE_REVIEW
+LOC_032,Lạng Sơn,Trấn Lạng Sơn; ải Nam Quan (khu vực biên giới),Tỉnh Lạng Sơn,Bắc Bộ,"Địa bàn biên giới phía Bắc, liên quan đến tuyến bang giao và giao thông với nhà Thanh.",,NEEDS_SOURCE_REVIEW
+LOC_033,Phú Yên,Phủ Phú Yên,Tỉnh Phú Yên,Nam Trung Bộ,Địa bàn chiến sự quan trọng trong các đợt giao tranh giữa Tây Sơn và lực lượng chúa Nguyễn.,,NEEDS_SOURCE_REVIEW
+LOC_034,Mục Sơn,Mục Sơn,"Khu vực Mục Sơn, Thanh Hóa",Bắc Trung Bộ,Địa danh được nêu trong tên trận BAT_010; vị trí/định danh chi tiết cần đối chiếu bản đồ và nguồn.,,NEEDS_SOURCE_REVIEW
+LOC_035,Ba Dội,Ba Dội,"Khu vực Ba Dội, Ninh Bình",Bắc Bộ,Địa danh được nêu trong tên trận BAT_010; vị trí/định danh chi tiết cần đối chiếu bản đồ và nguồn.,,NEEDS_SOURCE_REVIEW
+LOC_036,Gián Khẩu,Gián Khẩu,Ninh Bình,Bắc Bộ,Địa danh được nêu trong tên trận BAT_011; cần xác minh ranh giới và vị trí lịch sử.,,NEEDS_SOURCE_REVIEW
+LOC_037,Phú Xuyên,Phú Xuyên,Hà Nội,Bắc Bộ,Địa danh được nêu trong tên trận BAT_011; cần xác minh ranh giới và vị trí lịch sử.,,NEEDS_SOURCE_REVIEW
+LOC_038,Kho Mỹ Thị (chưa định vị),Kho Mỹ Thị,Chưa xác định,Chưa xác định,Địa danh được nêu trong Event_Sources khi ghi chép trận Mỹ Thị; vị trí hiện đại chưa được xác định từ tư liệu trong workbook. Không gán tọa độ hoặc địa giới hiện nay khi chưa có căn cứ.,,NEEDS_SOURCE_REVIEW
+LOC_039,Cửa Đại An,,,,Địa danh được ghi trong Nodes_Battle; tư liệu hiện có chưa đủ để xác định chắc chắn vị trí lịch sử và địa giới hiện đại. Không suy diễn tọa độ hoặc địa danh hành chính.,,NEEDS_SOURCE_REVIEW
+LOC_040,Kho lương Vị Hoàng,,,,Địa danh được ghi trong Nodes_Battle; tư liệu hiện có chưa đủ để xác định chắc chắn vị trí lịch sử và địa giới hiện đại. Không suy diễn tọa độ hoặc địa danh hành chính.,,NEEDS_SOURCE_REVIEW
+LOC_041,Bến Nam Dư,,,,Địa danh được ghi trong Nodes_Battle; tư liệu hiện có chưa đủ để xác định chắc chắn vị trí lịch sử và địa giới hiện đại. Không suy diễn tọa độ hoặc địa danh hành chính.,,NEEDS_SOURCE_REVIEW
+LOC_042,Thủy Ái,,,,Địa danh được ghi trong Nodes_Battle; tư liệu hiện có chưa đủ để xác định chắc chắn vị trí lịch sử và địa giới hiện đại. Không suy diễn tọa độ hoặc địa danh hành chính.,,NEEDS_SOURCE_REVIEW
+LOC_043,Hồ Vạn Xuân,,,,Địa danh được ghi trong Nodes_Battle; tư liệu hiện có chưa đủ để xác định chắc chắn vị trí lịch sử và địa giới hiện đại. Không suy diễn tọa độ hoặc địa danh hành chính.,,NEEDS_SOURCE_REVIEW
+LOC_044,Bến Tây Luông,,,,Địa danh được ghi trong Nodes_Battle; tư liệu hiện có chưa đủ để xác định chắc chắn vị trí lịch sử và địa giới hiện đại. Không suy diễn tọa độ hoặc địa danh hành chính.,,NEEDS_SOURCE_REVIEW
