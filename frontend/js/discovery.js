@@ -416,33 +416,44 @@ document.addEventListener("DOMContentLoaded", () => {
   function openJournalProfile(key){if(!JOURNAL_VIEWPOINTS[key])return;journalProfile=key;$("journalCover").hidden=true;$("journalBookExperience").hidden=false;$("journalBookTitle").textContent=JOURNAL_VIEWPOINTS[key].label.toLocaleUpperCase("vi");$("journalSearch").value="";renderJournalList();const current=state.events.find(e=>eventId(e)===state.selectedEventId)||state.events[0];if(current)selectJournalEvent(eventId(current),false);}
   function closeJournalToCover(){$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
 
+  function getChallengeStats() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("tay-son-su-ky.relationship-challenge.v1") || "{}");
+      return {
+        roundsCompleted: Math.max(0, Number(saved.roundsCompleted) || 0),
+        relationsCompleted: Math.max(0, Number(saved.relationsCompleted) || 0)
+      };
+    } catch {
+      return { roundsCompleted: 0, relationsCompleted: 0 };
+    }
+  }
+
   function renderAchievements() {
     const missionCount = (state.progress.lettersCompleted || []).length;
-    const visitedCount = state.progress.visited.length;
+    const visitedCount = state.progress.visited.filter(id =>
+      state.events.some(item => eventId(item) === id)
+    ).length;
+    const challengeStats = getChallengeStats();
+    const archiveComplete = state.availableMissions.length > 0 && missionCount >= state.availableMissions.length;
     const achievements = [
-      {
-        title: "Người tìm về cội nguồn",
-        description: "Giải mã phong thư đầu tiên trong Hộp thư bí ẩn.",
-        unlocked: missionCount >= 1
-      },
-      {
-        title: "Người giải mã sử liệu",
-        description: "Giải mã toàn bộ phong thư hiện có trong kho lưu trữ.",
-        unlocked: state.availableMissions.length > 0 && missionCount >= state.availableMissions.length
-      },
-      {
-        title: "Người theo dấu thời gian",
-        description: "Đọc và ghi nhận ít nhất năm dấu mốc lịch sử.",
-        unlocked: visitedCount >= 5
-      }
+      { title: "Dấu chân đầu tiên", description: "Ghi nhận dấu mốc lịch sử đầu tiên trong Nhật ký xuyên thời gian.", unlocked: visitedCount >= 1 },
+      { title: "Người theo dấu thời gian", description: "Đọc và ghi nhận ít nhất 5 dấu mốc lịch sử.", unlocked: visitedCount >= 5 },
+      { title: "Nhà khảo cứu", description: "Ghi nhận ít nhất 10 dấu mốc lịch sử.", unlocked: visitedCount >= 10 },
+      { title: "Người lưu giữ sử liệu", description: "Ghi nhận ít nhất 20 dấu mốc lịch sử.", unlocked: visitedCount >= 20 },
+      { title: "Người tìm về cội nguồn", description: "Giải mã phong thư đầu tiên trong Hộp thư bí ẩn.", unlocked: missionCount >= 1 },
+      { title: "Người giải mã sử liệu", description: "Giải mã toàn bộ phong thư hiện có trong kho lưu trữ.", unlocked: archiveComplete },
+      { title: "Nối mạch lịch sử", description: "Hoàn thành lượt thử thách mạng lưới đầu tiên.", unlocked: challengeStats.roundsCompleted >= 1 },
+      { title: "Người kết nối", description: "Hoàn thành 3 lượt thử thách mạng lưới.", unlocked: challengeStats.roundsCompleted >= 3 },
+      { title: "Bậc thầy mạng lưới", description: "Hoàn thành 10 lượt thử thách mạng lưới.", unlocked: challengeStats.roundsCompleted >= 10 },
+      { title: "Mạch liên hệ vững vàng", description: "Hoàn thiện tổng cộng 50 mối quan hệ trong các lượt chơi.", unlocked: challengeStats.relationsCompleted >= 50 }
     ];
 
     $("achievementList").innerHTML = achievements.map(item => `
-      <div class="achievement-item ${item.unlocked ? "" : "locked"}">
+      <article class="achievement-item ${item.unlocked ? "unlocked" : "locked"}">
+        <span class="achievement-status">${item.unlocked ? "ĐÃ MỞ KHÓA" : "CHƯA MỞ KHÓA"}</span>
         <strong>${escapeHTML(item.title)}</strong>
         <p>${escapeHTML(item.description)}</p>
-        <p>${item.unlocked ? "Đã đạt được" : "Chưa đạt được"}</p>
-      </div>`).join("");
+      </article>`).join("");
   }
 
   function updateProgressViews() {
@@ -471,6 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".discovery-tab").forEach(tab => {
     tab.addEventListener("click", () => {
+      if (tab.tagName === "A") return;
       document.querySelectorAll(".discovery-tab").forEach(item => {
         const active = item === tab;
         item.classList.toggle("active", active);
@@ -507,17 +519,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("journalSearch").addEventListener("input", renderJournalList);
   $("journalTypeFilter")?.addEventListener("change", renderJournalList);
 
-  $("resetProgress").addEventListener("click", () => {
-    if (!window.confirm("Bạn có chắc muốn xóa toàn bộ tiến độ đã lưu trên trình duyệt này?")) return;
-    state.progress = { missions: [], visited: [], caseStage: 0, lettersCompleted: [], pendingLetter: "" };
-    try { localStorage.removeItem(STORAGE_KEY); } catch (error) {
-      console.warn("[Discovery] Không thể xóa tiến độ:", error);
-    }
-    renderMissions();
-    renderJournalList();
-    if (state.selectedEventId) selectJournalEvent(state.selectedEventId);
-    updateProgressViews();
-  });
+
 
   const requestedTab = new URLSearchParams(window.location.search).get("tab");
   const requestedTabMap = {
