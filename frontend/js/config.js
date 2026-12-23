@@ -9,7 +9,7 @@
     window.API_BASE_URL_OVERRIDE ||
     metaValue ||
     "http://127.0.0.1:8000"
-  ).trim().replace(/\\/+$/, "");
+  ).trim().replace(/\/+$/, "");
 
   window.APP_CONFIG = {
     ...existing,
