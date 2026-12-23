@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     NEO4J_PASSWORD: str
     NEO4J_DATABASE: str = "datn"
 
+    # Persistent storage (relative paths are resolved from backend/).
+    CHROMA_PERSIST_DIRECTORY: str = "data/chroma"
+
+    # Comma-separated frontend origins; empty uses local development defaults.
+    CORS_ALLOWED_ORIGINS: str = ""
+
     # Gemini
     GEMINI_API_KEY: str
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
