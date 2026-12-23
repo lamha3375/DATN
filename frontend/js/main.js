@@ -156,18 +156,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadHomepageData() {
     if (!window.ApiClient) return;
-    const [eventsResult, charactersResult] = await Promise.allSettled([
+    const [timelineResult, eventsFallback, charactersResult] = await Promise.allSettled([
       window.ApiClient.get("/api/timeline/", { limit: 500 }),
+      window.ApiClient.get("/api/events/", { skip: 0, limit: 100 }),
       window.ApiClient.get("/api/characters/", { skip: 0, limit: 30 })
     ]);
 
-    if (eventsResult.status === "fulfilled") {
-      state.events = collection(eventsResult.value).filter(item => eventId(item))
+    const timelineEvents = timelineResult.status === "fulfilled"
+      ? collection(timelineResult.value)
+      : [];
+    const fallbackEvents = eventsFallback.status === "fulfilled"
+      ? collection(eventsFallback.value)
+      : [];
+    const eventItems = timelineEvents.length ? timelineEvents : fallbackEvents;
+
+    if (eventItems.length) {
+      state.events = eventItems.filter(item => eventId(item))
         .sort((a, b) => eventDate(a).localeCompare(eventDate(b), "vi"));
       renderTimeline();
     } else {
-      console.error("[Homepage] Không tải được timeline:", eventsResult.reason);
-      if (timelinePreview) timelinePreview.innerHTML = '<p class="home-empty">Không tải được dữ liệu sự kiện. Xem lỗi request /api/timeline/ trong Network.</p>';
+      console.error("[Homepage] Timeline API:", timelineResult.status === "rejected" ? timelineResult.reason : "Không có sự kiện");
+      console.error("[Homepage] Events API:", eventsFallback.status === "rejected" ? eventsFallback.reason : "Không có sự kiện");
+      if (timelinePreview) timelinePreview.innerHTML = '<p class="home-empty">Không tải được dữ liệu sự kiện từ cả API dòng thời gian và API danh sách sự kiện. Kiểm tra lỗi trong Network.</p>';
     }
 
     if (charactersResult.status === "fulfilled") {
