@@ -20,7 +20,7 @@ const API_BASE = (
 const CHARACTERS_API = `${API_BASE}/api/characters/`;
 
   const PAGE_SIZE = 12;
-  const MAX_FETCH_LIMIT = 150;
+  const PAGE_FETCH_LIMIT = 200;
 
   const $ = (id) => document.getElementById(id);
 
@@ -271,16 +271,46 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     showLoading();
 
     try {
-      const url = new URL(CHARACTERS_API, window.location.origin);
-      url.searchParams.set("skip", "0");
-      url.searchParams.set("limit", String(MAX_FETCH_LIMIT));
+      const collected = [];
+      let skip = 0;
+      let expectedTotal = null;
+      let pageCount = 0;
 
-      const payload = await fetchJSON(url.toString());
-      allCharacters = extractCharacterArray(payload);
+      // Backend phân trang; tải lần lượt đến hết total thay vì
+      // chỉ lấy 150 hồ sơ đầu tiên rồi âm thầm bỏ phần còn lại.
+      while (pageCount < 100) {
+        const url = new URL(CHARACTERS_API, window.location.origin);
+        url.searchParams.set("skip", String(skip));
+        url.searchParams.set("limit", String(PAGE_FETCH_LIMIT));
 
-      if (!Array.isArray(allCharacters)) {
-        allCharacters = [];
+        const payload = await fetchJSON(url.toString());
+        const page = extractCharacterArray(payload);
+
+        if (expectedTotal === null && Number.isFinite(Number(payload?.total))) {
+          expectedTotal = Number(payload.total);
+        }
+
+        if (!page.length) break;
+
+        collected.push(...page);
+        skip += page.length;
+        pageCount += 1;
+
+        // Tương thích với backend cũ không trả total.
+        if (expectedTotal === null && page.length < PAGE_FETCH_LIMIT) break;
+        if (expectedTotal !== null && skip >= expectedTotal) break;
       }
+
+      // Khử trùng lặp theo ID nghiệp vụ, nhưng vẫn giữ hồ sơ chưa có ID
+      // để không tự ý loại bỏ dữ liệu nguồn.
+      const seenIds = new Set();
+      allCharacters = collected.filter(character => {
+        const id = getCharacterId(character);
+        if (!id) return true;
+        if (seenIds.has(id)) return false;
+        seenIds.add(id);
+        return true;
+      });
 
       populateFactionFilter();
       applyFilters();
