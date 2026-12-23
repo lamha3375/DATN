@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return p.name || p.event_name || p.title || p.full_name || p.fullName || p.location_name || "Thực thể chưa có tên";
   };
   const nodeType = (node) => (node?.display_labels || []).join(" · ") || "Thực thể";
+  const relationLabels = { PARENT_OF: "Cha/mẹ của", SPOUSE_OF: "Vợ/chồng của", SIBLING_OF: "Anh/chị/em của", GRANDPARENT_OF: "Ông/bà của", SIBLING_IN_LAW_OF: "Anh/chị/em bên vợ hoặc chồng của" };
   const stopTimer = () => { if (state.timer) window.clearInterval(state.timer); state.timer = null; };
 
   function showSetup(message = "") {
@@ -114,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (question.kind === "inference" && Array.isArray(question.clues) && question.clues.length) {
       ui.clues.hidden = false;
       ui.clues.innerHTML = '<strong>Manh mối được cung cấp</strong>' + question.clues.map((clue, index) =>
-        '<div class="relationship-clue"><span>' + (index + 1) + '</span><p><b>' + escapeHTML(nodeName(clue.source)) + '</b> <em>' + escapeHTML(clue.relationship_label || "Là cha/mẹ của") + '</em> <b>' + escapeHTML(nodeName(clue.target)) + '</b></p></div>'
+        '<div class="relationship-clue"><span>' + (index + 1) + '</span><p><b>' + escapeHTML(nodeName(clue.source)) + '</b> <em>' + escapeHTML(clue.relationship_label || relationLabels[clue.relationship] || clue.relationship || "Có quan hệ với") + '</em> <b>' + escapeHTML(nodeName(clue.target)) + '</b></p></div>'
       ).join("");
     } else {
       ui.clues.hidden = true;
