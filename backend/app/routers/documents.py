@@ -811,7 +811,6 @@ async def extract_document(
             DocumentService.extract_pdf,
             pdf_bytes,
             filename,
-            source_id=(source_id.strip() if source_id and source_id.strip() else None),
         )
 
     except HTTPException:
