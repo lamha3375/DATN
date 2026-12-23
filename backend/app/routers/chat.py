@@ -13,6 +13,71 @@ router = APIRouter(
 
 logger = logging.getLogger(__name__)
 
+def _normalize_sources(raw_sources):
+    """Chuẩn hóa cả nguồn theo chunk và nguồn tổng hợp từ Source catalog."""
+    if not isinstance(raw_sources, list):
+        return []
+
+    normalized = []
+
+    for raw in raw_sources:
+        if hasattr(raw, "model_dump"):
+            raw = raw.model_dump()
+
+        if not isinstance(raw, dict):
+            continue
+
+        document_names = raw.get("document_names") or []
+        if not isinstance(document_names, list):
+            document_names = [document_names]
+
+        document_names = [
+            str(name).strip()
+            for name in document_names
+            if name is not None and str(name).strip()
+        ]
+
+        pages = raw.get("pages") or []
+        if not isinstance(pages, list):
+            pages = [pages]
+
+        pages = [page for page in pages if page is not None and str(page).strip()]
+
+        title = (
+            raw.get("title")
+            or raw.get("source_title")
+            or raw.get("document_title")
+            or raw.get("document_name")
+            or raw.get("name")
+            or (document_names[0] if document_names else None)
+        )
+
+        if not title:
+            continue
+
+        normalized.append({
+            "document_name": str(
+                raw.get("document_name") or title
+            ),
+            "page_number": (
+                raw.get("page_number")
+                if raw.get("page_number") is not None
+                else (pages[0] if pages else None)
+            ),
+            "chunk_id": raw.get("chunk_id"),
+            "source_id": raw.get("source_id") or raw.get("id"),
+            "title": str(title),
+            "author": raw.get("author"),
+            "year": raw.get("year") or raw.get("publication_year"),
+            "link": raw.get("link"),
+            "document_names": document_names,
+            "pages": pages,
+        })
+
+    return normalized
+
+
+
 
 @router.post(
     "",
@@ -61,7 +126,9 @@ def chat(request: ChatRequest):
         # ContextBuilderService tổng hợp nguồn ở cấp pipeline.
         # AnswerGenerationService có thể không lặp lại trường sources;
         # ưu tiên nguồn của answer nếu có, sau đó dùng nguồn pipeline.
-        sources = answer.get("sources") or result.get("sources") or []
+        sources = _normalize_sources(
+            answer.get("sources") or result.get("sources") or []
+        )
 
         metadata = result.get("metadata") or {}
 
