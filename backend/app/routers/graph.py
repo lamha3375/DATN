@@ -202,3 +202,29 @@ def get_graph_entity_types():
             for label, display_name in NODE_LABELS.items()
         ]
     }
+
+
+# =========================================================
+# RELATIONSHIP CHALLENGE
+# =========================================================
+
+@router.get("/challenge")
+def get_relationship_challenge(
+    request: Request,
+    count: int = Query(default=10, ge=1, le=30),
+    anchor_id: str = Query(default=None, max_length=120),
+):
+    """Create a shuffled relationship quiz from Neo4j graph data."""
+    driver = request.app.state.neo4j_driver
+    service = GraphService(driver)
+    try:
+        return service.get_relationship_challenge(
+            count=count,
+            anchor_id=anchor_id,
+        )
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Lỗi tạo thử thách quan hệ: {str(error)}"
+        )
+
