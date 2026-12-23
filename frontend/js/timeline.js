@@ -179,6 +179,19 @@ function getRelatedNames(value) {
     }).filter(Boolean);
 }
 
+function getRelatedPeople(value) {
+    const items = Array.isArray(value) ? value : (value ? [value] : []);
+    return items.map(item => {
+        if (item && typeof item === "object") {
+            return {
+                id: item.business_id || item.person_id || item.id || "",
+                name: item.name || item.person_name || item.full_name || ""
+            };
+        }
+        return { id: "", name: String(item || "").trim() };
+    }).filter(item => item.name);
+}
+
 function formatList(value) {
     if (
         value === null ||
@@ -522,11 +535,10 @@ function renderTimelineAxis(events) {
 function renderEventCard(event, index) {
     const category = classifyEvent(event);
 
-    const people = getRelatedNames(
-        event.people ??
-        event.characters ??
-        event.character
+    const relatedPeople = getRelatedPeople(
+        event.people ?? event.characters ?? event.character
     );
+    const people = relatedPeople.map(person => person.name);
 
     const places = getRelatedNames(
         event.location ??
@@ -959,12 +971,18 @@ function openEventDetail(index) {
             <div class="event-detail-related-list">
                 ${
                     people.length
-                        ? people.map(name => `
-                            <span>
-                                <i class="bi bi-person" aria-hidden="true"></i>
-                                ${escapeHTML(name)}
-                            </span>
-                        `).join("")
+                        ? relatedPeople.map(person => {
+                            const personUrl = person.id
+                                ? `characters.html?id=${encodeURIComponent(person.id)}`
+                                : `characters.html?search=${encodeURIComponent(person.name)}`;
+                            return `
+                                <a class="event-related-person" href="${personUrl}">
+                                    <i class="bi bi-person" aria-hidden="true"></i>
+                                    ${escapeHTML(person.name)}
+                                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                </a>
+                            `;
+                        }).join("")
                         : "<span>Chưa có liên kết nhân vật.</span>"
                 }
             </div>
