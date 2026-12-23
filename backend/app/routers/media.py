@@ -12,7 +12,8 @@ class ImageSelection(BaseModel):
     source_url: str = Field(min_length=12, max_length=2000)
     title: str = Field(default="", max_length=500)
     author: str = Field(default="", max_length=500)
-    license: str = Field(default="", max_length=200)\n    license_url: str = Field(default="", max_length=2000)
+    license: str = Field(default="", max_length=200)
+    license_url: str = Field(default="", max_length=2000)
 
 
 def _validate_commons_urls(payload: ImageSelection):
@@ -48,7 +49,8 @@ def _save_image(request: Request, label: str, id_field: str, entity_id: str, pay
         n.image_source_url = $source_url,
         n.image_title = $title,
         n.image_author = $author,
-        n.image_license = $license
+        n.image_license = $license,
+        n.image_license_url = $license_url
     RETURN coalesce(n.name, n.event_name, n.full_name) AS name
     """
 
@@ -62,7 +64,8 @@ def _save_image(request: Request, label: str, id_field: str, entity_id: str, pay
                 source_url=payload.source_url,
                 title=payload.title,
                 author=payload.author,
-                license=payload.license,\n                license_url=payload.license_url,
+                license=payload.license,
+                license_url=payload.license_url,
             ).single()
     except Exception:
         raise HTTPException(status_code=500, detail="Không thể lưu ảnh vào Neo4j.") from None
@@ -77,7 +80,8 @@ def _save_image(request: Request, label: str, id_field: str, entity_id: str, pay
         "image_url": payload.image_url,
         "image_source_url": payload.source_url,
         "image_author": payload.author,
-        "image_license": payload.license,\n        "image_license_url": payload.license_url,
+        "image_license": payload.license,
+        "image_license_url": payload.license_url,
     }
 
 
