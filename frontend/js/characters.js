@@ -340,8 +340,13 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
 
   const RELATION_LABELS_VI = {
     SIBLING_OF: "Anh chị em ruột với",
-    PARENT_OF: "Cha mẹ của",
+    HALF_SIBLING_OF: "Anh chị em cùng cha hoặc mẹ với",
+    PARENT_OF: "Cha/mẹ của",
     CHILD_OF: "Con của",
+    GRANDPARENT_OF: "Ông/bà của",
+    UNCLE_OF: "Chú/bác/cậu/cô/dì của",
+    FATHER_IN_LAW_OF: "Cha vợ/cha chồng của",
+    SON_IN_LAW_OF: "Con rể của",
     SPOUSE_OF: "Vợ/chồng của",
     MARRIED_TO: "Kết hôn với",
     TEACHER_OF: "Dạy học cho",
@@ -354,8 +359,37 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     SUCCESSOR_OF: "Kế tục",
     PARTICIPATED_IN: "Tham gia sự kiện",
     BELONGS_TO: "Thuộc về",
-    RELATED_TO: "Có quan hệ với"
+    DEFEATED: "Đánh bại",
+    KILLED: "Giết",
+    ADVISED: "Cố vấn cho",
+    APPOINTED_TO: "Bổ nhiệm vào",
+    ISSUED: "Ban hành",
+    OCCURRED_AT: "Diễn ra tại",
+    PART_OF_CAMPAIGN: "Thuộc chiến dịch",
+    SOURCED_FROM: "Có dẫn nguồn từ"
   };
+
+  function getRelationshipLabel(item) {
+    const code = firstText(item?.relationship, item?.relation, item?.type)
+      .toUpperCase()
+      .replace(/\s+/g, "_");
+    const direction = firstText(item?.direction).toUpperCase();
+    const directional = {
+      PARENT_OF: { OUTGOING: "Cha/mẹ của", INCOMING: "Con của" },
+      CHILD_OF: { OUTGOING: "Con của", INCOMING: "Cha/mẹ của" },
+      GRANDPARENT_OF: { OUTGOING: "Ông/bà của", INCOMING: "Cháu của" },
+      UNCLE_OF: { OUTGOING: "Chú/bác/cậu/cô/dì của", INCOMING: "Cháu của" },
+      FATHER_IN_LAW_OF: { OUTGOING: "Cha vợ/cha chồng của", INCOMING: "Con dâu/con rể của" },
+      SON_IN_LAW_OF: { OUTGOING: "Con rể của", INCOMING: "Cha/mẹ vợ của" },
+      COMMANDS: { OUTGOING: "Chỉ huy", INCOMING: "Chịu sự chỉ huy của" },
+      SERVES: { OUTGOING: "Phụng sự", INCOMING: "Được phụng sự bởi" },
+      DEFEATED: { OUTGOING: "Đánh bại", INCOMING: "Bị đánh bại bởi" },
+      KILLED: { OUTGOING: "Giết", INCOMING: "Bị giết bởi" },
+      SUCCESSOR_OF: { OUTGOING: "Kế tục", INCOMING: "Được kế tục bởi" },
+      ADVISED: { OUTGOING: "Cố vấn cho", INCOMING: "Được cố vấn bởi" }
+    };
+    return directional[code]?.[direction] || RELATION_LABELS_VI[code] || "Có quan hệ với";
+  }
 
   async function resolveRelationshipContext(character) {
     const raw = cleanText(character?.relationships_context);
@@ -822,110 +856,54 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
   }
 
   function renderRelationships(character) {
-    const relationships = normalizeRelationshipItems(character);
-    const context = cleanText(character?.relationships_context);
-    const contextItems = context.split(/\\r?\\n+/).map(item => item.trim()).filter(Boolean);
+    const relationships = normalizeRelationshipItems(character)
+      .filter(item => item && typeof item === "object")
+      .map(item => ({
+        id: firstText(item?.id, item?.person_id, item?.character_id),
+        name: firstText(item?.name, item?.person_name, item?.target_name, item?.related_person),
+        label: getRelationshipLabel(item)
+      }))
+      .filter(item => item.name);
 
-    const personName = getCharacterName(character);
-    const graphUrl = `../pages/knowledge-graph.html?person=${encodeURIComponent(personName)}`;
+    const unique = [];
+    const seen = new Set();
+    relationships.forEach(item => {
+      const key = `${item.id || normalizeText(item.name)}|${item.label}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      unique.push(item);
+    });
 
-    let itemsHTML = "";
-
-    if (relationships.length) {
-      itemsHTML = relationships.map((item) => {
-        if (typeof item === "string") {
-          let readable = item;
-          Object.entries(RELATION_LABELS_VI).forEach(([code, label]) => {
-            readable = readable.replace(new RegExp(code, "gi"), label);
-          });
-          return `
-            <div class="profile-network-item">
-              <span class="profile-network-dot"></span>
-              <span>${escapeHTML(readable)}</span>
-            </div>
-          `;
-        }
-
-        const name = firstText(
-          item?.name,
-          item?.person_name,
-          item?.target_name,
-          item?.related_person
-        );
-
-        const relationRaw = firstText(
-          item?.relationship,
-          item?.relation,
-          item?.type,
-          item?.description
-        );
-        const relation = RELATION_LABELS_VI[relationRaw.toUpperCase()] || relationRaw.replace(/_/g, " ");
-
-        if (!name && !relation) return "";
-
-        return `
-          <div class="profile-network-item">
-            <span class="profile-network-dot"></span>
-            <div>
-              ${name ? `<strong>${escapeHTML(name)}</strong>` : ""}
-              ${relation ? `<span>${escapeHTML(relation)}</span>` : ""}
-            </div>
+    const itemsHTML = unique.map(item => {
+      const nameHTML = item.id
+        ? `<a class="profile-network-person" href="characters.html?id=${encodeURIComponent(item.id)}" aria-label="Mở hồ sơ ${escapeHTML(item.name)}">${escapeHTML(item.name)}</a>`
+        : `<strong class="profile-network-person is-unlinked">${escapeHTML(item.name)}</strong>`;
+      return `
+        <article class="profile-network-item">
+          <span class="profile-network-dot" aria-hidden="true"></span>
+          <div class="profile-network-copy">
+            ${nameHTML}
+            <span class="profile-network-relation">${escapeHTML(item.label)}</span>
           </div>
-        `;
-      }).join("");
-    }
+        </article>
+      `;
+    }).join("");
 
     return `
       <section class="profile-section profile-network" id="profileNetwork">
         <div class="profile-section-heading">
-          <span class="profile-section-icon">
-            <i class="bi bi-diagram-3"></i>
-          </span>
+          <span class="profile-section-icon"><i class="bi bi-diagram-3"></i></span>
           <div>
             <span class="profile-section-eyebrow">LIÊN KẾT NHÂN VẬT</span>
             <h3>Mạng lưới quan hệ</h3>
           </div>
         </div>
-
-        ${contextItems.length ? `
-          <div class="profile-network-context-list">
-            ${contextItems.map(item => `
-              <article class="profile-network-context-item">
-                <span class="profile-network-dot"></span>
-                <p>${escapeHTML(item)}</p>
-              </article>
-            `).join("")}
-          </div>
-        ` : ""}
-
-        ${itemsHTML ? `
-          <div class="profile-network-list">
-            ${itemsHTML}
-          </div>
-        ` : `<p class="profile-section-body">Chưa có mô tả quan hệ dạng văn bản. Có thể mở sơ đồ để xem các kết nối đã lưu.</p>`}
-
-        <div class="profile-relationship-visual">
-          <div class="profile-graph-status" id="profileGraphStatus" role="status">Đang chuẩn bị sơ đồ quan hệ...</div>
-          <div id="profile-relationship-graph" data-person-name="${escapeHTML(personName)}" aria-label="Sơ đồ quan hệ của ${escapeHTML(personName)}"></div>
-          <div class="profile-graph-legend" aria-label="Chú giải sơ đồ">
-            <span><i class="person"></i> Nhân vật</span>
-            <span><i class="event"></i> Sự kiện</span>
-            <span><i class="location"></i> Địa điểm</span>
-            <span><i class="faction"></i> Phe phái</span>
-            <span><i class="source"></i> Nguồn tư liệu</span>
-          </div>
-        </div>
-        <a class="profile-timeline-link" href="${graphUrl}">
-          Mở bản đồ tri thức tổng quan
-          <i class="bi bi-arrow-up-right"></i>
-        </a>
+        ${itemsHTML
+          ? `<div class="profile-network-list">${itemsHTML}</div>`
+          : `<p class="profile-section-body">Chưa có dữ liệu quan hệ nhân vật được liên kết.</p>`}
       </section>
     `;
   }
-
-  /* ---------------------------------------------------------
-     RELATED EVENTS
-  --------------------------------------------------------- */
 
   function getRelatedEvents(character) {
     const candidates = [
