@@ -92,16 +92,21 @@ app = FastAPI(
 # CORS CONFIGURATION
 # =========================================
 
-ALLOWED_ORIGINS = [
-    # Local frontend
+DEFAULT_ALLOWED_ORIGINS = [
     "http://127.0.0.1:5500",
     "http://localhost:5500",
     "http://127.0.0.1:5501",
     "http://localhost:5501",
-
-    # Frontend Dev Tunnel
     "https://s5983811-5500.asse.devtunnels.ms",
 ]
+
+configured_origins = [
+    origin.strip().rstrip("/")
+    for origin in settings.CORS_ALLOWED_ORIGINS.split(",")
+    if origin.strip()
+]
+
+ALLOWED_ORIGINS = configured_origins or DEFAULT_ALLOWED_ORIGINS
 
 app.add_middleware(
     CORSMiddleware,
