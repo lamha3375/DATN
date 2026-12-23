@@ -1,791 +1,1299 @@
+/* =========================================================
+   CHARACTERS PAGE – TÂY SƠN SỬ KÝ
+   Character archive / Historical profile
+========================================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
-    const PAGE_SIZE = 12;
-    const API_PAGE_SIZE = 100;
+(() => {
+  "use strict";
 
-    const state = {
-        skip: 0,
-        limit: PAGE_SIZE,
-        keyword: "",
-        total: 0,
-        allCharacters: [],
-        faction: "",
-        sortBy: "name_asc",
-        loadingRequest: 0,
-        detailRequest: 0
-    };
+  /* ---------------------------------------------------------
+     CONFIG
+  --------------------------------------------------------- */
 
-    const elements = {
-        grid: document.getElementById("characterGrid"),
-        loading: document.getElementById("characterLoading"),
-        error: document.getElementById("characterError"),
-        errorMessage: document.getElementById("characterErrorMessage"),
-        empty: document.getElementById("characterEmpty"),
-        count: document.getElementById("characterCount"),
-        pagination: document.getElementById("characterPagination"),
-        pageInfo: document.getElementById("pageInfo"),
-        prev: document.getElementById("prevPage"),
-        next: document.getElementById("nextPage"),
-        searchForm: document.getElementById("characterSearchForm"),
-        searchInput: document.getElementById("characterSearch"),
-        modalBody: document.getElementById("characterModalBody"),
-        retry: document.getElementById("retryCharacters"),
-        factionFilter: document.getElementById("characterDynastyFilter"),
-        sortFilter: document.getElementById("characterSort"),
-        resetFilters: document.getElementById("resetCharacterFilters")
-    };
+const API_BASE = (
+    window.APP_CONFIG?.API_BASE_URL ||
+    window.API_BASE_URL ||
+    window.API_URL ||
+    "http://127.0.0.1:8000"
+).replace(/\/$/, "");
 
-    const modalElement = document.getElementById("characterModal");
+const CHARACTERS_API = `${API_BASE}/api/characters/`;
 
-    const characterModal = (
-        modalElement && window.bootstrap
-            ? bootstrap.Modal.getOrCreateInstance(modalElement)
-            : null
+  const PAGE_SIZE = 12;
+  const MAX_FETCH_LIMIT = 100;
+
+  const $ = (id) => document.getElementById(id);
+
+  const elements = {
+    grid: $("characterGrid"),
+    loading: $("characterLoading"),
+    error: $("characterError"),
+    errorMessage: $("characterErrorMessage"),
+    empty: $("characterEmpty"),
+    count: $("characterCount"),
+    pagination: $("characterPagination"),
+    pageInfo: $("pageInfo"),
+    prevPage: $("prevPage"),
+    nextPage: $("nextPage"),
+
+    searchForm: $("characterSearchForm"),
+    search: $("characterSearch"),
+    factionFilter: $("characterDynastyFilter"),
+    sort: $("characterSort"),
+    reset: $("resetCharacterFilters"),
+    retry: $("retryCharacters"),
+
+    modal: $("characterModal"),
+    modalBody: $("characterModalBody")
+  };
+
+  /* ---------------------------------------------------------
+     STATE
+  --------------------------------------------------------- */
+
+  let allCharacters = [];
+  let filteredCharacters = [];
+  let currentPage = 1;
+  let currentKeyword = "";
+  let currentFaction = "";
+  let currentSort = "name_asc";
+  let bootstrapModal = null;
+
+  /* ---------------------------------------------------------
+     HELPERS
+  --------------------------------------------------------- */
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => {
+      const map = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      };
+      return map[char];
+    });
+  }
+
+  function normalizeText(value) {
+    return String(value ?? "")
+      .normalize("NFC")
+      .toLocaleLowerCase("vi")
+      .trim()
+      .replace(/\s+/g, " ");
+  }
+
+  function cleanText(value) {
+    if (value === null || value === undefined) return "";
+    if (typeof value === "string") return value.trim();
+    if (typeof value === "number") return String(value);
+    return "";
+  }
+
+  function parseList(value) {
+    if (Array.isArray(value)) return value;
+
+    if (value === null || value === undefined || value === "") {
+      return [];
+    }
+
+    if (typeof value === "object") return [value];
+
+    const text = String(value).trim();
+    if (!text) return [];
+
+    try {
+      const parsed = JSON.parse(text);
+      return Array.isArray(parsed) ? parsed : [parsed];
+    } catch {
+      return text
+        .split(/\s*[;\n|]\s*/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+  }
+
+  function firstText(...values) {
+    for (const value of values) {
+      const text = cleanText(value);
+      if (text) return text;
+    }
+    return "";
+  }
+
+  function getCharacterId(character) {
+    return firstText(
+      character?.id,
+      character?.person_id,
+      character?.character_id
+    );
+  }
+
+  function getCharacterName(character) {
+    return firstText(character?.name, character?.full_name, "Chưa rõ danh tính");
+  }
+
+  function getAliases(character) {
+    return parseList(character?.alias)
+      .map((item) => {
+        if (typeof item === "string") return item.trim();
+        return firstText(item?.name, item?.alias, item?.value);
+      })
+      .filter(Boolean);
+  }
+
+  function getFactions(character) {
+    const factions = parseList(character?.factions);
+
+    return factions
+      .map((item) => {
+        if (typeof item === "string") return item.trim();
+        return firstText(item?.name, item?.faction_name, item?.faction_id);
+      })
+      .filter(Boolean);
+  }
+
+  function getRole(character) {
+    return firstText(character?.role, character?.titles, "Nhân vật lịch sử");
+  }
+
+  function getLifeYears(character) {
+    const birth = cleanText(character?.birth_year);
+    const death = cleanText(character?.death_year);
+
+    if (!birth && !death) return "Chưa xác định niên đại";
+    return `${birth || "?"} – ${death || "?"}`;
+  }
+
+  function getInitials(name) {
+    const words = String(name || "").trim().split(/\s+/);
+    if (!words.length) return "LS";
+
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+
+    return `${words[words.length - 2][0] || ""}${words[words.length - 1][0] || ""}`
+      .toUpperCase();
+  }
+
+  function getPortrait(character) {
+    return firstText(
+      character?.portrait_url,
+      character?.image_url,
+      character?.image,
+      character?.avatar,
+      character?.photo_url
+    );
+  }
+
+  function formatMultiline(value) {
+    const text = cleanText(value);
+    if (!text) return "";
+
+    return escapeHTML(text)
+      .replace(/\r\n/g, "\n")
+      .replace(/\n{2,}/g, "</p><p>")
+      .replace(/\n/g, "<br>");
+  }
+
+  function showLoading() {
+    elements.loading?.classList.remove("d-none");
+    elements.error?.classList.add("d-none");
+    elements.empty?.classList.add("d-none");
+    elements.grid?.classList.add("d-none");
+    elements.pagination?.classList.add("d-none");
+  }
+
+  function hideLoading() {
+    elements.loading?.classList.add("d-none");
+  }
+
+  function showError(message) {
+    hideLoading();
+
+    if (elements.errorMessage) {
+      elements.errorMessage.textContent =
+        message || "Không thể kết nối đến máy chủ.";
+    }
+
+    elements.error?.classList.remove("d-none");
+    elements.grid?.classList.add("d-none");
+    elements.empty?.classList.add("d-none");
+    elements.pagination?.classList.add("d-none");
+  }
+
+  function showEmpty() {
+    hideLoading();
+    elements.error?.classList.add("d-none");
+    elements.empty?.classList.remove("d-none");
+    elements.grid?.classList.add("d-none");
+    elements.pagination?.classList.add("d-none");
+  }
+
+  function showGrid() {
+    hideLoading();
+    elements.error?.classList.add("d-none");
+    elements.empty?.classList.add("d-none");
+    elements.grid?.classList.remove("d-none");
+  }
+
+  /* ---------------------------------------------------------
+     API
+  --------------------------------------------------------- */
+
+  async function fetchJSON(url) {
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        Accept: "application/json"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`Máy chủ trả về lỗi HTTP ${response.status}`);
+    }
+
+    return response.json();
+  }
+
+  function extractCharacterArray(payload) {
+    if (Array.isArray(payload)) return payload;
+
+    if (Array.isArray(payload?.data)) return payload.data;
+    if (Array.isArray(payload?.characters)) return payload.characters;
+    if (Array.isArray(payload?.results)) return payload.results;
+    if (Array.isArray(payload?.items)) return payload.items;
+
+    return [];
+  }
+
+  async function loadCharacters() {
+    showLoading();
+
+    try {
+      const url = new URL(CHARACTERS_API, window.location.origin);
+      url.searchParams.set("skip", "0");
+      url.searchParams.set("limit", String(MAX_FETCH_LIMIT));
+
+      const payload = await fetchJSON(url.toString());
+      allCharacters = extractCharacterArray(payload);
+
+      if (!Array.isArray(allCharacters)) {
+        allCharacters = [];
+      }
+
+      populateFactionFilter();
+      applyFilters();
+
+    } catch (error) {
+      console.error("[Characters] Load error:", error);
+      showError(error.message);
+    }
+  }
+
+  async function loadCharacterDetail(characterId) {
+    const url = `${CHARACTERS_API}${encodeURIComponent(characterId)}`;
+    const payload = await fetchJSON(url);
+
+    if (payload?.data && !Array.isArray(payload.data)) {
+      return payload.data;
+    }
+
+    if (payload?.character) return payload.character;
+
+    if (payload?.id || payload?.name) return payload;
+
+    throw new Error("Không tìm thấy dữ liệu hồ sơ nhân vật.");
+  }
+
+  /* ---------------------------------------------------------
+     FACTION FILTER
+  --------------------------------------------------------- */
+
+  function populateFactionFilter() {
+    if (!elements.factionFilter) return;
+
+    const currentValue = elements.factionFilter.value;
+
+    const factions = new Set();
+
+    allCharacters.forEach((character) => {
+      getFactions(character).forEach((faction) => factions.add(faction));
+    });
+
+    const sortedFactions = [...factions].sort((a, b) =>
+      a.localeCompare(b, "vi")
     );
 
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[char]);
+    elements.factionFilter.innerHTML =
+      '<option value="">Tất cả phe phái</option>';
+
+    sortedFactions.forEach((faction) => {
+      const option = document.createElement("option");
+      option.value = faction;
+      option.textContent = faction;
+      elements.factionFilter.appendChild(option);
+    });
+
+    if (sortedFactions.includes(currentValue)) {
+      elements.factionFilter.value = currentValue;
     }
+  }
 
-    function normalizeText(value) {
-        if (value === null || value === undefined) {
-            return "";
-        }
+  /* ---------------------------------------------------------
+     SEARCH AND FILTER
+  --------------------------------------------------------- */
 
-        if (Array.isArray(value)) {
-            return value.map(normalizeText).filter(Boolean).join(", ");
-        }
+  function matchesSearch(character, keyword) {
+    if (!keyword) return true;
 
-        if (typeof value === "object") {
-            return Object.values(value)
-                .map(normalizeText)
-                .filter(Boolean)
-                .join(", ");
-        }
+    const name = normalizeText(getCharacterName(character));
+    const aliases = getAliases(character).map(normalizeText);
 
-        return String(value).trim();
-    }
+    const role = normalizeText(character?.role);
+    const titles = normalizeText(character?.titles);
+    const bio = normalizeText(character?.bio);
+    const factions = getFactions(character).map(normalizeText);
 
-    function splitValues(value) {
-        if (Array.isArray(value)) {
-            return value.map(normalizeText).filter(Boolean);
-        }
+    const searchable = [
+      name,
+      ...aliases,
+      role,
+      titles,
+      bio,
+      ...factions
+    ];
 
-        return normalizeText(value)
-            .split(";")
-            .map(item => item.trim())
-            .filter(Boolean);
-    }
+    return searchable.some((item) => item.includes(keyword));
+  }
 
-    function getCharacterId(character) {
-        return normalizeText(character?.id);
-    }
+  function getSearchPriority(character, keyword) {
+    const name = normalizeText(getCharacterName(character));
+    const aliases = getAliases(character).map(normalizeText);
 
-    function getFactions(character) {
-        const values = character?.factions ??
-            character?.faction ??
-            character?.faction_name ??
-            [];
+    if (name === keyword) return 0;
+    if (aliases.some((alias) => alias === keyword)) return 1;
+    if (name.startsWith(keyword)) return 2;
+    if (aliases.some((alias) => alias.startsWith(keyword))) return 3;
+    return 4;
+  }
 
-        return splitValues(values).filter(value =>
-            value && !/^(FAC|FACTION)[_-]/i.test(value)
+  function applyFilters() {
+    const keyword = normalizeText(currentKeyword);
+    const faction = normalizeText(currentFaction);
+
+    let result = allCharacters.filter((character) => {
+      const keywordMatch = matchesSearch(character, keyword);
+
+      const characterFactions = getFactions(character).map(normalizeText);
+      const factionMatch =
+        !faction || characterFactions.includes(faction);
+
+      return keywordMatch && factionMatch;
+    });
+
+    /*
+      Nếu tìm thấy tên chính xác hoặc bí danh chính xác,
+      ưu tiên hiển thị kết quả chính xác trước.
+    */
+    if (keyword) {
+      const exactMatches = result.filter((character) => {
+        const name = normalizeText(getCharacterName(character));
+        const aliases = getAliases(character).map(normalizeText);
+
+        return name === keyword || aliases.includes(keyword);
+      });
+
+      if (exactMatches.length) {
+        result = exactMatches;
+      }
+
+      result.sort((a, b) => {
+        const priorityDiff =
+          getSearchPriority(a, keyword) - getSearchPriority(b, keyword);
+
+        if (priorityDiff !== 0) return priorityDiff;
+
+        return getCharacterName(a).localeCompare(
+          getCharacterName(b),
+          "vi"
         );
+      });
     }
 
-    function getFaction(character) {
-        return getFactions(character).join(", ");
+    if (currentSort === "name_desc") {
+      result.sort((a, b) =>
+        getCharacterName(b).localeCompare(getCharacterName(a), "vi")
+      );
+    } else if (!keyword) {
+      result.sort((a, b) =>
+        getCharacterName(a).localeCompare(getCharacterName(b), "vi")
+      );
     }
 
-    function getInitials(name) {
-        const words = String(name || "?")
-            .trim()
-            .split(/\s+/)
-            .filter(Boolean);
+    filteredCharacters = result;
+    currentPage = 1;
 
-        if (!words.length) return "?";
+    renderCharacters();
+  }
 
-        if (words.length === 1) {
-            return words[0].substring(0, 2).toUpperCase();
+  /* ---------------------------------------------------------
+     CHARACTER CARD
+  --------------------------------------------------------- */
+
+  function createCharacterCard(character) {
+    const name = getCharacterName(character);
+    const id = getCharacterId(character);
+    const role = getRole(character);
+    const years = getLifeYears(character);
+    const factions = getFactions(character);
+    const portrait = getPortrait(character);
+    const bio = firstText(
+      character?.bio,
+      character?.historical_context,
+      character?.rag_text
+    );
+
+    const factionHTML = factions.length
+      ? factions.slice(0, 2).map((faction) => `
+          <span class="character-card-tag">
+            ${escapeHTML(faction)}
+          </span>
+        `).join("")
+      : "";
+
+    const portraitHTML = portrait
+      ? `
+        <img
+          src="${escapeHTML(portrait)}"
+          alt="${escapeHTML(name)}"
+          class="character-card-image"
+          loading="lazy"
+          onerror="this.remove(); this.parentElement.classList.add('no-portrait');"
+        >
+      `
+      : `
+        <div class="character-card-placeholder">
+          <span>${escapeHTML(getInitials(name))}</span>
+          <small>CHÂN DUNG TƯ LIỆU</small>
+        </div>
+      `;
+
+    return `
+      <div class="col-xl-3 col-lg-4 col-md-6">
+        <article class="character-card" data-character-id="${escapeHTML(id)}">
+          <button
+            type="button"
+            class="character-card-button"
+            data-open-character="${escapeHTML(id)}"
+            aria-label="Xem hồ sơ ${escapeHTML(name)}"
+          >
+            <div class="character-card-visual">
+              ${portraitHTML}
+              <span class="character-card-index">
+                ${escapeHTML(years)}
+              </span>
+              <span class="character-card-open">
+                <i class="bi bi-arrow-up-right"></i>
+              </span>
+            </div>
+
+            <div class="character-card-content">
+              <div class="character-card-meta">
+                <span>HỒ SƠ NHÂN VẬT</span>
+                <span class="character-card-line"></span>
+              </div>
+
+              <h3>${escapeHTML(name)}</h3>
+              <p class="character-card-role">${escapeHTML(role)}</p>
+
+              <div class="character-card-tags">
+                ${factionHTML}
+              </div>
+
+              <p class="character-card-description">
+                ${escapeHTML(bio || "Khám phá hồ sơ và những dấu ấn lịch sử của nhân vật.")}
+              </p>
+
+              <span class="character-card-link">
+                Khám phá hồ sơ
+                <i class="bi bi-arrow-right"></i>
+              </span>
+            </div>
+          </button>
+        </article>
+      </div>
+    `;
+  }
+
+  /* ---------------------------------------------------------
+     RENDER LIST
+  --------------------------------------------------------- */
+
+  function renderCharacters() {
+    const total = filteredCharacters.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    if (elements.count) {
+      elements.count.textContent =
+        `Tìm thấy ${total} nhân vật trong tư liệu lịch sử`;
+    }
+
+    if (!total) {
+      showEmpty();
+      if (elements.count) {
+        elements.count.textContent = "Không tìm thấy nhân vật phù hợp";
+      }
+      return;
+    }
+
+    showGrid();
+
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filteredCharacters.slice(start, start + PAGE_SIZE);
+
+    elements.grid.innerHTML = pageItems
+      .map(createCharacterCard)
+      .join("");
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages) {
+    if (!elements.pagination) return;
+
+    if (totalPages <= 1) {
+      elements.pagination.classList.add("d-none");
+      return;
+    }
+
+    elements.pagination.classList.remove("d-none");
+
+    if (elements.pageInfo) {
+      elements.pageInfo.textContent = `${currentPage} / ${totalPages}`;
+    }
+
+    if (elements.prevPage) {
+      elements.prevPage.disabled = currentPage <= 1;
+    }
+
+    if (elements.nextPage) {
+      elements.nextPage.disabled = currentPage >= totalPages;
+    }
+  }
+
+  /* ---------------------------------------------------------
+     PROFILE SECTIONS
+  --------------------------------------------------------- */
+
+  function renderTextSection(title, content, icon, extraClass = "") {
+    const text = cleanText(content);
+    if (!text) return "";
+
+    return `
+      <section class="profile-section ${extraClass}">
+        <div class="profile-section-heading">
+          <span class="profile-section-icon">
+            <i class="bi ${icon}"></i>
+          </span>
+          <div>
+            <span class="profile-section-eyebrow">HỒ SƠ LỊCH SỬ</span>
+            <h3>${escapeHTML(title)}</h3>
+          </div>
+        </div>
+
+        <div class="profile-section-body">
+          <p>${formatMultiline(text)}</p>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderActivitySection(character) {
+    const military = cleanText(character?.military_activities);
+    const political = cleanText(character?.political_activities);
+
+    if (!military && !political) return "";
+
+    return `
+      <section class="profile-section profile-activities" id="profileActivities">
+        <div class="profile-section-heading">
+          <span class="profile-section-icon">
+            <i class="bi bi-journal-richtext"></i>
+          </span>
+          <div>
+            <span class="profile-section-eyebrow">CON ĐƯỜNG LỊCH SỬ</span>
+            <h3>Hoạt động</h3>
+            <p>Những hoạt động và vai trò của nhân vật trong bối cảnh đương thời.</p>
+          </div>
+        </div>
+
+        <div class="profile-activity-grid">
+          ${military ? `
+            <article class="profile-activity-card military">
+              <div class="profile-activity-card-heading">
+                <span><i class="bi bi-shield"></i></span>
+                <h4>Hoạt động quân sự</h4>
+              </div>
+              <div class="profile-section-body">
+                <p>${formatMultiline(military)}</p>
+              </div>
+            </article>
+          ` : ""}
+
+          ${political ? `
+            <article class="profile-activity-card political">
+              <div class="profile-activity-card-heading">
+                <span><i class="bi bi-bank"></i></span>
+                <h4>Hoạt động chính trị</h4>
+              </div>
+              <div class="profile-section-body">
+                <p>${formatMultiline(political)}</p>
+              </div>
+            </article>
+          ` : ""}
+        </div>
+      </section>
+    `;
+  }
+
+  /* ---------------------------------------------------------
+     RELATIONSHIPS
+  --------------------------------------------------------- */
+
+  function normalizeRelationshipItems(character) {
+    const candidates = [
+      character?.relationships,
+      character?.related_people,
+      character?.relations,
+      character?.family_relations
+    ];
+
+    for (const candidate of candidates) {
+      const items = parseList(candidate);
+      if (items.length) return items;
+    }
+
+    return [];
+  }
+
+  function renderRelationships(character) {
+    const relationships = normalizeRelationshipItems(character);
+    const context = cleanText(character?.relationships_context);
+
+    if (!relationships.length && !context) return "";
+
+    let itemsHTML = "";
+
+    if (relationships.length) {
+      itemsHTML = relationships.map((item) => {
+        if (typeof item === "string") {
+          return `
+            <div class="profile-network-item">
+              <span class="profile-network-dot"></span>
+              <span>${escapeHTML(item)}</span>
+            </div>
+          `;
         }
 
-        return (
-            words[words.length - 2][0] +
-            words[words.length - 1][0]
-        ).toUpperCase();
-    }
-
-    function formatAliases(value) {
-        return splitValues(value).join(", ");
-    }
-
-    function formatLifeYears(character) {
-        const birth = normalizeText(character?.birth_year);
-        const death = normalizeText(character?.death_year);
-
-        if (!birth && !death) return "";
-
-        return `${birth || "Chưa rõ"} – ${death || "Chưa rõ"}`;
-    }
-
-    // Rút gọn theo câu, tránh cắt ngang từ hoặc câu khi hiển thị trên thẻ.
-    function makeExcerpt(value, maxLength = 230) {
-        const text = normalizeText(value)
-            .replace(/\s+/g, " ")
-            .trim();
-
-        if (!text || text.length <= maxLength) {
-            return text;
-        }
-
-        const shortened = text.slice(0, maxLength);
-        const sentenceEnd = Math.max(
-            shortened.lastIndexOf(". "),
-            shortened.lastIndexOf("! "),
-            shortened.lastIndexOf("? "),
-            shortened.lastIndexOf("; ")
+        const name = firstText(
+          item?.name,
+          item?.person_name,
+          item?.target_name,
+          item?.related_person
         );
 
-        if (sentenceEnd >= maxLength * 0.55) {
-            return shortened.slice(0, sentenceEnd + 1).trim() + "...";
-        }
+        const relation = firstText(
+          item?.relationship,
+          item?.relation,
+          item?.type,
+          item?.description
+        );
 
-        const wordEnd = shortened.lastIndexOf(" ");
-        return shortened.slice(0, wordEnd > 0 ? wordEnd : maxLength).trim() + "...";
-    }
-
-    function formatDetailSection(title, value, icon = "") {
-        const content = normalizeText(value);
-
-        if (!content) return "";
+        if (!name && !relation) return "";
 
         return `
-            <section class="character-detail-section">
-                <h4>
-                    ${icon ? `<i class="bi ${escapeHTML(icon)}"></i>` : ""}
-                    ${escapeHTML(title)}
-                </h4>
-                <p>${escapeHTML(content)}</p>
-            </section>
+          <div class="profile-network-item">
+            <span class="profile-network-dot"></span>
+            <div>
+              ${name ? `<strong>${escapeHTML(name)}</strong>` : ""}
+              ${relation ? `<span>${escapeHTML(relation)}</span>` : ""}
+            </div>
+          </div>
         `;
+      }).join("");
     }
 
-    function formatDetailList(title, value, icon = "") {
-        const items = splitValues(value);
+    return `
+      <section class="profile-section profile-network">
+        <div class="profile-section-heading">
+          <span class="profile-section-icon">
+            <i class="bi bi-diagram-3"></i>
+          </span>
+          <div>
+            <span class="profile-section-eyebrow">LIÊN KẾT NHÂN VẬT</span>
+            <h3>Mạng lưới quan hệ</h3>
+          </div>
+        </div>
 
-        if (!items.length) return "";
+        ${context ? `
+          <div class="profile-section-body profile-network-context">
+            <p>${formatMultiline(context)}</p>
+          </div>
+        ` : ""}
 
-        return `
-            <section class="character-detail-section">
-                <h4>
-                    ${icon ? `<i class="bi ${escapeHTML(icon)}"></i>` : ""}
-                    ${escapeHTML(title)}
-                </h4>
-                <ul class="character-detail-list">
-                    ${items.map(item => `<li>${escapeHTML(item)}</li>`).join("")}
-                </ul>
-            </section>
-        `;
+        ${itemsHTML ? `
+          <div class="profile-network-list">
+            ${itemsHTML}
+          </div>
+        ` : ""}
+      </section>
+    `;
+  }
+
+  /* ---------------------------------------------------------
+     RELATED EVENTS
+  --------------------------------------------------------- */
+
+  function getRelatedEvents(character) {
+    const candidates = [
+      character?.related_events,
+      character?.events,
+      character?.related_event_ids
+    ];
+
+    for (const candidate of candidates) {
+      const items = parseList(candidate);
+      if (items.length) return items;
     }
 
-    function renderOverviewItem(label, value, icon = "") {
-        const content = normalizeText(value);
+    return [];
+  }
 
-        if (!content) return "";
+  function normalizeEvent(item) {
+    if (typeof item === "string" || typeof item === "number") {
+      return {
+        event_id: String(item),
+        event_name: String(item),
+        start_date: ""
+      };
+    }
 
-        return `
-            <div class="character-overview-item">
-                <span class="character-overview-label">
-                    ${icon ? `<i class="bi ${escapeHTML(icon)}"></i>` : ""}
-                    ${escapeHTML(label)}
+    return {
+      event_id: firstText(
+        item?.event_id,
+        item?.id,
+        item?.eventId
+      ),
+      event_name: firstText(
+        item?.event_name,
+        item?.name,
+        item?.title,
+        item?.event
+      ),
+      start_date: firstText(
+        item?.start_date,
+        item?.startDate,
+        item?.date,
+        item?.year
+      )
+    };
+  }
+
+  function renderRelatedEvents(character) {
+    const events = getRelatedEvents(character)
+      .map(normalizeEvent)
+      .filter((event) => event.event_id);
+
+    if (!events.length) return "";
+
+    const uniqueEvents = [];
+    const seen = new Set();
+
+    events.forEach((event) => {
+      if (seen.has(event.event_id)) return;
+      seen.add(event.event_id);
+      uniqueEvents.push(event);
+    });
+
+    return `
+      <section class="profile-section profile-events">
+        <div class="profile-section-heading">
+          <span class="profile-section-icon">
+            <i class="bi bi-hourglass-split"></i>
+          </span>
+          <div>
+            <span class="profile-section-eyebrow">DÒNG CHẢY LỊCH SỬ</span>
+            <h3>Sự kiện liên quan</h3>
+            <p>Những dấu mốc gắn với cuộc đời và hoạt động của nhân vật.</p>
+          </div>
+        </div>
+
+        <div class="profile-event-list">
+          ${uniqueEvents.map((event, index) => {
+            const eventName = event.event_name || event.event_id;
+
+            return `
+              <a
+                class="profile-event-item"
+                href="timeline.html?eventId=${encodeURIComponent(event.event_id)}"
+              >
+                <span class="profile-event-number">
+                  ${String(index + 1).padStart(2, "0")}
                 </span>
-                <span class="character-overview-value">
-                    ${escapeHTML(content)}
+
+                <span class="profile-event-content">
+                  <strong>${escapeHTML(eventName)}</strong>
+                  ${event.start_date
+                    ? `<small>${escapeHTML(event.start_date)}</small>`
+                    : `<small>Mã sự kiện: ${escapeHTML(event.event_id)}</small>`
+                  }
                 </span>
-            </div>
-        `;
-    }
 
-    function getRelatedEvents(character) {
-        const events = character?.related_events || character?.events;
-
-        if (!Array.isArray(events)) return [];
-
-        return events
-            .map(event => {
-                if (!event || typeof event !== "object") return null;
-
-                const name = normalizeText(
-                    event.event_name || event.name || event.title
-                );
-
-                if (!name) return null;
-
-                return {
-                    id: normalizeText(event.event_id || event.id),
-                    name,
-                    date: normalizeText(
-                        event.start_date || event.date || event.year
-                    ),
-                    description: normalizeText(
-                        event.description || event.rag_text
-                    )
-                };
-            })
-            .filter(Boolean);
-    }
-
-    function formatRelatedEvents(character) {
-        const events = getRelatedEvents(character);
-
-        if (!events.length) return "";
-
-        return `
-            <section class="character-detail-section character-related-events">
-                <h4>
-                    <i class="bi bi-calendar-event"></i>
-                    SỰ KIỆN LIÊN QUAN
-                </h4>
-
-                <div class="character-event-list">
-                    ${events.map(event => `
-                        <a
-                            class="character-event-item"
-                            href="${event.id
-                                ? `timeline.html?eventId=${encodeURIComponent(event.id)}`
-                                : "#"}"
-                            ${event.id ? "" : 'aria-disabled="true"'}
-                        >
-                            ${event.date ? `
-                                <span class="character-event-date">
-                                    ${escapeHTML(event.date)}
-                                </span>
-                            ` : ""}
-
-                            <h5 class="character-event-name">
-                                ${escapeHTML(event.name)}
-                            </h5>
-
-                            ${event.description ? `
-                                <p class="character-event-description">
-                                    ${escapeHTML(makeExcerpt(event.description, 180))}
-                                </p>
-                            ` : ""}
-                        </a>
-                    `).join("")}
-                </div>
-            </section>
-        `;
-    }
-
-    function showState(type) {
-        elements.loading?.classList.toggle("d-none", type !== "loading");
-        elements.error?.classList.toggle("d-none", type !== "error");
-        elements.empty?.classList.toggle("d-none", type !== "empty");
-        elements.grid?.classList.toggle("d-none", type !== "data");
-
-        if (type !== "data") {
-            elements.pagination?.classList.add("d-none");
-        }
-    }
-
-    function showError(message) {
-        if (elements.errorMessage) {
-            elements.errorMessage.textContent =
-                message || "Không thể kết nối đến máy chủ.";
-        }
-
-        showState("error");
-    }
-
-    function populateFactionFilter() {
-        if (!elements.factionFilter) return;
-
-        const selected = state.faction;
-
-        const factions = [
-            ...new Set(
-                state.allCharacters.flatMap(getFactions)
-            )
-        ].sort((a, b) => a.localeCompare(b, "vi"));
-
-        elements.factionFilter.innerHTML =
-            '<option value="">Tất cả phe phái</option>';
-
-        factions.forEach(faction => {
-            const option = document.createElement("option");
-            option.value = faction;
-            option.textContent = faction;
-            elements.factionFilter.appendChild(option);
-        });
-
-        elements.factionFilter.value =
-            factions.includes(selected) ? selected : "";
-
-        state.faction = elements.factionFilter.value;
-    }
-
-    function getFilteredCharacters() {
-        let filtered = [...state.allCharacters];
-
-        if (state.faction) {
-            filtered = filtered.filter(character =>
-                getFactions(character).includes(state.faction)
-            );
-        }
-
-        filtered.sort((a, b) => {
-            const result = normalizeText(a.name).localeCompare(
-                normalizeText(b.name),
-                "vi",
-                { sensitivity: "base" }
-            );
-
-            return state.sortBy === "name_desc" ? -result : result;
-        });
-
-        return filtered;
-    }
-
-    function renderFilteredCharacters() {
-        const filtered = getFilteredCharacters();
-
-        state.total = filtered.length;
-
-        if (elements.count) {
-            elements.count.textContent = `Tìm thấy ${state.total} nhân vật`;
-        }
-
-        const totalPages = Math.ceil(state.total / state.limit);
-
-        if (!totalPages) {
-            state.skip = 0;
-        } else if (state.skip >= state.total) {
-            state.skip = (totalPages - 1) * state.limit;
-        }
-
-        const currentCharacters = filtered.slice(
-            state.skip,
-            state.skip + state.limit
-        );
-
-        if (!currentCharacters.length) {
-            if (elements.grid) elements.grid.innerHTML = "";
-            showState("empty");
-            return;
-        }
-
-        elements.grid.innerHTML = currentCharacters
-            .map(createCharacterCard)
-            .join("");
-
-        observeCharacterCards();
-        showState("data");
-        renderPagination();
-    }
-
-    function createCharacterCard(character) {
-        const id = getCharacterId(character);
-        const name = normalizeText(character.name) || "Chưa xác định";
-        const aliases = formatAliases(character.alias);
-        const titles = normalizeText(character.titles);
-        const role = normalizeText(character.role) || "Nhân vật lịch sử";
-        const faction = getFaction(character);
-        const lifeYears = formatLifeYears(character);
-        const description = makeExcerpt(
-            character.bio || character.historical_context ||
-            "Thông tin nhân vật đang được cập nhật.",
-            230
-        );
-
-        return `
-            <div class="col-md-6 col-lg-4">
-                <article
-                    class="character-card"
-                    data-reveal
-                    role="button"
-                    tabindex="0"
-                    data-character-id="${escapeHTML(id)}"
-                    aria-label="Xem thông tin ${escapeHTML(name)}"
-                >
-                    <div class="character-portrait">
-                        <span class="character-portrait-icon">
-                            ${escapeHTML(getInitials(name))}
-                        </span>
-                        <span class="character-portrait-label">
-                            TÂY SƠN SỬ KÝ
-                        </span>
-                    </div>
-
-                    <div class="character-card-body">
-                        <span class="character-category">
-                            ${escapeHTML(role)}
-                        </span>
-
-                        <h3>${escapeHTML(name)}</h3>
-
-                        ${aliases ? `
-                            <p class="character-alias">
-                                <strong>Còn được biết đến:</strong>
-                                ${escapeHTML(aliases)}
-                            </p>
-                        ` : ""}
-
-                        ${titles ? `
-                            <p class="character-card-titles">
-                                ${escapeHTML(titles)}
-                            </p>
-                        ` : ""}
-
-                        <p class="character-description">
-                            ${escapeHTML(description)}
-                        </p>
-
-                        <div class="character-card-footer">
-                            <div class="character-card-meta">
-                                ${faction ? `
-                                    <span>
-                                        <i class="bi bi-flag me-1"></i>
-                                        ${escapeHTML(faction)}
-                                    </span>
-                                ` : ""}
-
-                                ${lifeYears ? `
-                                    <span>
-                                        <i class="bi bi-calendar3 me-1"></i>
-                                        ${escapeHTML(lifeYears)}
-                                    </span>
-                                ` : ""}
-                            </div>
-
-                            <span class="character-card-action">
-                                Khám phá
-                                <i class="bi bi-arrow-right"></i>
-                            </span>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        `;
-    }
-
-    function observeCharacterCards() {
-        const cards = elements.grid?.querySelectorAll("[data-reveal]");
-
-        if (!cards?.length) return;
-
-        if (
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-            !("IntersectionObserver" in window)
-        ) {
-            cards.forEach(card => card.classList.add("is-revealed"));
-            return;
-        }
-
-        const observer = new IntersectionObserver((entries, currentObserver) => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
-
-                const card = entry.target;
-                const index = [...cards].indexOf(card);
-
-                card.style.animationDelay = `${Math.min(index * 65, 390)}ms`;
-                card.classList.add("is-revealed");
-                currentObserver.unobserve(card);
-            });
-        }, {
-            threshold: 0.12,
-            rootMargin: "0px 0px -35px 0px"
-        });
-
-        cards.forEach(card => observer.observe(card));
-    }
-
-    async function loadCharacters() {
-        const requestId = ++state.loadingRequest;
-        showState("loading");
-
-        try {
-            let skip = 0;
-            let total = 0;
-            const allCharacters = [];
-
-            const firstResponse = await ApiClient.get(
-                "/api/characters/",
-                {
-                    limit: API_PAGE_SIZE,
-                    skip: 0,
-                    ...(state.keyword ? { keyword: state.keyword } : {})
-                }
-            );
-
-            if (requestId !== state.loadingRequest) return;
-
-            total = Number(firstResponse.total) || 0;
-
-            allCharacters.push(
-                ...(Array.isArray(firstResponse.data) ? firstResponse.data : [])
-            );
-
-            skip = API_PAGE_SIZE;
-
-            while (skip < total) {
-                const response = await ApiClient.get(
-                    "/api/characters/",
-                    {
-                        skip,
-                        limit: API_PAGE_SIZE,
-                        ...(state.keyword ? { keyword: state.keyword } : {})
-                    }
-                );
-
-                if (requestId !== state.loadingRequest) return;
-
-                const pageData = Array.isArray(response.data)
-                    ? response.data
-                    : [];
-
-                if (!pageData.length) break;
-
-                allCharacters.push(...pageData);
-                skip += API_PAGE_SIZE;
-            }
-
-            if (requestId !== state.loadingRequest) return;
-
-            const uniqueCharacters = new Map();
-
-            allCharacters.forEach(character => {
-                const id = getCharacterId(character);
-                if (id) uniqueCharacters.set(id, character);
-            });
-
-            state.allCharacters = [...uniqueCharacters.values()];
-            state.skip = 0;
-
-            populateFactionFilter();
-            renderFilteredCharacters();
-
-        } catch (error) {
-            if (requestId !== state.loadingRequest) return;
-
-            console.error("Character API error:", error);
-            showError(error.message);
-        }
-    }
-
-    function renderPagination() {
-        const totalPages = Math.ceil(state.total / state.limit);
-        const currentPage = Math.floor(state.skip / state.limit) + 1;
-
-        if (!elements.pagination) return;
-
-        elements.pagination.classList.toggle("d-none", totalPages <= 1);
-
-        if (elements.pageInfo) {
-            elements.pageInfo.textContent =
-                `${currentPage} / ${Math.max(totalPages, 1)}`;
-        }
-
-        if (elements.prev) elements.prev.disabled = currentPage <= 1;
-        if (elements.next) elements.next.disabled = currentPage >= totalPages;
-    }
-
-    async function showCharacterDetail(characterId) {
-        if (!characterId || !characterModal || !elements.modalBody) return;
-
-        const requestId = ++state.detailRequest;
-
-        characterModal.show();
-
-        elements.modalBody.innerHTML = `
-            <div class="character-state">
-                <div class="spinner-border" role="status"></div>
-                <p>Đang tải thông tin nhân vật...</p>
-            </div>
-        `;
-
-        try {
-            const response = await ApiClient.get(
-                `/api/characters/${encodeURIComponent(characterId)}`
-            );
-
-            if (requestId !== state.detailRequest) return;
-
-            const character = response?.data;
-
-            if (!character) {
-                throw new Error("Không tìm thấy thông tin nhân vật.");
-            }
-
-            renderCharacterDetail(character);
-
-        } catch (error) {
-            if (requestId !== state.detailRequest) return;
-
-            console.error("Character detail error:", error);
-
-            elements.modalBody.innerHTML = `
-                <div class="character-state">
-                    <i class="bi bi-exclamation-circle"></i>
-                    <h3>Không thể tải thông tin</h3>
-                    <p>${escapeHTML(error.message)}</p>
-                </div>
+                <span class="profile-event-arrow">
+                  <i class="bi bi-arrow-up-right"></i>
+                </span>
+              </a>
             `;
-        }
+          }).join("")}
+        </div>
+
+        <a class="profile-timeline-link" href="timeline.html">
+          Khám phá toàn bộ dòng thời gian
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      </section>
+    `;
+  }
+
+  /* ---------------------------------------------------------
+     SOURCES
+  --------------------------------------------------------- */
+
+  function getReadableSources(character) {
+    const candidates = [
+      character?.sources,
+      character?.source_names,
+      character?.source_titles,
+      character?.references
+    ];
+
+    for (const candidate of candidates) {
+      const items = parseList(candidate);
+
+      const readable = items
+        .map((item) => {
+          if (typeof item === "string") return item.trim();
+
+          return firstText(
+            item?.title,
+            item?.name,
+            item?.source_name,
+            item?.document_name,
+            item?.reference
+          );
+        })
+        .filter(Boolean)
+        .filter((item) => !/^SRC[_-]?\d+$/i.test(item));
+
+      if (readable.length) return [...new Set(readable)];
     }
 
-    function renderCharacterDetail(character) {
-        const name = normalizeText(character.name) || "Chưa xác định";
-        const aliases = formatAliases(character.alias);
-        const titles = normalizeText(character.titles);
-        const role = normalizeText(character.role);
-        const factions = getFaction(character);
-        const period = normalizeText(character.period);
-        const lifeYears = formatLifeYears(character);
+    return [];
+  }
 
-        // Gom thông tin nhận diện vào một cụm, tránh các khối rời rạc quá lớn.
-        const overview = [
-            renderOverviewItem("Tên gọi khác", aliases, "bi-person-lines-fill"),
-            renderOverviewItem("Năm sinh – năm mất", lifeYears, "bi-calendar3"),
-            renderOverviewItem("Nơi sinh", character.birth_place_name, "bi-geo-alt"),
-            renderOverviewItem("Nơi mất", character.death_place_name, "bi-geo"),
-            renderOverviewItem("Chức tước / danh hiệu", titles, "bi-award"),
-            renderOverviewItem("Vai trò", role, "bi-person-badge"),
-            renderOverviewItem("Phe phái", factions, "bi-flag"),
-            renderOverviewItem("Giai đoạn lịch sử", period, "bi-calendar-range")
-        ].filter(Boolean).join("");
+  function renderSources(character) {
+    const sources = getReadableSources(character);
 
-        const sections = [
-            formatDetailSection("THÂN THẾ VÀ TIỂU SỬ", character.bio, "bi-book"),
-            formatDetailSection("BỐI CẢNH LỊCH SỬ", character.historical_context, "bi-clock-history"),
-            formatDetailSection("QUÁ TRÌNH HOẠT ĐỘNG", character.career_history, "bi-journal-text"),
-            formatDetailSection("HOẠT ĐỘNG QUÂN SỰ", character.military_activities, "bi-shield"),
-            formatDetailSection("HOẠT ĐỘNG CHÍNH TRỊ", character.political_activities, "bi-bank"),
-            formatDetailSection("QUAN HỆ GIA ĐÌNH", character.family_relations, "bi-people"),
-            formatDetailSection("QUAN HỆ LỊCH SỬ", character.relationships_context, "bi-diagram-3"),
-            formatDetailSection("ĐÓNG GÓP LỊCH SỬ", character.contributions, "bi-award"),
-            formatDetailSection("ĐÁNH GIÁ LỊCH SỬ", character.historical_assessment, "bi-journal-check"),
-            formatRelatedEvents(character)
-        ].filter(Boolean).join("");
+    if (!sources.length) return "";
 
-        elements.modalBody.innerHTML = `
-            <div class="character-detail">
-                <header class="character-detail-header">
-                    <span class="character-category">
-                        ${escapeHTML(role || "NHÂN VẬT LỊCH SỬ")}
-                    </span>
+    return `
+      <section class="profile-section profile-sources">
+        <div class="profile-section-heading">
+          <span class="profile-section-icon">
+            <i class="bi bi-book"></i>
+          </span>
+          <div>
+            <span class="profile-section-eyebrow">TƯ LIỆU THAM KHẢO</span>
+            <h3>Chú thích nguồn</h3>
+          </div>
+        </div>
 
-                    <h2 class="character-detail-title">
-                        ${escapeHTML(name)}
-                    </h2>
+        <ol class="profile-source-list">
+          ${sources.map((source) => `
+            <li>${escapeHTML(source)}</li>
+          `).join("")}
+        </ol>
+      </section>
+    `;
+  }
 
-                    ${titles ? `
-                        <p class="character-detail-subtitle">
-                            ${escapeHTML(titles)}
-                        </p>
-                    ` : ""}
+  /* ---------------------------------------------------------
+     HERO PROFILE
+  --------------------------------------------------------- */
 
-                    ${lifeYears ? `
-                        <span class="character-detail-life">
-                            <i class="bi bi-calendar3"></i>
-                            ${escapeHTML(lifeYears)}
-                        </span>
-                    ` : ""}
-                </header>
+  function renderProfileHero(character) {
+    const name = getCharacterName(character);
+    const role = getRole(character);
+    const years = getLifeYears(character);
+    const aliases = getAliases(character);
+    const factions = getFactions(character);
+    const portrait = getPortrait(character);
 
-                ${overview ? `
-                    <section class="character-overview">
-                        <div class="character-overview-grid">
-                            ${overview}
-                        </div>
-                    </section>
-                ` : ""}
+    const dynasty = cleanText(character?.dynasty);
+    const period = cleanText(character?.period);
 
-                <div class="character-detail-content">
-                    ${sections || `
-                        <div class="character-detail-section">
-                            <p>Thông tin chi tiết đang được cập nhật.</p>
-                        </div>
-                    `}
-                </div>
+    const aliasHTML = aliases.length
+      ? `
+        <div class="profile-aliases">
+          <span class="profile-alias-label">Còn được biết đến với tên</span>
+          <div class="profile-alias-list">
+            ${aliases.map((alias) => `
+              <span>${escapeHTML(alias)}</span>
+            `).join("")}
+          </div>
+        </div>
+      `
+      : "";
+
+    const imageHTML = portrait
+      ? `
+        <div class="profile-hero-portrait">
+          <img
+            src="${escapeHTML(portrait)}"
+            alt="${escapeHTML(name)}"
+            onerror="this.remove(); this.parentElement.classList.add('portrait-unavailable');"
+          >
+          <span class="profile-portrait-caption">
+            TƯ LIỆU HÌNH ẢNH
+          </span>
+        </div>
+      `
+      : `
+        <div class="profile-hero-portrait portrait-unavailable">
+          <div class="profile-portrait-placeholder">
+            <span>${escapeHTML(getInitials(name))}</span>
+            <small>CHƯA CÓ ẢNH TƯ LIỆU</small>
+          </div>
+          <span class="profile-portrait-caption">
+            HỒ SƠ LƯU TRỮ
+          </span>
+        </div>
+      `;
+
+    return `
+      <header class="profile-hero">
+        <div class="profile-hero-background"></div>
+
+        <div class="profile-hero-inner">
+          <div class="profile-hero-content">
+            <span class="profile-hero-kicker">
+              <span></span>
+              HỒ SƠ NHÂN VẬT LỊCH SỬ
+            </span>
+
+            <h2>${escapeHTML(name)}</h2>
+
+            <p class="profile-hero-role">${escapeHTML(role)}</p>
+
+            <div class="profile-hero-years">
+              <i class="bi bi-calendar3"></i>
+              <span>${escapeHTML(years)}</span>
             </div>
-        `;
+
+            ${aliasHTML}
+
+            <div class="profile-hero-tags">
+              ${factions.map((faction) => `
+                <span class="profile-hero-tag">
+                  <i class="bi bi-flag"></i>
+                  ${escapeHTML(faction)}
+                </span>
+              `).join("")}
+
+              ${dynasty ? `
+                <span class="profile-hero-tag secondary">
+                  ${escapeHTML(dynasty)}
+                </span>
+              ` : ""}
+
+              ${period ? `
+                <span class="profile-hero-tag secondary">
+                  ${escapeHTML(period)}
+                </span>
+              ` : ""}
+            </div>
+          </div>
+
+          <div class="profile-hero-image-wrap">
+            ${imageHTML}
+          </div>
+        </div>
+
+        <div class="profile-hero-bottom">
+          <span>TÂY SƠN SỬ KÝ</span>
+          <span>HISTORICAL ARCHIVE</span>
+        </div>
+      </header>
+    `;
+  }
+
+  /* ---------------------------------------------------------
+     PROFILE NAVIGATION
+  --------------------------------------------------------- */
+
+  function renderProfileNavigation() {
+    return `
+      <nav class="profile-local-nav" aria-label="Điều hướng hồ sơ">
+        <a href="#profileContext">Bối cảnh</a>
+        <a href="#profileActivities">Hoạt động</a>
+        <a href="#profileNetwork">Quan hệ</a>
+        <a href="#profileAssessment">Dấu ấn</a>
+        <a href="#profileSources">Nguồn tư liệu</a>
+      </nav>
+    `;
+  }
+
+  /* ---------------------------------------------------------
+     FULL PROFILE
+  --------------------------------------------------------- */
+
+  function renderCharacterProfile(character) {
+    const historicalContext = cleanText(character?.historical_context);
+    const contributions = cleanText(character?.contributions);
+    const assessment = cleanText(character?.historical_assessment);
+
+    const contextHTML = historicalContext
+      ? renderTextSection(
+          "Bối cảnh lịch sử",
+          historicalContext,
+          "bi bi-map",
+          "profile-context-section"
+        ).replace(
+          'class="profile-section profile-context-section"',
+          'class="profile-section profile-context-section" id="profileContext"'
+        )
+      : "";
+
+    const contributionsHTML = contributions
+      ? renderTextSection(
+          "Đóng góp lịch sử",
+          contributions,
+          "bi bi-award",
+          "profile-contributions"
+        )
+      : "";
+
+    const assessmentHTML = assessment
+      ? renderTextSection(
+          "Đánh giá lịch sử",
+          assessment,
+          "bi bi-journal-bookmark",
+          "profile-assessment"
+        ).replace(
+          'class="profile-section profile-assessment"',
+          'class="profile-section profile-assessment" id="profileAssessment"'
+        )
+      : "";
+
+    const sections = [
+      contextHTML,
+      renderActivitySection(character),
+      renderRelationships(character),
+      renderRelatedEvents(character),
+      contributionsHTML,
+      assessmentHTML,
+      renderSources(character)
+    ].filter(Boolean);
+
+    return `
+      <article class="character-profile">
+        ${renderProfileHero(character)}
+        ${renderProfileNavigation()}
+
+        <div class="profile-content">
+          ${sections.length
+            ? sections.join("")
+            : `
+              <div class="profile-no-data">
+                <i class="bi bi-journal-text"></i>
+                <h3>Hồ sơ đang được bổ sung</h3>
+                <p>Thông tin chi tiết về nhân vật hiện chưa có trong cơ sở dữ liệu.</p>
+              </div>
+            `
+          }
+        </div>
+
+        <footer class="profile-footer">
+          <span>TRUNG TÂM TƯ LIỆU SỐ</span>
+          <span>TÂY SƠN SỬ KÝ · 1737—1802</span>
+        </footer>
+      </article>
+    `;
+  }
+
+  /* ---------------------------------------------------------
+     OPEN MODAL
+  --------------------------------------------------------- */
+
+  async function openCharacter(characterId) {
+    if (!characterId || !elements.modalBody) return;
+
+    elements.modalBody.innerHTML = `
+      <div class="profile-loading">
+        <div class="spinner-border" role="status"></div>
+        <p>Đang mở hồ sơ nhân vật...</p>
+      </div>
+    `;
+
+    if (window.bootstrap && elements.modal) {
+      bootstrapModal = bootstrapModal ||
+        new bootstrap.Modal(elements.modal);
+
+      bootstrapModal.show();
     }
+
+    try {
+      const character = await loadCharacterDetail(characterId);
+      elements.modalBody.innerHTML = renderCharacterProfile(character);
+
+      /*
+        Các liên kết điều hướng nội bộ trong hồ sơ
+        cuộn trong modal thay vì cuộn cả trang phía sau.
+      */
+      elements.modalBody
+        .querySelectorAll(".profile-local-nav a")
+        .forEach((link) => {
+          link.addEventListener("click", (event) => {
+            const targetId = link.getAttribute("href")?.slice(1);
+            const target = targetId
+              ? elements.modalBody.querySelector(`#${CSS.escape(targetId)}`)
+              : null;
+
+            if (!target) return;
+
+            event.preventDefault();
+
+            target.scrollIntoView({
+              behavior: "smooth",
+              block: "start"
+            });
+          });
+        });
+
+    } catch (error) {
+      console.error("[Characters] Detail error:", error);
+
+      elements.modalBody.innerHTML = `
+        <div class="profile-error">
+          <i class="bi bi-exclamation-circle"></i>
+          <h3>Không thể tải hồ sơ</h3>
+          <p>${escapeHTML(error.message)}</p>
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            data-retry-character="${escapeHTML(characterId)}"
+          >
+            Thử tải lại
+          </button>
+        </div>
+      `;
+    }
+  }
+
+  /* ---------------------------------------------------------
+     EVENTS
+  --------------------------------------------------------- */
+
+  function bindEvents() {
+    elements.searchForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      currentKeyword = elements.search?.value || "";
+      applyFilters();
+    });
+
+    elements.search?.addEventListener("input", () => {
+      if (!elements.search.value.trim()) {
+        currentKeyword = "";
+        applyFilters();
+      }
+    });
 
     elements.factionFilter?.addEventListener("change", () => {
-        state.faction = elements.factionFilter.value;
-        state.skip = 0;
-        renderFilteredCharacters();
+      currentFaction = elements.factionFilter.value;
+      applyFilters();
     });
 
-    elements.sortFilter?.addEventListener("change", () => {
-        state.sortBy = elements.sortFilter.value || "name_asc";
-        state.skip = 0;
-        renderFilteredCharacters();
+    elements.sort?.addEventListener("change", () => {
+      currentSort = elements.sort.value;
+      applyFilters();
     });
 
-    elements.resetFilters?.addEventListener("click", () => {
-        state.keyword = "";
-        state.faction = "";
-        state.sortBy = "name_asc";
-        state.skip = 0;
+    elements.reset?.addEventListener("click", () => {
+      currentKeyword = "";
+      currentFaction = "";
+      currentSort = "name_asc";
 
-        if (elements.searchInput) elements.searchInput.value = "";
-        if (elements.factionFilter) elements.factionFilter.value = "";
-        if (elements.sortFilter) elements.sortFilter.value = "name_asc";
+      if (elements.search) elements.search.value = "";
+      if (elements.factionFilter) elements.factionFilter.value = "";
+      if (elements.sort) elements.sort.value = "name_asc";
 
-        loadCharacters();
+      applyFilters();
     });
 
-    elements.searchForm?.addEventListener("submit", event => {
-        event.preventDefault();
-
-        state.keyword = elements.searchInput?.value.trim() || "";
-        state.skip = 0;
-
-        loadCharacters();
+    elements.prevPage?.addEventListener("click", () => {
+      if (currentPage <= 1) return;
+      currentPage -= 1;
+      renderCharacters();
+      scrollToCharacterList();
     });
 
-    elements.prev?.addEventListener("click", () => {
-        if (state.skip >= state.limit) {
-            state.skip -= state.limit;
-            renderFilteredCharacters();
-        }
-    });
-
-    elements.next?.addEventListener("click", () => {
-        if (state.skip + state.limit < state.total) {
-            state.skip += state.limit;
-            renderFilteredCharacters();
-        }
-    });
-
-    elements.grid?.addEventListener("click", event => {
-        const card = event.target.closest(
-            ".character-card[data-character-id]"
-        );
-
-        if (card) showCharacterDetail(card.dataset.characterId);
-    });
-
-    elements.grid?.addEventListener("keydown", event => {
-        const card = event.target.closest(
-            ".character-card[data-character-id]"
-        );
-
-        if (!card || !["Enter", " "].includes(event.key)) return;
-
-        event.preventDefault();
-        showCharacterDetail(card.dataset.characterId);
+    elements.nextPage?.addEventListener("click", () => {
+      const totalPages = Math.ceil(filteredCharacters.length / PAGE_SIZE);
+      if (currentPage >= totalPages) return;
+      currentPage += 1;
+      renderCharacters();
+      scrollToCharacterList();
     });
 
     elements.retry?.addEventListener("click", loadCharacters);
 
+    elements.grid?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-open-character]");
+      if (!button) return;
+
+      openCharacter(button.dataset.openCharacter);
+    });
+
+    elements.modalBody?.addEventListener("click", (event) => {
+      const retryButton = event.target.closest("[data-retry-character]");
+      if (!retryButton) return;
+
+      openCharacter(retryButton.dataset.retryCharacter);
+    });
+  }
+
+  function scrollToCharacterList() {
+    const section = document.querySelector(".character-list-section");
+    if (!section) return;
+
+    section.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  /* ---------------------------------------------------------
+     INIT
+  --------------------------------------------------------- */
+
+  function init() {
+    bindEvents();
     loadCharacters();
-});
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+
+})();
