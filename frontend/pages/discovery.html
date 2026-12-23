@@ -92,7 +92,6 @@
             <div class="panel-counter"><strong id="missionProgress">0/20</strong><span>thư đã giải mã</span></div>
           </div>
           <div id="missionList" class="mission-list" aria-live="polite"></div>
-          <p class="discovery-footnote">Hồ sơ được thiết kế như một hoạt động điều tra tư liệu mô phỏng. Mọi dữ kiện lịch sử phải đối chiếu với bản ghi sự kiện và tài liệu gốc; lời dẫn không phải tư liệu nguyên bản.</p>
         </section>
 
         <section class="discovery-panel" id="journalPanel" role="tabpanel" hidden>
@@ -145,7 +144,6 @@
               <div id="relationshipAnchorResults" class="relationship-anchor-results" hidden></div>
               <p id="relationshipAnchorSelected" class="relationship-anchor-selected">Chưa chọn nhân vật.</p>
             </div>
-            <div class="relationship-rules"><span><strong>10 giây</strong> cho mỗi câu</span><span>Trả lời sai hoặc hết giờ: bắt đầu lại từ câu 1</span><span>Thứ tự câu và đáp án được xáo trộn</span></div>
             <button type="button" class="btn relationship-start-btn" id="relationshipStart">Tạo thử thách</button>
             <p class="relationship-feedback" id="relationshipSetupFeedback" role="status"></p>
           </section>
@@ -159,15 +157,13 @@
             <p class="relationship-feedback" id="relationshipGameFeedback" role="status"></p>
           </section>
           <section class="relationship-result" id="relationshipResult" hidden><span class="section-kicker">HOÀN THÀNH MẠNG LƯỚI</span><h3>Bạn đã hoàn thiện sơ đồ!</h3><p id="relationshipResultText"></p><button type="button" class="btn relationship-start-btn" id="relationshipPlayAgain">Tạo lượt mới</button></section>
-          <p class="discovery-footnote">Câu hỏi trực tiếp lấy từ quan hệ đã lưu trong Neo4j. Câu hỏi suy luận chỉ sử dụng quy tắc có thể giải thích từ chuỗi dữ kiện; đây là kết luận suy luận của hệ thống, không phải một cạnh lịch sử được lưu trực tiếp.</p>
         </section>
 
         <section class="discovery-panel mindmap-inline-panel" id="mindmapPanel" role="tabpanel" hidden>
           <div class="panel-heading mindmap-inline-heading"><div><span class="section-kicker">GHÉP MẠCH · KHÁM PHÁ · KẾT NỐI</span><h2>Bản đồ tư duy lịch sử Tây Sơn</h2><p>Đọc từng mảnh nội dung và đặt chúng vào nhánh lịch sử phù hợp. Các mảnh giấy được xáo trộn sau mỗi lượt.</p></div><div class="panel-counter"><strong id="mindmapProgress">0 / 24</strong><span>mảnh đã ghép</span></div></div>
           <div class="mindmap-toolbar-inline"><div><strong id="mindmapProgressHint">Bản đồ đang chờ bạn hoàn thiện.</strong><span>Chọn một mảnh rồi chọn vị trí, hoặc kéo thả trực tiếp vào nhánh.</span></div><div class="mindmap-toolbar-actions"><button type="button" class="mindmap-tool-btn" id="mindmapShuffle">Xáo trộn giấy</button><button type="button" class="mindmap-tool-btn" id="mindmapReset">Làm lại</button></div></div>
-          <div class="mindmap-instructions"><span><i class="bi bi-hand-index"></i> Chọn mảnh → chọn vị trí</span><span><i class="bi bi-arrows-move"></i> Kéo thả; trang tự cuộn khi cần</span><span><i class="bi bi-diagram-3"></i> Sáu nhánh chủ đề lịch sử</span></div>
           <div class="mindmap-board" id="mindmapBoard"><div class="mindmap-center"><span>1771 — 1802</span><strong>PHONG TRÀO TÂY SƠN</strong></div><div class="mindmap-branches" id="mindmapBranches"></div></div>
-          <section class="paper-desk" aria-labelledby="paperDeskTitle"><div class="paper-desk-heading"><div><span class="section-kicker">BÀN TƯ LIỆU</span><h3 id="paperDeskTitle">Những mảnh giấy thất lạc</h3><p>Chỉ hiển thị nội dung tư liệu, không gắn tiêu đề để bạn phải tự nhận diện.</p></div><span class="paper-count" id="paperCount">24 mảnh</span></div><div class="paper-pile" id="paperPile" aria-live="polite"></div></section>
+          <section class="paper-desk" aria-labelledby="paperDeskTitle"><div class="paper-desk-heading"><div><span class="section-kicker">BÀN TƯ LIỆU</span><h3 id="paperDeskTitle">Những mảnh giấy thất lạc</h3></div><span class="paper-count" id="paperCount">24 mảnh</span></div><div class="paper-pile" id="paperPile" aria-live="polite"></div></section>
           <div class="mindmap-feedback" id="mindmapFeedback" role="status" aria-live="polite">Bắt đầu bằng cách chọn một mảnh tư liệu trên bàn.</div>
           <section class="mindmap-completion" id="mindmapCompletion" hidden><span class="section-kicker">BỨC TRANH ĐÃ HOÀN THIỆN</span><h3>Bạn đã nối lại các mạch lịch sử!</h3><p>Hãy quan sát toàn bộ bản đồ và thử giải thích cách các lĩnh vực tác động qua lại với nhau.</p><button class="mindmap-tool-btn" id="mindmapPlayAgain" type="button">Xáo trộn và chơi lại</button></section>
           <p class="mindmap-note">Bản đồ là mô hình học tập khái quát, không thay thế tư liệu gốc. Các diễn giải chi tiết cần tiếp tục đối chiếu với nguồn sử học trong kho tư liệu của dự án.</p>
