@@ -984,8 +984,6 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
   function renderSources(character) {
     const sources = getReadableSources(character);
 
-    if (!sources.length) return "";
-
     return `
       <section class="profile-section profile-sources">
         <div class="profile-section-heading">
@@ -999,9 +997,10 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
         </div>
 
         <ol class="profile-source-list">
-          ${sources.map((source) => `
-            <li>${escapeHTML(source)}</li>
-          `).join("")}
+          ${sources.length
+            ? sources.map((source) => `<li>${escapeHTML(source)}</li>`).join("")
+            : "<li>Chưa có nguồn tư liệu được liên kết với hồ sơ này trong dữ liệu hiện tại.</li>"
+          }
         </ol>
       </section>
     `;
