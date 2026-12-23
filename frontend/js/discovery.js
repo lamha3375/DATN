@@ -419,7 +419,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function moveJournal(direction){const i=state.events.findIndex(e=>eventId(e)===state.selectedEventId),next=state.events[i+direction];if(next)selectJournalEvent(eventId(next),true);}
+  function moveJournal(direction){const entries=[...$("journalChapterList").querySelectorAll("[data-journal-event]")];const i=entries.findIndex(item=>item.dataset.journalEvent===state.selectedEventId),next=entries[i+direction];if(next)selectJournalEvent(next.dataset.journalEvent,true);}
   function openJournalProfile(key){
     if(!JOURNAL_VIEWPOINTS[key])return;
     journalProfile=key;
@@ -553,7 +553,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("journalDetail").addEventListener("click", event => { if (event.target.closest("#journalEvidenceToggle")) { const panel = $("journalDetail").querySelector(".journal-graph-connections"); if (panel) { panel.hidden = !panel.hidden; event.target.closest("#journalEvidenceToggle").textContent = panel.hidden ? "Soi chiếu sử liệu" : "Ẩn phần đối chiếu"; } } });
   $("journalSearch").addEventListener("input", renderJournalList);
-  $("journalYearLimit")?.addEventListener("change",()=>{const v=Math.max(1771,Math.min(1802,Number($("journalYearLimit").value)||1802));$("journalYearLimit").value=String(v);renderJournalList();});
+  $("journalYearLimit")?.addEventListener("change",()=>{const v=Math.max(1771,Math.min(1802,Number($("journalYearLimit").value)||1802));$("journalYearLimit").value=String(v);state.selectedEventId=null;renderJournalList();const first=$("journalChapterList").querySelector("[data-journal-event]");if(first)selectJournalEvent(first.dataset.journalEvent,false);else $("journalDetail").innerHTML='<div class="discovery-empty">Không có sự kiện phù hợp trước mốc năm này trong địa bàn đang chọn.</div>';});
   $("journalTypeFilter")?.addEventListener("change", renderJournalList);
 
 
