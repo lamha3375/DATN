@@ -297,6 +297,10 @@ Không đưa lời dẫn hay kết luận ngoài JSON.
         word_count = self._word_count(valid_entries)
         if not valid_entries:
             raise RuntimeError("Không có đoạn nhật ký nào gắn được với sự kiện Neo4j đã truy xuất.")
+        if not 150 <= word_count <= 250:
+            raise RuntimeError(
+                f"Gemini không tạo được nhật ký đúng độ dài 150–250 từ sau hai lần thử (hiện có {word_count} từ)."
+            )
 
         # Build evidence only from verified IDs returned by Neo4j, never from model-invented sources.
         for entry in valid_entries:
