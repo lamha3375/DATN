@@ -92,13 +92,14 @@
 }
 
 .character-hero h1 {
+  color: #fff;
   font-size: clamp(38px, 5vw, 61px);
   line-height: 1.16;
   letter-spacing: -.055em;
 }
 
 .character-hero h1 em {
-  color: var(--ux-red);
+  color: #fff;
 }
 
 .character-hero-content > p {
