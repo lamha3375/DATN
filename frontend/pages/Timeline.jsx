@@ -2,8 +2,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { getTimeline } from "../services/timeline";
 
-const MIN_YEAR = 1771;
-const MAX_YEAR = 1802;
+const MIN_YEAR = 1700;
+const MAX_YEAR = 1890;
 
 function formatDate(date) {
     if (!date) return "Chưa xác định";
@@ -201,16 +201,10 @@ export default function Timeline() {
                     </span>
 
                     <h1>DÒNG THỜI GIAN TÂY SƠN</h1>
-
-                    <p>
-                        Hành trình lịch sử từ cuộc khởi nghĩa Tây Sơn
-                        năm 1771 đến khi kết thúc triều đại năm 1802.
-                    </p>
-
                     <div className="timeline-hero-years">
-                        <span>1771</span>
+                        <span>1737</span>
                         <div className="timeline-hero-line" />
-                        <span>1802</span>
+                        <span>1820</span>
                     </div>
                 </div>
             </section>
@@ -222,7 +216,7 @@ export default function Timeline() {
 
                     <input
                         type="text"
-                        placeholder="Tìm kiếm sự kiện lịch sử..."
+                        placeholder="Tìm kiếm ..."
                         value={keyword}
                         onChange={(e) => setKeyword(e.target.value)}
                     />
@@ -361,7 +355,7 @@ export default function Timeline() {
             </section>
 
             <footer className="timeline-footer">
-                DÒNG THỜI GIAN LỊCH SỬ TÂY SƠN · 1771 – 1802
+                DÒNG THỜI GIAN LỊCH SỬ 
             </footer>
 
             <TimelineDetail

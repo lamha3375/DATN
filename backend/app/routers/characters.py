@@ -16,7 +16,7 @@ router = APIRouter(
 def get_characters(
     request: Request,
     skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=20, ge=1, le=100),
+    limit: int = Query(default=20, ge=1, le=200),
     keyword: Optional[str] = Query(default=None)
 ):
     driver = request.app.state.neo4j_driver

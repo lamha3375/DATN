@@ -114,7 +114,10 @@ class TimelineService:
                     CONTAINS toLower($keyword)
           )
 
-        // Lấy nhân vật liên quan
+        // =================================================
+        // RELATED PEOPLE
+        // =================================================
+
         CALL {
             WITH e
 
@@ -138,7 +141,10 @@ class TimelineService:
             ) AS related_people
         }
 
-        // Lấy địa điểm liên quan
+        // =================================================
+        // RELATED LOCATIONS
+        // =================================================
+
         CALL {
             WITH e
 
@@ -161,6 +167,31 @@ class TimelineService:
             ) AS related_locations
         }
 
+        // =================================================
+        // RELATED SOURCES
+        // =================================================
+
+        CALL {
+            WITH e
+
+            OPTIONAL MATCH (e)-[rs]-(s:Source)
+
+            RETURN collect(
+                DISTINCT CASE
+                    WHEN s IS NULL THEN null
+                    ELSE {
+                        id: elementId(s),
+                        source: properties(s),
+                        relationship: type(rs)
+                    }
+                END
+            ) AS related_sources
+        }
+
+        // =================================================
+        // FINAL RESULT
+        // =================================================
+
         RETURN
             props AS event,
             event_year AS year,
@@ -177,7 +208,12 @@ class TimelineService:
                 place IN related_locations
                 WHERE place IS NOT NULL
                   AND place.name IS NOT NULL
-            ] AS locations
+            ] AS locations,
+
+            [
+                src IN related_sources
+                WHERE src IS NOT NULL
+            ] AS sources
 
         ORDER BY
             year ASC,
@@ -210,6 +246,7 @@ class TimelineService:
 
                 event["people"] = record["people"] or []
                 event["locations"] = record["locations"] or []
+                event["sources"] = record["sources"] or []
 
                 events.append(event)
 

@@ -20,7 +20,7 @@ const API_BASE = (
 const CHARACTERS_API = `${API_BASE}/api/characters/`;
 
   const PAGE_SIZE = 12;
-  const MAX_FETCH_LIMIT = 100;
+  const MAX_FETCH_LIMIT = 150;
 
   const $ = (id) => document.getElementById(id);
 
