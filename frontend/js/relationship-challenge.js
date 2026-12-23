@@ -182,7 +182,8 @@ document.addEventListener("DOMContentLoaded", () => {
       ui.setupFeedback.textContent = "Hãy tìm và chọn nhân vật trung tâm trước khi bắt đầu.";
       return;
     }
-    state.requestedCount = Number(ui.count.value) || 10;
+    state.requestedCount = Math.max(1, Math.min(30, Number(ui.count.value) || 10));
+    ui.count.value = String(state.requestedCount);
     ui.start.disabled = true;
     ui.start.textContent = "Đang tạo sơ đồ...";
     ui.setupFeedback.textContent = "";
