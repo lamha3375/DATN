@@ -71,17 +71,30 @@
     setStatus("Đang truy xuất các quan hệ từ Neo4j...");
 
     try {
-      const search = await API.get("/api/graph/search", {
-        keyword: name,
+      let search = await API.get("/api/graph/search", {
+        keyword: detail?.id || name,
         entity_type: "Person",
         limit: 10
       });
-      const results = Array.isArray(search?.results) ? search.results : [];
-      const exact = results.find(item =>
-        String(item.name || item.properties?.name || item.properties?.full_name || "")
-          .trim().toLocaleLowerCase("vi") === name.trim().toLocaleLowerCase("vi")
+      let results = Array.isArray(search?.results) ? search.results : [];
+      let root = results.find(item =>
+        String(item.business_id || item.properties?.id || "") === String(detail?.id || "")
       );
-      const root = exact || results[0];
+      if (!root) {
+        root = results.find(item =>
+          String(item.properties?.name || item.properties?.full_name || "")
+            .trim().toLocaleLowerCase("vi") === name.trim().toLocaleLowerCase("vi")
+        );
+      }
+      if (!root && detail?.id) {
+        search = await API.get("/api/graph/search", { keyword: name, entity_type: "Person", limit: 10 });
+        results = Array.isArray(search?.results) ? search.results : [];
+        root = results.find(item =>
+          String(item.properties?.name || item.properties?.full_name || "")
+            .trim().toLocaleLowerCase("vi") === name.trim().toLocaleLowerCase("vi")
+        ) || results[0];
+      }
+      root = root || results[0];
 
       if (!root) {
         setStatus("Chưa tìm thấy nút nhân vật trong đồ thị Neo4j.");
