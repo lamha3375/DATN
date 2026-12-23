@@ -366,20 +366,17 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     const replacements = new Map();
 
     const requests = [];
-    if (sourceIds.length) {
+    sourceIds.forEach(id => {
       requests.push(
-        window.ApiClient.get("/api/sources/", { skip: 0, limit: 100 })
+        window.ApiClient.get(`/api/sources/${encodeURIComponent(id)}`)
           .then(payload => {
-            const list = Array.isArray(payload?.data) ? payload.data : [];
-            list.forEach(source => {
-              const id = firstText(source?.source_id, source?.id);
-              const title = firstText(source?.title, source?.name, source?.source_name);
-              if (id && title) replacements.set(id.toUpperCase(), title);
-            });
+            const source = payload?.data || payload;
+            const title = firstText(source?.title, source?.name, source?.source_name);
+            if (title) replacements.set(id.toUpperCase(), title);
           })
-          .catch(error => console.warn("[Characters] Cannot resolve source titles:", error))
+          .catch(error => console.warn("[Characters] Cannot resolve source title:", id, error))
       );
-    }
+    });
 
     eventIds.forEach(id => {
       requests.push(
