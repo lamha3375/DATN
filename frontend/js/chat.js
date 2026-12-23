@@ -242,7 +242,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         : (source.page_number != null ? [source.page_number] : []);
                     if (pages.length) details.push("tr. " + pages.join(", "));
                     if (source.document_names?.length) details.push(source.document_names.join(", "));
-                    if (source.source_id) details.push(source.source_id);
 
                     if (details.length) {
                         const meta = document.createElement("small");
@@ -256,6 +255,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     section.appendChild(list);
                     content.appendChild(section);
                 }
+            } else if (message.role === "assistant" && message.isHistoryRelated !== false) {
+                const section = document.createElement("section");
+                section.className = "chat-message-sources";
+                const heading = document.createElement("strong");
+                heading.textContent = "Nguồn tham khảo";
+                const note = document.createElement("p");
+                note.textContent = "Chưa truy xuất được nguồn có tên để dẫn cho câu trả lời này. Hãy đối chiếu thêm tài liệu gốc.";
+                section.append(heading, note);
+                content.appendChild(section);
             }
         }
 
