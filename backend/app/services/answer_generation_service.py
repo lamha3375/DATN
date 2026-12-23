@@ -90,7 +90,8 @@ class AnswerGenerationService:
                 if source_id else None
             )
 
-            if not document_name and not source_id:
+            # Do not expose a technical source_id as the visible title.
+            if not document_name:
                 return
 
             key = (
