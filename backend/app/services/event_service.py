@@ -75,7 +75,7 @@ class EventService:
            OR toLower(coalesce(e.rag_text, ''))
                 CONTAINS toLower($keyword)
 
-        OPTIONAL MATCH (e)-[:THAM_GIA_SU_KIEN|CHI_HUY_SU_KIEN]-(p:Person)
+        OPTIONAL MATCH (e)-[:PARTICIPATED_IN|COMMANDS]-(p:Person)
         WITH e, collect(DISTINCT CASE
             WHEN p IS NULL THEN NULL
             ELSE {
@@ -84,7 +84,7 @@ class EventService:
             }
         END) AS people
 
-        OPTIONAL MATCH (e)-[:TRICH_DAN_TU_NGUON]-(s:Source)
+        OPTIONAL MATCH (e)-[:SOURCED_FROM]-(s:Source)
         WITH e, people, collect(DISTINCT CASE
             WHEN s IS NULL THEN NULL
             ELSE {
