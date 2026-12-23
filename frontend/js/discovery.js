@@ -420,51 +420,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function moveJournal(direction){const entries=[...$("journalChapterList").querySelectorAll("[data-journal-event]")];const i=entries.findIndex(item=>item.dataset.journalEvent===state.selectedEventId),next=entries[i+direction];if(next)selectJournalEvent(next.dataset.journalEvent,true);}
-  let journalGenerationToken = 0;
-
-  async function generatePersonalJournal(profileId, year) {
-    const token = ++journalGenerationToken;
-    const page = $("journalDetail");
-    page.innerHTML = '<div class="journal-ai-loading"><span class="discovery-loading">Đang truy xuất sự kiện, bối cảnh và sử liệu từ Neo4j; sau đó mới biên soạn nhật ký...</span></div>';
-    try {
-      const result = await window.ApiClient.post("/api/journal/generate", {
-        profile_id: profileId,
-        year: Number(year)
-      });
-      if (token !== journalGenerationToken || profileId !== journalProfile) return;
-      if (result.status !== "generated" || !Array.isArray(result.entries) || !result.entries.length) {
-        page.innerHTML = '<div class="discovery-empty"><strong>Chưa đủ tư liệu để viết nhật ký cho năm này.</strong><p>' + escapeHTML(result.message || "Neo4j chưa có sự kiện phù hợp với địa bàn và mốc năm đã chọn.") + '</p><small>Hệ thống không tự dựng sự kiện khi thiếu căn cứ.</small></div>';
-        return;
-      }
-      const entriesHtml = result.entries.map(entry => {
-        const evidence = Array.isArray(entry.evidence) ? entry.evidence : [];
-        const evidenceHtml = evidence.map(item => {
-          const sources = Array.isArray(item.sources) ? item.sources : [];
-          const sourceHtml = sources.length ? '<ul class="journal-ai-source-list">' + sources.map(source => {
-            const title = source.title || source.source_id || "Nguồn tư liệu";
-            const link = typeof source.link === "string" && /^https?:\/\//i.test(source.link)
-              ? '<a href="' + escapeHTML(source.link) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(title) + '</a>'
-              : escapeHTML(title);
-            const pages = source.pages || source.page_number || source.note_page;
-            return '<li>' + link + (source.author ? ' — ' + escapeHTML(source.author) : '') + (pages ? ' · ' + escapeHTML(pages) : '') + (source.source_id ? ' <small>(' + escapeHTML(source.source_id) + ')</small>' : '') + '</li>';
-          }).join("") + '</ul>' : '<p class="journal-ai-no-source">Bản ghi sự kiện này chưa có quan hệ Source được truy xuất.</p>';
-          const context = Array.isArray(item.historical_context) ? item.historical_context : [];
-          const contextHtml = context.length ? '<div class="journal-ai-context"><strong>Bối cảnh lịch sử liên quan</strong><pre>' + escapeHTML(context.map(value => JSON.stringify(value.properties || value)).join("\n")) + '</pre></div>' : '';
-          return '<article class="journal-ai-evidence-item"><strong>' + escapeHTML(item.event_name || item.event_id) + ' · ' + escapeHTML(item.year || "") + '</strong><small>' + escapeHTML(item.event_id || "") + (item.location ? ' · ' + escapeHTML(item.location) : '') + '</small>' + (item.description ? '<p>' + escapeHTML(item.description) + '</p>' : '') + sourceHtml + contextHtml + '</article>';
-        }).join("");
-        return '<section class="journal-ai-entry"><p>' + escapeHTML(entry.text) + '</p><details class="journal-ai-evidence"><summary>Soi chiếu sử liệu · ' + evidence.length + ' dấu mốc</summary><div class="journal-ai-evidence-body">' + evidenceHtml + '</div></details></section>';
-      }).join("");
-      page.innerHTML =
-        '<div class="journal-page-topline"><span>' + escapeHTML(JOURNAL_VIEWPOINTS[profileId].title) + '</span><span>NHẬT KÝ TÁI DỰNG BẰNG AI</span></div>' +
-        '<div class="journal-page-date"><span>MỐC NĂM ĐƯỢC CHỌN</span><strong>' + escapeHTML(result.year) + '</strong></div>' +
-        '<h4 class="journal-page-title">' + escapeHTML(JOURNAL_VIEWPOINTS[profileId].label) + '</h4>' +
-        '<div class="journal-page-meta">NỘI DUNG HƯ CẤU · DỮ KIỆN ĐƯỢC ĐỐI CHIẾU VỚI KNOWLEDGE GRAPH</div>' +
-        '<div class="journal-ai-disclaimer">Nhân vật là hình mẫu tổng hợp hư cấu. Mỗi đoạn có mục “Soi chiếu sử liệu” để xem các sự kiện và nguồn được dùng. Những chi tiết đời tư không có trong tư liệu không được xem là sự thật lịch sử.</div>' +
-        entriesHtml +
-        '<div class="journal-ai-word-count">' + escapeHTML(result.word_count) + ' từ · ' + escapeHTML(result.retrieved_event_count) + ' sự kiện đã truy xuất' + (result.word_count_valid ? '' : ' · Độ dài ngoài khoảng mục tiêu') + '</div>';
-    } catch (error) {
-      if (token !== journalGenerationToken) return;
-      page.innerHTML = '<div class="discovery-empty"><strong>Chưa thể tạo nhật ký.</strong><p>' + escapeHTML(error.message || "Không thể kết nối dịch vụ tạo nhật ký.") + '</p><small>Kiểm tra Backend, kết nối Neo4j và cấu hình Gemini rồi thử lại.</small></div>';
+  function openFirstVisibleJournalEvent() {
+    const first = $("journalChapterList").querySelector("[data-journal-event]");
+    if (first) {
+      selectJournalEvent(first.dataset.journalEvent, false);
+    } else {
+      $("journalDetail").innerHTML = '<div class="discovery-empty">Không tìm thấy dấu mốc phù hợp với hình mẫu và mốc năm đã chọn.</div>';
     }
   }
 
@@ -481,9 +442,9 @@ document.addEventListener("DOMContentLoaded", () => {
     $("journalYearLimit").value=String(profile.to);
     state.selectedEventId=null;
     renderJournalList();
-    generatePersonalJournal(key, profile.to);
+    openFirstVisibleJournalEvent();
   }
-  function closeJournalToCover(){journalGenerationToken++;journalProfile="";state.selectedEventId=null;$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
+  function closeJournalToCover(){journalProfile="";state.selectedEventId=null;$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
 
   function getChallengeStats() {
     try {
@@ -597,7 +558,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("journalDetail").addEventListener("click", event => { if (event.target.closest("#journalEvidenceToggle")) { const panel = $("journalDetail").querySelector(".journal-graph-connections"); if (panel) { panel.hidden = !panel.hidden; event.target.closest("#journalEvidenceToggle").textContent = panel.hidden ? "Soi chiếu sử liệu" : "Ẩn phần đối chiếu"; } } });
   $("journalSearch").addEventListener("input", renderJournalList);
-  $("journalYearLimit")?.addEventListener("change",()=>{const profile=JOURNAL_VIEWPOINTS[journalProfile];if(!profile)return;const v=Math.max(profile.from,Math.min(profile.to,Number($("journalYearLimit").value)||profile.to));$("journalYearLimit").value=String(v);state.selectedEventId=null;renderJournalList();generatePersonalJournal(journalProfile,v);});
+  $("journalYearLimit")?.addEventListener("change",()=>{const profile=JOURNAL_VIEWPOINTS[journalProfile];if(!profile)return;const v=Math.max(profile.from,Math.min(profile.to,Number($("journalYearLimit").value)||profile.to));$("journalYearLimit").value=String(v);state.selectedEventId=null;renderJournalList();openFirstVisibleJournalEvent();});
   $("journalTypeFilter")?.addEventListener("change", renderJournalList);
 
 
@@ -619,7 +580,7 @@ document.addEventListener("DOMContentLoaded", () => {
     console.error("[Discovery] Không thể tải dữ liệu:", error);
     $("missionList").innerHTML = '<div class="discovery-empty">Không thể tải dữ liệu sự kiện. Vui lòng kiểm tra FastAPI và kết nối Neo4j, sau đó tải lại trang.</div>';
     $("journalChapterList").innerHTML = '<div class="discovery-empty">Chưa thể kết nối Backend.</div>';
-    $("journalDetail").innerHTML = '<div class="discovery-empty">Nhật ký cần dữ liệu từ API /api/timeline/.</div>';
+    $("journalDetail").innerHTML = '<div class="discovery-empty">Nhật ký cần dữ liệu sự kiện từ Backend.</div>';
     updateProgressViews();
   });
 });
