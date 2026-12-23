@@ -214,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     if (typeof urlValue === "string") {
                         try {
-                            const parsed = new URL(urlValue, window.location.origin);
+                            const parsed = new URL(urlValue);
                             if (parsed.protocol === "https:" || parsed.protocol === "http:") {
                                 safeUrl = parsed.href;
                             }
