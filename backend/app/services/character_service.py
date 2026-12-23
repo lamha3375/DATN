@@ -132,26 +132,65 @@ class CharacterService:
         query = """
         MATCH (c:Person {id: $character_id})
 
-        OPTIONAL MATCH (c)-[:THUOC_VE_PHE_PHAI]-(f:Faction)
+        CALL {
+            WITH c
+            OPTIONAL MATCH (c)-[:BELONGS_TO]-(f:Faction)
+            RETURN collect(DISTINCT CASE
+                WHEN trim(coalesce(f.name, f.faction_name, '')) <> ''
+                THEN trim(coalesce(f.name, f.faction_name))
+                ELSE NULL
+            END) AS faction_names
+        }
 
-        WITH
-            c,
-            collect(
-                DISTINCT CASE
-                    WHEN trim(coalesce(f.name, f.faction_name, '')) <> ''
-                    THEN trim(coalesce(f.name, f.faction_name))
-                    ELSE NULL
-                END
-            ) AS faction_names
+        CALL {
+            WITH c
+            OPTIONAL MATCH (c)-[r:PARTICIPATED_IN|COMMANDS]-(e:Event)
+            RETURN collect(DISTINCT CASE
+                WHEN e IS NULL THEN NULL
+                ELSE {
+                    event_id: e.event_id,
+                    event_name: e.event_name,
+                    start_date: e.start_date,
+                    relationship: type(r)
+                }
+            END) AS related_events
+        }
 
-        WITH
-            c,
-            [name IN faction_names WHERE name IS NOT NULL] AS factions
+        CALL {
+            WITH c
+            OPTIONAL MATCH (c)-[r]-(p:Person)
+            WHERE p <> c
+            RETURN collect(DISTINCT CASE
+                WHEN p IS NULL THEN NULL
+                ELSE {
+                    id: coalesce(p.id, p.person_id),
+                    name: coalesce(p.name, p.full_name),
+                    relationship: type(r)
+                }
+            END) AS relationships
+        }
+
+        CALL {
+            WITH c
+            OPTIONAL MATCH (c)-[:PARTICIPATED_IN|COMMANDS]-(e:Event)-[:SOURCED_FROM]-(s:Source)
+            RETURN collect(DISTINCT CASE
+                WHEN s IS NULL THEN NULL
+                ELSE {
+                    source_id: coalesce(s.source_id, s.id),
+                    title: coalesce(s.title, s.name, s.source_name),
+                    author: s.author,
+                    publication_year: coalesce(s.publication_year, s.year),
+                    link: coalesce(s.link, s.url)
+                }
+            END) AS sources
+        }
 
         RETURN
             properties(c) AS character,
-            factions
-
+            [name IN faction_names WHERE name IS NOT NULL] AS factions,
+            [item IN related_events WHERE item IS NOT NULL] AS related_events,
+            [item IN relationships WHERE item IS NOT NULL] AS relationships,
+            [item IN sources WHERE item IS NOT NULL] AS sources
         LIMIT 1
         """
 
@@ -167,4 +206,12 @@ class CharacterService:
             if not record:
                 return None
 
-            return self._character_with_factions(record)
+            character = dict(record["character"] or {})
+            character["factions"] = [
+                value for value in (record.get("factions") or [])
+                if isinstance(value, str) and value.strip()
+            ]
+            character["related_events"] = record.get("related_events") or []
+            character["relationships"] = record.get("relationships") or []
+            character["sources"] = record.get("sources") or []
+            return character
