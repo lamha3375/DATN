@@ -606,3 +606,64 @@ body.letter-modal-open { overflow:hidden; }
 @media(max-width:900px){.journal-personas{grid-template-columns:repeat(2,minmax(0,1fr))}.journal-book-heading{grid-template-columns:1fr auto}}
 @media(max-width:650px){.journal-cover{padding:28px 18px}.journal-personas{grid-template-columns:1fr}.journal-persona{min-height:0}.journal-book-heading{grid-template-columns:1fr}.journal-book-progress{text-align:left}.journal-page-leaf{padding:24px 19px 18px}.journal-reflection-footer{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.journal-page-leaf{animation:none!important;display:none}.journal-persona{transition:none!important}}
+
+/* Discovery upgrades: filterable full-period journal and linked graph evidence. */
+.journal-filter-label {
+  display: block;
+  margin: 13px 0 6px;
+  color: #62594d;
+  font-size: 10px;
+  font-weight: 700;
+}
+#journalTypeFilter {
+  min-height: 39px;
+  margin-bottom: 14px;
+  border-color: #e4dccf;
+  border-radius: 6px;
+  color: #40372d;
+  font-size: 11px;
+}
+.journal-graph-connections {
+  margin: 26px 0 8px;
+  padding: 20px 22px;
+  border: 1px solid #e7dfd2;
+  border-radius: 9px;
+  background: #fbf8f1;
+}
+.journal-graph-connections h5 {
+  margin: 0 0 10px;
+  color: #493b2a;
+  font-size: 12px;
+  font-weight: 800;
+}
+.journal-related-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.journal-related-people a {
+  display: inline-flex;
+  padding: 7px 11px;
+  border: 1px solid #dfd2bd;
+  border-radius: 22px;
+  background: #fffefa;
+  color: #783b30;
+  font-size: 11px;
+  text-decoration: none;
+}
+.journal-related-people a:hover { background: #efe5d5; }
+.journal-graph-connections ol {
+  margin: 0;
+  padding-left: 19px;
+  color: #51483c;
+  font-size: 11px;
+  line-height: 1.75;
+}
+.journal-graph-connections li { padding: 5px 0; }
+.journal-graph-connections li a { color: #7f392f; font-weight: 700; }
+.journal-graph-connections li small {
+  display: block;
+  color: #766c5f;
+  font-size: 10px;
+}
