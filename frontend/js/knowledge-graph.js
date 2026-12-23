@@ -399,8 +399,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (el.error) el.error.hidden = true;
     }
 
-    function hideDetailPanel() {
-    }
 
     function updateStatus(message) {
         if (el.status) el.status.textContent = message;
@@ -1277,7 +1275,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     const starter = pool[Math.floor(Math.random() * pool.length)];
                     focusNode(starter.id);
                     await expandNode(starter.id);
-                    hideDetailPanel();
                     updateStatus(`Điểm bắt đầu ngẫu nhiên: ${getNodeName(starter)} · ${overview.returned_nodes || overview.nodes.length} nút tổng quan`);
                 } else {
                     updateStatus("Chưa có nút nhân vật hoặc sự kiện để làm điểm bắt đầu.");
@@ -1599,7 +1596,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!state.expandedIds.has(nodeId)) {
                 await expandNode(nodeId);
             }
-            hideDetailPanel();
 
             return;
         }
@@ -1629,7 +1625,6 @@ document.addEventListener("DOMContentLoaded", () => {
         focusNode(nodeId);
 
         await expandNode(nodeId);
-        hideDetailPanel();
     }
 
     // ================================================
@@ -1679,7 +1674,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     el.filter?.addEventListener("change", () => {
         applyFilter();
-        if (state.selectedId) renderRelations(state.selectedId);
         if (el.searchResults) el.searchResults.hidden = true;
         scheduleNodeControls();
     });
