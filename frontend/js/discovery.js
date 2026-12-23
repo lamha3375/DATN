@@ -295,6 +295,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if(!state.events.length){list.innerHTML='<div class="discovery-empty">Chưa có dữ liệu sự kiện từ Backend.</div>';return;}
     const term=$("journalSearch").value.trim().toLocaleLowerCase("vi");
     const typeFilter=$("journalTypeFilter")?.value || "";
+    const profile=JOURNAL_VIEWPOINTS[journalProfile];
+    const yearLimit=Math.max(1771,Math.min(1802,Number($("journalYearLimit")?.value||profile?.to||1802)));
+    const places=profile?.places||[];
     const filtered=state.events.filter(e=>{
       const type=String(e?.eventType ?? e?.event_type ?? e?.sub_event_type ?? "");
       const year=Number(eventYear(e));
@@ -417,7 +420,25 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function moveJournal(direction){const i=state.events.findIndex(e=>eventId(e)===state.selectedEventId),next=state.events[i+direction];if(next)selectJournalEvent(eventId(next),true);}
-  function openJournalProfile(key){if(!JOURNAL_VIEWPOINTS[key])return;journalProfile=key;$("journalCover").hidden=true;$("journalBookExperience").hidden=false;$("journalBookTitle").textContent=JOURNAL_VIEWPOINTS[key].label.toLocaleUpperCase("vi");$("journalSearch").value="";renderJournalList();const current=state.events.find(e=>eventId(e)===state.selectedEventId)||state.events[0];if(current)selectJournalEvent(eventId(current),false);}
+  function openJournalProfile(key){
+    if(!JOURNAL_VIEWPOINTS[key])return;
+    journalProfile=key;
+    const profile=JOURNAL_VIEWPOINTS[key];
+    $("journalCover").hidden=true;
+    $("journalBookExperience").hidden=false;
+    $("journalBookTitle").textContent=profile.label.toLocaleUpperCase("vi");
+    $("journalSearch").value="";
+    $("journalYearLimit").value=String(profile.to);
+    state.selectedEventId=null;
+    renderJournalList();
+    const current=state.events.find(e=>{
+      const year=Number(eventYear(e));
+      const placeText=[e?.location,e?.location_name,e?.place,e?.historical_location,e?.modern_location,e?.region,e?.province,e?.district,e?.description].flatMap(v=>Array.isArray(v)?v:[v]).filter(Boolean).join(" ").toLocaleLowerCase("vi");
+      return Number.isFinite(year)&&year>=profile.from&&year<=profile.to&&profile.places.some(place=>placeText.includes(place.toLocaleLowerCase("vi")));
+    });
+    if(current)selectJournalEvent(eventId(current),false);
+    else $("journalDetail").innerHTML='<div class="discovery-empty">Chưa có sự kiện được ánh xạ tới địa bàn này trong dữ liệu hiện tại. Hãy kiểm tra trường địa điểm của các sự kiện trong Neo4j.</div>';
+  }
   function closeJournalToCover(){$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
 
   function getChallengeStats() {
