@@ -398,7 +398,8 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     let readable = raw;
     [...eventIds, ...sourceIds].forEach(id => {
       const title = replacements.get(id.toUpperCase());
-      readable = readable.replace(new RegExp(id.replace(/[.*+?^${}()|[\]\\]/g, "\\  async function resolveRelatedEventNames(character) {"), "gi"),
+      readable = readable.replace(new RegExp(id, "gi"),
+        title || (id.startsWith("EVT") ? "Sự kiện chưa có tên trong dữ liệu" : "Nguồn tư liệu chưa có tên trong danh mục"));
         title || (id.startsWith("EVT") ? "Sự kiện chưa có tên trong dữ liệu" : "Nguồn tư liệu chưa có tên trong danh mục"));
     });
 
