@@ -305,11 +305,48 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("typingIndicator")?.remove();
     }
 
-    function showError(message) {
+    function showError(message, retryHandler = null) {
         const error = document.createElement("div");
         error.className = "chat-error";
-        error.textContent = message;
+        const text = document.createElement("p");
+        text.textContent = message;
+        error.appendChild(text);
+
+        if (typeof retryHandler === "function") {
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "chat-error-retry";
+            retry.textContent = "Thử gửi lại";
+            retry.addEventListener("click", () => {
+                retry.disabled = true;
+                retry.textContent = "Đang thử lại...";
+                retryHandler().catch(() => {
+                    retry.disabled = false;
+                    retry.textContent = "Thử gửi lại";
+                });
+            });
+            error.appendChild(retry);
+        }
+
         chatMessages.appendChild(error);
+        scrollBottom();
+    }
+
+    async function retryAssistantAnswer(question) {
+        const result = await chat.ask(question);
+        const assistantMessage = {
+            role: "assistant",
+            content: result.answer,
+            sources: result.sources,
+            sufficient: result.sufficient,
+            isHistoryRelated: result.isHistoryRelated,
+            createdAt: new Date().toISOString()
+        };
+        chat.addMessage(activeConversationId, assistantMessage);
+        renderMessage(assistantMessage);
+        renderHistory();
+        const oldErrors = chatMessages.querySelectorAll(".chat-error");
+        oldErrors.forEach(item => item.remove());
         scrollBottom();
     }
 
@@ -633,7 +670,8 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
             removeTyping();
             showError(
-                error.message || "Không thể kết nối đến hệ thống. Vui lòng thử lại."
+                error.message || "Không thể kết nối đến hệ thống. Vui lòng thử lại.",
+                () => retryAssistantAnswer(text)
             );
         } finally {
             isSending = false;
