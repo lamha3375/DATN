@@ -112,8 +112,7 @@
           </div>
 
           <h1>
-            Theo dòng chảy thời gian,<br>
-            <em>tìm hiểu những bước ngoặt lịch sử.</em>
+            Theo dòng chảy thời gian, <em>tìm hiểu những bước ngoặt lịch sử.</em>
           </h1>
 
           <p>
@@ -286,33 +285,8 @@
           <!-- Trục năm đã được lược bỏ; lọc thời gian bằng khoảng năm phía trên. -->
 
         </div>
-      </div>
-    </section>
 
-
-
-    <section class="lens-section" id="historicalLens">
-      <div class="container lens-shell">
-        <div class="lens-heading"><span class="section-kicker">HAI TRỤC THỜI GIAN · NHIỀU CÁCH KỂ</span><h2>Dòng thời gian đa lăng kính</h2><p>Một trục theo dõi lúc sự kiện diễn ra; trục còn lại theo dõi niên đại tư liệu ghi chép hoặc xuất bản. Dịch chuyển hai trục để quan sát điều người đương thời đã biết và cách hậu thế lưu lại câu chuyện.</p></div>
-        <div class="lens-controls">
-          <div class="lens-control"><label for="eventYear">Thời điểm sự kiện <output id="eventYearValue">1785</output></label><input id="eventYear" type="range" min="1771" max="1802" value="1785"><small>Quá khứ đã biết · hiện tại đang diễn ra · tương lai chưa tới</small></div>
-          <div class="lens-control"><label for="recordYear">Thời điểm tư liệu được ghi chép <output id="recordYearValue">Tất cả niên đại ghi chép</output></label><input id="recordYear" type="range" min="0" max="2026" value="2026"><small>Chỉ lọc theo năm ghi chép/xuất bản có trong dữ liệu nguồn.</small></div>
-          <div class="lens-control"><label for="lensPerspective">Lăng kính nhìn lại</label><select id="lensPerspective"><option value="all">Toàn cảnh</option><option value="tay_son">Tây Sơn</option><option value="nguyen">Thế lực Nguyễn</option><option value="trinh">Thế lực Trịnh</option><option value="le">Triều Lê</option><option value="qing">Nhà Thanh</option></select><small><span class="lens-swatch" id="lensSwatch"></span> <span id="lensName">Toàn cảnh</span></small></div>
-          <div class="lens-help"><span><strong>Trục 1:</strong> vùng sáng là quá khứ đã qua; vùng nhấn là mốc đang xem; vùng phủ sương là các sự kiện phía trước.</span><button type="button" class="lens-reset" id="lensReset">Đặt lại hai trục</button></div>
-        </div>
-        <div class="lens-live"><span class="lens-swatch" id="lensSwatchLive"></span><span id="lensPerspectiveNote">Lăng kính chỉ đổi cách nhấn màu và nhóm trình bày.</span></div>
-        <div class="lens-columns">
-          <section class="lens-column"><h3>ĐIỀU ĐÃ DIỄN RA <small id="pastCount">0 sự kiện</small></h3><div id="pastEvents"></div></section>
-          <section class="lens-column lens-column-current"><h3>ĐIỂM ĐANG QUAN SÁT <small id="currentCount">0 sự kiện</small></h3><div id="currentEvents"></div></section>
-          <section class="lens-column"><h3>ĐIỀU CHƯA ĐẾN <small id="futureCount">0 sự kiện</small></h3><div id="futureEvents"></div></section>
-        </div>
-        <section class="lens-records"><div class="lens-records-heading"><h3>HỒ SƠ GHI CHÉP VÀ NHỮNG LẦN KỂ LẠI</h3><span id="recordCount">0 liên kết tư liệu</span></div><p id="recordAxisNote" class="lens-note"></p><div class="lens-record-list" id="recordList"></div><p class="lens-note">Lưu ý: năm xuất bản không mặc nhiên là năm biên soạn. Nếu dữ liệu không ghi rõ niên đại biên soạn, hệ thống không tự gán mốc 10, 50 hay 100 năm sau sự kiện. Các màu lăng kính là cách đọc giao diện, không phải kết luận rằng một phe phái đã thực sự ghi chép theo đúng nội dung đang hiển thị.</p>
-        </section>
-      </div>
-    </section>
-
-
-    <!-- TIMELINE EVENTS -->
+        <!-- TIMELINE EVENTS -->
     <section class="section-block timeline-content-section">
       <div class="container">
 
@@ -429,6 +403,25 @@
         ></div>
 
       </div>
+    </section>
+      </div>
+    </section>
+
+    <section class="lens-section" id="historicalLens">
+      <div class="container lens-shell">
+        <div class="lens-heading"><h2>Dòng thời gian đa lăng kính</h2></div>
+        <div class="lens-controls">
+          <div class="lens-control"><label for="eventYear">Thời điểm sự kiện <output id="eventYearValue">1785</output></label><input id="eventYear" type="range" min="1700" max="1900" value="1785"><small>Quá khứ đã biết · hiện tại đang diễn ra · tương lai chưa tới</small></div>
+          <div class="lens-control"><label for="recordYear">Thời điểm tư liệu được ghi chép <output id="recordYearValue">Tất cả niên đại ghi chép</output></label><input id="recordYear" type="range" min="0" max="2026" value="2026"><small>Chỉ lọc theo năm ghi chép/xuất bản có trong dữ liệu nguồn.</small></div>
+          <div class="lens-control"><label for="lensPerspective">Lăng kính nhìn lại</label><select id="lensPerspective"><option value="all">Toàn cảnh</option><option value="tay_son">Tây Sơn</option><option value="nguyen">Thế lực Nguyễn</option><option value="trinh">Thế lực Trịnh</option><option value="le">Triều Lê</option><option value="qing">Nhà Thanh</option></select><small><span class="lens-swatch" id="lensSwatch"></span> <span id="lensName">Toàn cảnh</span></small></div>
+          <div class="lens-help"><span><strong>Trục 1:</strong> vùng sáng là quá khứ đã qua; vùng nhấn là mốc đang xem; vùng phủ sương là các sự kiện phía trước.</span><button type="button" class="lens-reset" id="lensReset">Đặt lại hai trục</button></div>
+        </div>
+        <div class="lens-live"><span class="lens-swatch" id="lensSwatchLive"></span><span id="lensPerspectiveNote">Lăng kính chỉ đổi cách nhấn màu và nhóm trình bày.</span></div>
+        <div class="lens-columns">
+          <section class="lens-column"><h3>ĐIỀU ĐÃ DIỄN RA <small id="pastCount">0 sự kiện</small></h3><div id="pastEvents"></div></section>
+          <section class="lens-column lens-column-current"><h3>ĐIỂM ĐANG QUAN SÁT <small id="currentCount">0 sự kiện</small></h3><div id="currentEvents"></div></section>
+          <section class="lens-column"><h3>ĐIỀU CHƯA ĐẾN <small id="futureCount">0 sự kiện</small></h3><div id="futureEvents"></div></section>
+        </div></div>
     </section>
 
   </main>
