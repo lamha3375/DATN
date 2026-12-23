@@ -75,8 +75,32 @@ class EventService:
            OR toLower(coalesce(e.rag_text, ''))
                 CONTAINS toLower($keyword)
 
+        OPTIONAL MATCH (e)-[:THAM_GIA_SU_KIEN|CHI_HUY_SU_KIEN]-(p:Person)
+        WITH e, collect(DISTINCT CASE
+            WHEN p IS NULL THEN NULL
+            ELSE {
+                id: coalesce(p.id, p.person_id),
+                name: p.name
+            }
+        END) AS people
+
+        OPTIONAL MATCH (e)-[:TRICH_DAN_TU_NGUON]-(s:Source)
+        WITH e, people, collect(DISTINCT CASE
+            WHEN s IS NULL THEN NULL
+            ELSE {
+                source_id: coalesce(s.source_id, s.id),
+                title: coalesce(s.title, s.name, s.source_name),
+                author: s.author,
+                publication_year: coalesce(s.publication_year, s.year),
+                link: coalesce(s.link, s.url, s.reference_url),
+                pages: coalesce(s.pages, s.page_number, s.note_page)
+            }
+        END) AS sources
+
         RETURN
-            {self.EVENT_FIELDS}
+            {self.EVENT_FIELDS},
+            [person IN people WHERE person IS NOT NULL] AS people,
+            [source IN sources WHERE source IS NOT NULL] AS sources
 
         ORDER BY
             e.start_date IS NULL ASC,
