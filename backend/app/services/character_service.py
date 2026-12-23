@@ -144,7 +144,7 @@ class CharacterService:
 
         CALL {
             WITH c
-            OPTIONAL MATCH (c)-[r:PARTICIPATED_IN|COMMANDS]-(e:Event)
+            OPTIONAL MATCH (c)-[r]-(e:Event)
             RETURN collect(DISTINCT CASE
                 WHEN e IS NULL THEN NULL
                 ELSE {
