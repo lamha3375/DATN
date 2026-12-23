@@ -44,7 +44,9 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     retry: $("retryCharacters"),
 
     modal: $("characterModal"),
-    modalBody: $("characterModalBody")
+    modalBody: $("characterModalBody"),
+    profilePage: $("characterProfilePage"),
+    profileContent: $("characterProfileContent")
   };
 
   /* ---------------------------------------------------------
@@ -1157,8 +1159,8 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
         </div>
 
         <footer class="profile-footer">
-          <span>TRUNG TÂM TƯ LIỆU SỐ</span>
-          <span>TÂY SƠN SỬ KÝ · 1737—1802</span>
+          <span>TƯ LIỆU LỊCH SỬ</span>
+          <span>TIỀN – HẬU TÂY SƠN</span>
         </footer>
       </article>
     `;
@@ -1169,68 +1171,41 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
   --------------------------------------------------------- */
 
   async function openCharacter(characterId) {
-    if (!characterId || !elements.modalBody) return;
+    if (!characterId) return;
+    // Mỗi hồ sơ có URL riêng theo ID, không mở Bootstrap modal.
+    window.location.href = `characters.html?id=${encodeURIComponent(characterId)}`;
+  }
 
-    elements.modalBody.innerHTML = `
-      <div class="profile-loading">
-        <div class="spinner-border" role="status"></div>
-        <p>Đang mở hồ sơ nhân vật...</p>
-      </div>
-    `;
+  async function loadCharacterProfilePage() {
+    const params = new URLSearchParams(window.location.search);
+    const characterId = (params.get("id") || params.get("personId") || "").trim();
+    if (!characterId || !elements.profilePage || !elements.profileContent) return false;
 
-    if (window.bootstrap && elements.modal) {
-      bootstrapModal = bootstrapModal ||
-        new bootstrap.Modal(elements.modal);
-
-      bootstrapModal.show();
-    }
+    document.querySelector(".character-hero")?.classList.add("d-none");
+    document.querySelector(".character-list-section")?.classList.add("d-none");
+    elements.profilePage.classList.remove("d-none");
+    elements.profileContent.innerHTML = '<div class="profile-loading"><div class="spinner-border" role="status"></div><p>Đang mở hồ sơ nhân vật...</p></div>';
 
     try {
       const character = await loadCharacterDetail(characterId);
-      elements.modalBody.innerHTML = renderCharacterProfile(character);
-
-      /*
-        Các liên kết điều hướng nội bộ trong hồ sơ
-        cuộn trong modal thay vì cuộn cả trang phía sau.
-      */
-      elements.modalBody
-        .querySelectorAll(".profile-local-nav a")
-        .forEach((link) => {
-          link.addEventListener("click", (event) => {
-            const targetId = link.getAttribute("href")?.slice(1);
-            const target = targetId
-              ? elements.modalBody.querySelector(`#${CSS.escape(targetId)}`)
-              : null;
-
-            if (!target) return;
-
-            event.preventDefault();
-
-            target.scrollIntoView({
-              behavior: "smooth",
-              block: "start"
-            });
-          });
+      document.title = `${getCharacterName(character)} | Hồ sơ nhân vật`;
+      elements.profileContent.innerHTML = renderCharacterProfile(character);
+      elements.profileContent.querySelectorAll(".profile-local-nav a").forEach(link => {
+        link.addEventListener("click", event => {
+          const id = link.getAttribute("href")?.slice(1);
+          const target = id ? document.getElementById(id) : null;
+          if (!target) return;
+          event.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          history.replaceState(null, "", `#${id}`);
         });
-
+      });
     } catch (error) {
       console.error("[Characters] Detail error:", error);
-
-      elements.modalBody.innerHTML = `
-        <div class="profile-error">
-          <i class="bi bi-exclamation-circle"></i>
-          <h3>Không thể tải hồ sơ</h3>
-          <p>${escapeHTML(error.message)}</p>
-          <button
-            type="button"
-            class="btn btn-outline-secondary"
-            data-retry-character="${escapeHTML(characterId)}"
-          >
-            Thử tải lại
-          </button>
-        </div>
-      `;
+      elements.profileContent.innerHTML = `<div class="profile-error"><i class="bi bi-exclamation-circle"></i><h3>Không thể tải hồ sơ</h3><p>${escapeHTML(error.message)}</p><button type="button" class="btn btn-outline-secondary" data-retry-character="${escapeHTML(characterId)}">Thử tải lại</button></div>`;
+      elements.profileContent.querySelector("[data-retry-character]")?.addEventListener("click", loadCharacterProfilePage);
     }
+    return true;
   }
 
   /* ---------------------------------------------------------
@@ -1319,9 +1294,10 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
      INIT
   --------------------------------------------------------- */
 
-  function init() {
+  async function init() {
     bindEvents();
-    loadCharacters();
+    const isProfilePage = await loadCharacterProfilePage();
+    if (!isProfilePage) loadCharacters();
   }
 
   document.addEventListener("DOMContentLoaded", init);
