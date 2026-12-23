@@ -20,7 +20,6 @@ from app.routers import (
     documents,
     chat,
     media,
-    journal,
 )
 
 
@@ -147,7 +146,6 @@ app.include_router(sources.router)
 app.include_router(documents.router)
 app.include_router(chat.router)
 app.include_router(media.router)
-app.include_router(journal.router)
 
 
 # =========================================
