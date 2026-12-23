@@ -612,10 +612,7 @@ function renderEventCard(event, index) {
                 <div class="timeline-card-related">
                     ${
                         related ||
-                        tags.map(tag => `
-                            <span>${escapeHTML(tag)}</span>
-                        `).join("") ||
-                        "<span>Chưa có liên kết thực thể</span>"
+                        "<span>Chưa có liên kết nhân vật hoặc địa danh trong đồ thị.</span>"
                     }
                 </div>
 
