@@ -13,6 +13,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/discovery.css">
+  <link rel="stylesheet" href="../css/historical-mindmap.css">
   <link rel="stylesheet" href="../css/chat-widget.css">
 
   <script src="../js/config.js"></script>
@@ -65,14 +66,14 @@
           <button class="discovery-tab" type="button" role="tab" aria-selected="false" aria-controls="journalPanel" data-panel="journalPanel">
             <span class="tab-number">02</span><span><strong>Nhật ký xuyên thời gian</strong><small>Theo dấu các sự kiện lịch sử</small></span>
           </button>
-          <a class="discovery-tab discovery-tab-link" href="relationship-challenge.html" aria-label="Mở thử thách mạng lưới">
+          <button class="discovery-tab" type="button" role="tab" aria-selected="false" aria-controls="relationshipPanel" data-panel="relationshipPanel">
             <span class="tab-number">03</span><span><strong>Thử thách mạng lưới</strong><small>Hoàn thiện sơ đồ quan hệ</small></span>
-          </a>
-          <a class="discovery-tab discovery-tab-link" href="historical-mindmap.html" aria-label="Mở bản đồ tư duy lịch sử Tây Sơn">
+          </button>
+          <button class="discovery-tab" type="button" role="tab" aria-selected="false" aria-controls="mindmapPanel" data-panel="mindmapPanel">
             <span class="tab-number">04</span><span><strong>Bản đồ tư duy lịch sử</strong><small>Ghép mạch nguyên nhân – diễn biến – kết quả</small></span>
-          </a>
+          </button>
           <button class="discovery-tab" type="button" role="tab" aria-selected="false" aria-controls="recordPanel" data-panel="recordPanel">
-            <span class="tab-number">04</span><span><strong>Sổ thành tựu</strong><small>Theo dõi quá trình tìm hiểu</small></span>
+            <span class="tab-number">05</span><span><strong>Sổ thành tựu</strong><small>Theo dõi quá trình tìm hiểu</small></span>
           </button>
         </div>
       </div>
@@ -159,9 +160,15 @@
           <p class="discovery-footnote">Câu hỏi trực tiếp lấy từ quan hệ đã lưu trong Neo4j. Câu hỏi suy luận chỉ sử dụng quy tắc có thể giải thích từ chuỗi dữ kiện; đây là kết luận suy luận của hệ thống, không phải một cạnh lịch sử được lưu trực tiếp.</p>
         </section>
 
-        <section class="discovery-panel" id="relationshipPanel" role="tabpanel" hidden>
-          <div class="panel-heading"><div><span class="section-kicker">THỬ THÁCH TỪ ĐỒ THỊ TRI THỨC</span><h2>Thử thách mạng lưới</h2><p>Hoàn thiện các quan hệ còn khuyết giữa nhân vật, sự kiện và những thực thể lịch sử. Mỗi câu có 10 giây; trả lời sai sẽ bắt đầu lại lượt chơi với bộ câu hỏi được xáo trộn.</p></div></div>
-          <div class="relationship-launch"><div><strong>Đọc sơ đồ. Tìm mối liên hệ. Hoàn thiện mạng lưới.</strong><p>Chọn số câu, thử thách toàn mạng lưới hoặc tập trung vào một nhân vật trung tâm.</p></div><a class="relationship-launch-link" href="relationship-challenge.html">Vào thử thách <i class="bi bi-arrow-right"></i></a></div>
+        <section class="discovery-panel mindmap-inline-panel" id="mindmapPanel" role="tabpanel" hidden>
+          <div class="panel-heading mindmap-inline-heading"><div><span class="section-kicker">GHÉP MẠCH · KHÁM PHÁ · KẾT NỐI</span><h2>Bản đồ tư duy lịch sử Tây Sơn</h2><p>Đọc từng mảnh nội dung và đặt chúng vào nhánh lịch sử phù hợp. Các mảnh giấy được xáo trộn sau mỗi lượt.</p></div><div class="panel-counter"><strong id="mindmapProgress">0 / 24</strong><span>mảnh đã ghép</span></div></div>
+          <div class="mindmap-toolbar-inline"><div><strong id="mindmapProgressHint">Bản đồ đang chờ bạn hoàn thiện.</strong><span>Chọn một mảnh rồi chọn vị trí, hoặc kéo thả trực tiếp vào nhánh.</span></div><div class="mindmap-toolbar-actions"><button type="button" class="mindmap-tool-btn" id="mindmapShuffle">Xáo trộn giấy</button><button type="button" class="mindmap-tool-btn" id="mindmapReset">Làm lại</button></div></div>
+          <div class="mindmap-instructions"><span><i class="bi bi-hand-index"></i> Chọn mảnh → chọn vị trí</span><span><i class="bi bi-arrows-move"></i> Kéo thả; trang tự cuộn khi cần</span><span><i class="bi bi-diagram-3"></i> Sáu nhánh chủ đề lịch sử</span></div>
+          <div class="mindmap-board" id="mindmapBoard"><div class="mindmap-center"><span>1771 — 1802</span><strong>PHONG TRÀO<br>TÂY SƠN</strong></div><div class="mindmap-branches" id="mindmapBranches"></div></div>
+          <section class="paper-desk" aria-labelledby="paperDeskTitle"><div class="paper-desk-heading"><div><span class="section-kicker">BÀN TƯ LIỆU</span><h3 id="paperDeskTitle">Những mảnh giấy thất lạc</h3><p>Chỉ hiển thị nội dung tư liệu, không gắn tiêu đề để bạn phải tự nhận diện.</p></div><span class="paper-count" id="paperCount">24 mảnh</span></div><div class="paper-pile" id="paperPile" aria-live="polite"></div></section>
+          <div class="mindmap-feedback" id="mindmapFeedback" role="status" aria-live="polite">Bắt đầu bằng cách chọn một mảnh tư liệu trên bàn.</div>
+          <section class="mindmap-completion" id="mindmapCompletion" hidden><span class="section-kicker">BỨC TRANH ĐÃ HOÀN THIỆN</span><h3>Bạn đã nối lại các mạch lịch sử!</h3><p>Hãy quan sát toàn bộ bản đồ và thử giải thích cách các lĩnh vực tác động qua lại với nhau.</p><button class="mindmap-tool-btn" id="mindmapPlayAgain" type="button">Xáo trộn và chơi lại</button></section>
+          <p class="mindmap-note">Bản đồ là mô hình học tập khái quát, không thay thế tư liệu gốc. Các diễn giải chi tiết cần tiếp tục đối chiếu với nguồn sử học trong kho tư liệu của dự án.</p>
         </section>
 
         <section class="discovery-panel" id="recordPanel" role="tabpanel" hidden>
@@ -207,6 +214,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/dossier-content.js"></script>
-  <script src="../js/discovery.js"></script>\n  <script src="../js/relationship-challenge.js"></script>
+  <script src="../js/discovery.js"></script>
+  <script src="../js/relationship-challenge.js"></script>
+  <script src="../js/historical-mindmap.js"></script>
 </body>
 </html>
