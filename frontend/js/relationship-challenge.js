@@ -54,6 +54,12 @@ document.addEventListener("DOMContentLoaded", () => {
     ui.start.disabled = max === 0;
   }
   async function refreshAvailability() {
+    if (ui.scope.value === "person" && !state.anchor) {
+      updateCountBounds(0);
+      const note = ui.count.parentElement.querySelector("small");
+      if (note) note.textContent = "Chọn nhân vật trung tâm để hệ thống thống kê số câu phù hợp.";
+      return;
+    }
     const requestId = ++state.availabilityRequest;
     const params = new URLSearchParams({count:"30"});
     if (ui.scope.value === "person" && state.anchor) params.set("anchor_id", state.anchor.id);
