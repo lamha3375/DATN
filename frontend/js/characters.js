@@ -824,6 +824,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
   function renderRelationships(character) {
     const relationships = normalizeRelationshipItems(character);
     const context = cleanText(character?.relationships_context);
+    const contextItems = context.split(/\\r?\\n+/).map(item => item.trim()).filter(Boolean);
 
     const personName = getCharacterName(character);
     const graphUrl = `../pages/knowledge-graph.html?person=${encodeURIComponent(personName)}`;
@@ -833,10 +834,14 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     if (relationships.length) {
       itemsHTML = relationships.map((item) => {
         if (typeof item === "string") {
+          let readable = item;
+          Object.entries(RELATION_LABELS_VI).forEach(([code, label]) => {
+            readable = readable.replace(new RegExp(code, "gi"), label);
+          });
           return `
             <div class="profile-network-item">
               <span class="profile-network-dot"></span>
-              <span>${escapeHTML(item)}</span>
+              <span>${escapeHTML(readable)}</span>
             </div>
           `;
         }
@@ -882,9 +887,14 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
           </div>
         </div>
 
-        ${context ? `
-          <div class="profile-section-body profile-network-context">
-            <p>${formatMultiline(context)}</p>
+        ${contextItems.length ? `
+          <div class="profile-network-context-list">
+            ${contextItems.map(item => `
+              <article class="profile-network-context-item">
+                <span class="profile-network-dot"></span>
+                <p>${escapeHTML(item)}</p>
+              </article>
+            `).join("")}
           </div>
         ` : ""}
 
