@@ -811,8 +811,19 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
           </div>
         ` : `<p class="profile-section-body">Chưa có mô tả quan hệ dạng văn bản. Có thể mở sơ đồ để xem các kết nối đã lưu.</p>`}
 
+        <div class="profile-relationship-visual">
+          <div class="profile-graph-status" id="profileGraphStatus" role="status">Đang chuẩn bị sơ đồ quan hệ...</div>
+          <div id="profile-relationship-graph" data-person-name="${escapeHTML(personName)}" aria-label="Sơ đồ quan hệ của ${escapeHTML(personName)}"></div>
+          <div class="profile-graph-legend" aria-label="Chú giải sơ đồ">
+            <span><i class="person"></i> Nhân vật</span>
+            <span><i class="event"></i> Sự kiện</span>
+            <span><i class="location"></i> Địa điểm</span>
+            <span><i class="faction"></i> Phe phái</span>
+            <span><i class="source"></i> Nguồn tư liệu</span>
+          </div>
+        </div>
         <a class="profile-timeline-link" href="${graphUrl}">
-          Mở sơ đồ quan hệ trên Bản đồ tri thức
+          Mở bản đồ tri thức tổng quan
           <i class="bi bi-arrow-up-right"></i>
         </a>
       </section>
