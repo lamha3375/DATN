@@ -192,6 +192,70 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Bạn nên đối chiếu thêm với tài liệu lịch sử gốc.";
                 content.appendChild(warning);
             }
+
+            const sources = Array.isArray(message.sources) ? message.sources : [];
+            if (sources.length) {
+                const section = document.createElement("section");
+                section.className = "chat-message-sources";
+
+                const heading = document.createElement("strong");
+                heading.textContent = "Nguồn tham khảo";
+                section.appendChild(heading);
+
+                const list = document.createElement("ol");
+                sources.forEach(source => {
+                    if (!source || typeof source !== "object") return;
+
+                    const item = document.createElement("li");
+                    const title = source.title || source.document_name ||
+                        source.name || source.source_id || "Tài liệu tham khảo";
+                    const urlValue = source.link || source.url;
+                    let safeUrl = null;
+
+                    if (typeof urlValue === "string") {
+                        try {
+                            const parsed = new URL(urlValue, window.location.origin);
+                            if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+                                safeUrl = parsed.href;
+                            }
+                        } catch (_) {}
+                    }
+
+                    if (safeUrl) {
+                        const link = document.createElement("a");
+                        link.href = safeUrl;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        link.textContent = title;
+                        item.appendChild(link);
+                    } else {
+                        const label = document.createElement("span");
+                        label.textContent = title;
+                        item.appendChild(label);
+                    }
+
+                    const details = [];
+                    if (source.author) details.push(source.author);
+                    if (source.year) details.push(String(source.year));
+                    const pages = source.pages?.length
+                        ? source.pages
+                        : (source.page_number != null ? [source.page_number] : []);
+                    if (pages.length) details.push("tr. " + pages.join(", "));
+                    if (source.source_id) details.push(source.source_id);
+
+                    if (details.length) {
+                        const meta = document.createElement("small");
+                        meta.textContent = details.join(" · ");
+                        item.appendChild(meta);
+                    }
+                    list.appendChild(item);
+                });
+
+                if (list.children.length) {
+                    section.appendChild(list);
+                    content.appendChild(section);
+                }
+            }
         }
 
         wrapper.append(avatar, content);
