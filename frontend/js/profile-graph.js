@@ -144,7 +144,7 @@
     expansionHistory.set(nodeId, { nodeIds, edgeIds });
     expandedIds.add(nodeId);
     network.stabilize(80);
-    setStatus(`Đang hiển thị ${nodeDataSet.length} nút; có thể tiếp tục mở rộng từng nhánh.`);
+    setStatus(`Đang hiển thị ${nodeDataSet.getIds().length} nút; có thể tiếp tục mở rộng từng nhánh.`);
   }
 
   function collapseProfileNode(nodeId) {
@@ -166,7 +166,7 @@
         nodeById.delete(id);
       }
     });
-    setStatus(`Đã thu gọn nhánh; đang hiển thị ${nodeDataSet.length} nút.`);
+    setStatus(`Đã thu gọn nhánh; đang hiển thị ${nodeDataSet.getIds().length} nút.`);
   }
 
   function setStatus(message) {
