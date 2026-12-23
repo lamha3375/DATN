@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/discovery.css">
   <link rel="stylesheet" href="css/chat-widget.css">
-  <link rel="stylesheet" href="css/ui-overrides.css">
+  <link rel="stylesheet" href="css/ui-overrides.css">\n  <link rel="stylesheet" href="css/image-manager.css">
 </head>
 <body>
   <div class="topline"></div>
@@ -72,10 +72,22 @@
             <h2>Bạn muốn khám phá điều gì?</h2>
           </div>
           <form class="search-form" id="siteSearch">
-            <i class="bi bi-search"></i>
-            <input id="searchInput" type="search" placeholder="Tìm nhân vật, sự kiện, địa danh..." aria-label="Tìm kiếm lịch sử">
+            <label class="home-search-type">
+              <span>Loại nội dung</span>
+              <select id="homeSearchType" aria-label="Lọc loại nội dung tìm kiếm">
+                <option value="">Tất cả</option>
+                <option value="Person">Nhân vật</option>
+                <option value="Event">Sự kiện</option>
+                <option value="Location">Địa danh</option>
+              </select>
+            </label>
+            <label class="home-search-query">
+              <span>Nhập tên hoặc từ khóa</span>
+              <input id="searchInput" type="search" placeholder="Ví dụ: Nguyễn Huệ, Ngọc Hồi..." aria-label="Tìm kiếm lịch sử">
+            </label>
             <button type="submit">Tìm kiếm</button>
           </form>
+          <div id="homeSearchResults" class="home-search-results" hidden></div>
           <p class="search-hint" id="searchMessage" aria-live="polite">Thử tìm: Nguyễn Huệ · Chiến thắng Ngọc Hồi · Tây Sơn</p>
         </div>
       </div>
