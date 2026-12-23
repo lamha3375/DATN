@@ -2144,3 +2144,19 @@ html, body,
   .graph-search-filters #graph-search-btn { width: 100%; }
   .graph-toolbar-actions { flex-wrap: wrap; }
 }
+
+/* Search name control must match the entity selector's exact compact height. */
+.graph-search-field select,
+.graph-search-field input[type="search"] {
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:42px!important;
+  min-height:42px!important;
+  max-height:42px!important;
+  padding:0 11px!important;
+  line-height:normal!important;
+  border-radius:4px!important;
+  font-size:12px!important;
+}
+.graph-search-name { align-self:end!important; }
+.graph-search-name input[type="search"] { appearance:none; -webkit-appearance:none; }
