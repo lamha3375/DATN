@@ -10,6 +10,7 @@ from fastapi import (
     APIRouter,
     UploadFile,
     File,
+    Form,
     HTTPException,
     status,
 )
@@ -359,6 +360,7 @@ def _process_pdf_in_batches(
     pdf_bytes: bytes,
     filename: str,
     relative_path: Optional[str] = None,
+    source_id: Optional[str] = None,
 ) -> dict:
     """
     Xử lý một PDF hoàn chỉnh.
@@ -414,6 +416,7 @@ def _process_pdf_in_batches(
             document,
             document_id=document_id,
             content_hash=content_hash,
+            source_id=source_id,
         )
 
         chunks = chunk_result.chunks
@@ -482,6 +485,7 @@ def _process_pdf_in_batches(
             "document_name": filename,
             "document_id": document_id,
             "content_hash": content_hash,
+            "source_id": source_id,
             "total_pages": total_pages,
             "extracted_pages": extracted_pages,
             "total_chunks": len(chunks),
@@ -783,6 +787,7 @@ async def extract_document(
             DocumentService.extract_pdf,
             pdf_bytes,
             filename,
+            source_id=(source_id.strip() if source_id and source_id.strip() else None),
         )
 
     except HTTPException:
@@ -928,6 +933,7 @@ def store_document_embeddings(
 )
 async def process_document(
     file: UploadFile = File(...),
+    source_id: Optional[str] = Form(default=None),
 ):
     try:
         filename = _validate_pdf_filename(file.filename)
