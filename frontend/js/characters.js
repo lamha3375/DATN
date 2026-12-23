@@ -83,7 +83,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
       .normalize("NFC")
       .toLocaleLowerCase("vi")
       .trim()
-      .replace(/\s+/g, " ");
+      .replace(/\s+([,.;:])/g, "$1")
   }
 
   function cleanText(value) {
@@ -193,9 +193,9 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     if (!text) return "";
 
     return escapeHTML(text)
-      .replace(/\r\n/g, "\n")
-      .replace(/\n{2,}/g, "</p><p>")
-      .replace(/\n/g, "<br>");
+      .replace(/\s+([,.;:])/g, "$1")
+      .replace(/\s+([,.;:])/g, "$1")
+      .replace(/\s+([,.;:])/g, "$1")
   }
 
   function showLoading() {
@@ -412,8 +412,8 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     });
 
     readable = readable
-      .replace(/[ \\t]{2,}/g, " ")
-      .replace(/\\s+([,.;:])/g, "$1")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/\s+([,.;:])/g, "$1")
       .trim();
 
     character.relationships_context = readable;
