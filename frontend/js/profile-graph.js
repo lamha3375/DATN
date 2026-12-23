@@ -74,13 +74,40 @@
     };
   }
 
+  const RELATION_LABELS = {
+    PARTICIPATED_IN: "Tham gia sự kiện",
+    COMMANDS: "Chỉ huy",
+    BELONGS_TO: "Thuộc về",
+    SOURCED_FROM: "Có dẫn nguồn từ",
+    OCCURRED_AT: "Diễn ra tại",
+    PARENT_OF: "Cha/mẹ của",
+    SIBLING_OF: "Anh/chị/em ruột với",
+    SPOUSE_OF: "Vợ/chồng với",
+    SERVES: "Phụng sự",
+    ALLIED_WITH: "Liên minh với",
+    OPPOSED_TO: "Đối địch với",
+    DEFEATED: "Đánh bại",
+    PART_OF_CAMPAIGN: "Thuộc chiến dịch",
+    ISSUED: "Ban hành",
+    KILLED: "Giết",
+    TEACHER_OF: "Dạy học cho",
+    STUDENT_OF: "Là học trò của",
+    ADVISED: "Cố vấn cho",
+    APPOINTED_TO: "Được bổ nhiệm vào"
+  };
+
+  function relationName(edge) {
+    const raw = String(edge?.display_type || edge?.type || "Quan hệ");
+    return RELATION_LABELS[raw.toUpperCase()] || raw.replace(/_/g, " ").toLocaleLowerCase("vi");
+  }
+
   function toGraphEdge(edge) {
     return {
       id: String(edge.id),
       from: String(edge.source),
       to: String(edge.target),
-      label: edge.display_type || edge.type || "",
-      title: edge.display_type || edge.type || "Quan hệ",
+      label: relationName(edge),
+      title: relationName(edge),
       arrows: "to",
       color: { color: "#a99a83", highlight: "#6d5438" },
       font: { face: "Be Vietnam Pro, sans-serif", size: 10, color: "#655746", align: "middle", strokeWidth: 3, strokeColor: "#fbf8f1" },
