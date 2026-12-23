@@ -156,11 +156,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadHomepageData() {
     if (!window.ApiClient) return;
-    const [timelineResult, eventsFallback, charactersResult, graphFallback] = await Promise.allSettled([
+    const [timelineResult, eventsFallback, charactersResult] = await Promise.allSettled([
       window.ApiClient.get("/api/timeline/", { limit: 500 }),
       window.ApiClient.get("/api/events/", { skip: 0, limit: 100 }),
-      window.ApiClient.get("/api/characters/", { skip: 0, limit: 30 }),
-      window.ApiClient.get("/api/graph/", { limit: 500 })
+      window.ApiClient.get("/api/characters/", { skip: 0, limit: 30 })
     ]);
 
     const timelineEvents = timelineResult.status === "fulfilled"
@@ -184,14 +183,19 @@ document.addEventListener("DOMContentLoaded", () => {
     let characterItems = charactersResult.status === "fulfilled"
       ? collection(charactersResult.value)
       : [];
-    if (!characterItems.length && graphFallback.status === "fulfilled") {
-      characterItems = (graphFallback.value?.nodes || [])
-        .filter(node => (node.labels || []).some(label => ["Person", "NhanVat"].includes(label)))
-        .map(node => ({
-          ...(node.properties || {}),
-          id: node.business_id || node.properties?.id || node.properties?.person_id,
-          name: node.properties?.name || node.properties?.full_name
-        }));
+    if (!characterItems.length) {
+      try {
+        const graphFallback = await window.ApiClient.get("/api/graph/", { limit: 500 });
+        characterItems = (graphFallback?.nodes || [])
+          .filter(node => (node.labels || []).some(label => ["Person", "NhanVat"].includes(label)))
+          .map(node => ({
+            ...(node.properties || {}),
+            id: node.business_id || node.properties?.id || node.properties?.person_id,
+            name: node.properties?.name || node.properties?.full_name
+          }));
+      } catch (fallbackError) {
+        console.error("[Homepage] Graph fallback failed:", fallbackError);
+      }
     }
 
     if (characterItems.length) {
