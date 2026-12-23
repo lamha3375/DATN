@@ -15,8 +15,15 @@ window.ApiClient = {
     const url = `${this.baseUrl}${normalizedPath}`;
 
     try {
+      const controller = new AbortController();
+      const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 150000;
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      const requestOptions = { ...options };
+      delete requestOptions.timeoutMs;
+
       const response = await fetch(url, {
-        ...options,
+        ...requestOptions,
+        signal: options.signal || controller.signal,
         headers: {
           Accept: "application/json",
 
@@ -27,6 +34,8 @@ window.ApiClient = {
           ...(options.headers || {})
         }
       });
+
+      clearTimeout(timeoutId);
 
       const contentType =
         response.headers.get("content-type") || "";
@@ -49,6 +58,9 @@ window.ApiClient = {
       return data;
 
     } catch (error) {
+      if (error?.name === "AbortError") {
+        throw new Error("Yêu cầu đã quá thời gian chờ. Hãy thử lại sau ít phút.");
+      }
       if (error instanceof TypeError) {
         throw new Error(
           "Không thể kết nối Backend. Vui lòng kiểm tra FastAPI."
