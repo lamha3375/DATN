@@ -99,6 +99,7 @@ RELATIONSHIP_LABELS = {
     "KILLED": "Tiêu diệt",
     "HALF_SIBLING_OF": "Anh chị em cùng cha/mẹ",
     "GRANDPARENT_OF": "Ông/bà của",
+    "SIBLING_IN_LAW_OF": "Anh/chị/em bên vợ hoặc chồng của",
     "SON_IN_LAW_OF": "Con rể của",
     "ADVISED": "Tham mưu",
     "APPOINTED_TO": "Bổ nhiệm",
@@ -624,9 +625,8 @@ class GraphService:
         count: int = 10,
         anchor_id: Optional[str] = None,
     ):
-        """Build a shuffled quiz from verified graph edges plus a safe
-        two-hop inference: parent -> child -> grandchild.
-        """
+        """Build shuffled questions from direct edges and evidence-based kinship inferences."""
+
         count = max(1, min(int(count), 30))
         allowed_labels = [
             "Person", "Event", "Location", "Faction", "Battle",
@@ -675,6 +675,22 @@ class GraphService:
         LIMIT $candidate_limit
         """
 
+        inlaw_query = """
+        MATCH (a:Person)-[:SPOUSE_OF]-(b:Person)-[:SIBLING_OF]-(c:Person)
+        WHERE a <> c
+          AND NOT (a)-[]-(c)
+          AND (
+              $anchor_id IS NULL
+              OR any(key IN keys(a)
+                     WHERE key IN $id_fields AND toString(a[key]) = $anchor_id)
+              OR any(key IN keys(c)
+                     WHERE key IN $id_fields AND toString(c[key]) = $anchor_id)
+          )
+        RETURN DISTINCT a, b, c
+        ORDER BY rand()
+        LIMIT $candidate_limit
+        """
+
         with self.driver.session(database=settings.NEO4J_DATABASE) as session:
             direct_records = list(session.run(
                 direct_query,
@@ -685,6 +701,12 @@ class GraphService:
             ))
             inference_records = list(session.run(
                 inference_query,
+                id_fields=id_fields,
+                anchor_id=anchor_id,
+                candidate_limit=max(count * 2, 10),
+            ))
+            inlaw_records = list(session.run(
+                inlaw_query,
                 id_fields=id_fields,
                 anchor_id=anchor_id,
                 candidate_limit=max(count * 2, 10),
@@ -735,6 +757,27 @@ class GraphService:
                 ],
             })
 
+        for index, record in enumerate(inlaw_records):
+            inferred.append({
+                "kind": "inference",
+                "question_id": "inlaw-" + str(index) + "-" + str(record["a"].element_id),
+                "source": self._serialize_node(record["a"]),
+                "target": self._serialize_node(record["c"]),
+                "answer": "SIBLING_IN_LAW_OF",
+                "clues": [
+                    {
+                        "source": self._serialize_node(record["a"]),
+                        "relationship": "SPOUSE_OF",
+                        "target": self._serialize_node(record["b"]),
+                    },
+                    {
+                        "source": self._serialize_node(record["b"]),
+                        "relationship": "SIBLING_OF",
+                        "target": self._serialize_node(record["c"]),
+                    },
+                ],
+            })
+
         random.shuffle(direct)
         random.shuffle(inferred)
         questions = []
@@ -761,7 +804,7 @@ class GraphService:
                 break
 
         random.shuffle(questions)
-        all_types = list(dict.fromkeys(relation_types + ["GRANDPARENT_OF"]))
+        all_types = list(dict.fromkeys(relation_types + ["GRANDPARENT_OF", "SIBLING_IN_LAW_OF"]))
         for question in questions:
             correct = question["answer"]
             distractors = [value for value in all_types if value != correct]
