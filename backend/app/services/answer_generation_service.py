@@ -107,9 +107,7 @@ class AnswerGenerationService:
 
             result.append(
                 AnswerSource(
-                    document_name=(
-                        document_name or source_id
-                    ),
+                    document_name=document_name,
                     page_number=page_number,
                     chunk_id=chunk_id,
                     source_id=source_id
