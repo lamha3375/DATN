@@ -65,7 +65,7 @@ class CharacterService:
         MATCH (c:Person)
         {where_clause}
 
-        OPTIONAL MATCH (c)-[:BELONGS_TO]-(f:Faction)
+        OPTIONAL MATCH (c)-[rf]-(f:Faction)
 
         WITH
             c,
@@ -172,7 +172,7 @@ class CharacterService:
 
         CALL {
             WITH c
-            OPTIONAL MATCH (c)-[:PARTICIPATED_IN|COMMANDS]-(e:Event)-[:SOURCED_FROM]-(s:Source)
+            OPTIONAL MATCH (c)-[re]-(e:Event)-[rs]-(s:Source)
             RETURN collect(DISTINCT CASE
                 WHEN s IS NULL THEN NULL
                 ELSE {
