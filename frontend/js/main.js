@@ -156,10 +156,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadHomepageData() {
     if (!window.ApiClient) return;
-    const [timelineResult, eventsFallback, charactersResult] = await Promise.allSettled([
+    const [timelineResult, eventsFallback, charactersResult, graphFallback] = await Promise.allSettled([
       window.ApiClient.get("/api/timeline/", { limit: 500 }),
       window.ApiClient.get("/api/events/", { skip: 0, limit: 100 }),
-      window.ApiClient.get("/api/characters/", { skip: 0, limit: 30 })
+      window.ApiClient.get("/api/characters/", { skip: 0, limit: 30 }),
+      window.ApiClient.get("/api/graph/", { limit: 500 })
     ]);
 
     const timelineEvents = timelineResult.status === "fulfilled"
@@ -180,12 +181,25 @@ document.addEventListener("DOMContentLoaded", () => {
       if (timelinePreview) timelinePreview.innerHTML = '<p class="home-empty">Không tải được dữ liệu sự kiện từ cả API dòng thời gian và API danh sách sự kiện. Kiểm tra lỗi trong Network.</p>';
     }
 
-    if (charactersResult.status === "fulfilled") {
-      state.characters = collection(charactersResult.value).filter(item => characterId(item));
+    let characterItems = charactersResult.status === "fulfilled"
+      ? collection(charactersResult.value)
+      : [];
+    if (!characterItems.length && graphFallback.status === "fulfilled") {
+      characterItems = (graphFallback.value?.nodes || [])
+        .filter(node => (node.labels || []).some(label => ["Person", "NhanVat"].includes(label)))
+        .map(node => ({
+          ...(node.properties || {}),
+          id: node.business_id || node.properties?.id || node.properties?.person_id,
+          name: node.properties?.name || node.properties?.full_name
+        }));
+    }
+
+    if (characterItems.length) {
+      state.characters = characterItems.filter(item => characterId(item));
       renderCharacters();
     } else {
-      console.error("[Homepage] Không tải được nhân vật:", charactersResult.reason);
-      if (characterPreview) characterPreview.innerHTML = '<div class="col-12"><p class="home-empty">Không tải được dữ liệu nhân vật. Xem lỗi request /api/characters/ trong Network.</p></div>';
+      console.error("[Homepage] Không tải được nhân vật:", charactersResult.status === "rejected" ? charactersResult.reason : "Không có hồ sơ");
+      if (characterPreview) characterPreview.innerHTML = '<div class="col-12"><p class="home-empty">Không tải được hồ sơ nhân vật từ API nhân vật hoặc bản đồ tri thức. Kiểm tra /api/characters/ và /api/graph/.</p></div>';
     }
 
     if (storyText && state.events.length) {
