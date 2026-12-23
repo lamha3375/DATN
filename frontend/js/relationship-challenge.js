@@ -54,13 +54,13 @@ document.addEventListener("DOMContentLoaded", () => {
     ui.start.disabled = max === 0;
   }
   async function refreshAvailability() {
+    const requestId = ++state.availabilityRequest;
     if (ui.scope.value === "person" && !state.anchor) {
       updateCountBounds(0);
       const note = ui.count.parentElement.querySelector("small");
       if (note) note.textContent = "Chọn nhân vật trung tâm để hệ thống thống kê số câu phù hợp.";
       return;
     }
-    const requestId = ++state.availabilityRequest;
     const params = new URLSearchParams({count:"30"});
     if (ui.scope.value === "person" && state.anchor) params.set("anchor_id", state.anchor.id);
     try {
@@ -249,7 +249,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       ui.setupFeedback.textContent = "Không thể tạo thử thách. Kiểm tra Backend và kết nối Neo4j rồi thử lại.";
     } finally {
-      ui.start.disabled = false;
+      ui.start.disabled = state.availableCount === 0;
       ui.start.textContent = "Tạo thử thách";
     }
   }
