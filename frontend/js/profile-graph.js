@@ -3,6 +3,13 @@
 
   const API = window.ApiClient;
   let network = null;
+  let nodeDataSet = null;
+  let edgeDataSet = null;
+  let controlLayer = null;
+  let rootNodeId = null;
+  const nodeById = new Map();
+  const expandedIds = new Set();
+  const expansionHistory = new Map();
 
   const TYPE_LABELS = {
     Person: "Nhân vật",
@@ -42,6 +49,124 @@
     const p = node?.properties || {};
     return p.name || p.full_name || p.event_name || p.title ||
       p.source_name || p.modern_name || p.historical_name || "Thực thể";
+  }
+
+  function toGraphNode(node) {
+    const type = nodeType(node);
+    const color = COLORS[type] || { background: "#e5e0d6", border: "#938a7b" };
+    return {
+      id: String(node.id),
+      label: nodeName(node),
+      title: `${TYPE_LABELS[type] || "Thực thể"}: ${nodeName(node)}`,
+      shape: type === "Person" ? "dot" : "ellipse",
+      size: String(node.id) === String(rootNodeId) ? 30 : 22,
+      color: {
+        background: color.background,
+        border: color.border,
+        highlight: { background: color.background, border: "#4f3b28" }
+      },
+      borderWidth: String(node.id) === String(rootNodeId) ? 3 : 1.5,
+      font: { face: "Be Vietnam Pro, sans-serif", size: 15, color: "#382d22" },
+      business_id: node.business_id || node.properties?.id || node.properties?.person_id ||
+        node.properties?.event_id || node.properties?.location_id || "",
+      entity_type: type,
+      properties: node.properties || {}
+    };
+  }
+
+  function toGraphEdge(edge) {
+    return {
+      id: String(edge.id),
+      from: String(edge.source),
+      to: String(edge.target),
+      label: edge.display_type || edge.type || "",
+      title: edge.display_type || edge.type || "Quan hệ",
+      arrows: "to",
+      color: { color: "#a99a83", highlight: "#6d5438" },
+      font: { face: "Be Vietnam Pro, sans-serif", size: 10, color: "#655746", align: "middle", strokeWidth: 3, strokeColor: "#fbf8f1" },
+      smooth: { type: "dynamic" }
+    };
+  }
+
+  function renderProfileNodeControls() {
+    if (!network || !controlLayer) return;
+    const controls = [];
+    nodeById.forEach((node, id) => {
+      const position = network.getPositions([id])[id];
+      if (!position) return;
+      const point = network.canvasToDOM(position);
+      const expanded = expandedIds.has(id);
+      controls.push(`<button type="button" class="profile-node-toggle ${expanded ? "is-expanded" : ""}" data-node-id="${id}" style="left:${point.x + 14}px;top:${point.y - 13}px" aria-label="${expanded ? "Thu gọn nhánh" : "Mở rộng nhánh"}" title="${expanded ? "Thu gọn nhánh" : "Mở rộng nhánh"}">${expanded ? "−" : "+"}</button>`);
+    });
+    controlLayer.innerHTML = controls.join("");
+    controlLayer.querySelectorAll(".profile-node-toggle").forEach(button => {
+      button.addEventListener("click", async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const id = String(button.dataset.nodeId);
+        button.disabled = true;
+        try {
+          if (expandedIds.has(id)) collapseProfileNode(id);
+          else await expandProfileNode(id);
+        } catch (error) {
+          console.error("[ProfileGraph] Expand failed:", error);
+          setStatus("Không thể mở rộng nhánh này. Vui lòng thử lại.");
+        } finally {
+          renderProfileNodeControls();
+        }
+      });
+    });
+  }
+
+  async function expandProfileNode(nodeId) {
+    if (!API || !nodeDataSet || !edgeDataSet) return;
+    const response = await API.get(`/api/graph/node/${encodeURIComponent(nodeId)}`, { limit: 12 });
+    const rawNodes = Array.isArray(response?.nodes) ? [...response.nodes] : [];
+    if (response?.center && !rawNodes.some(node => String(node.id) === String(response.center.id))) {
+      rawNodes.push(response.center);
+    }
+    const rawEdges = Array.isArray(response?.edges) ? response.edges : [];
+    const nodeIds = [];
+    const edgeIds = [];
+
+    rawNodes.forEach(node => {
+      const id = String(node.id);
+      nodeById.set(id, node);
+      nodeDataSet.update(toGraphNode(node));
+      nodeIds.push(id);
+    });
+    rawEdges.forEach(edge => {
+      const id = String(edge.id);
+      edgeDataSet.update(toGraphEdge(edge));
+      edgeIds.push(id);
+    });
+
+    expansionHistory.set(nodeId, { nodeIds, edgeIds });
+    expandedIds.add(nodeId);
+    network.stabilize(80);
+    setStatus(`Đang hiển thị ${nodeDataSet.length} nút; có thể tiếp tục mở rộng từng nhánh.`);
+  }
+
+  function collapseProfileNode(nodeId) {
+    const snapshot = expansionHistory.get(nodeId);
+    expandedIds.delete(nodeId);
+    expansionHistory.delete(nodeId);
+    if (!snapshot) return;
+
+    snapshot.edgeIds.forEach(edgeId => {
+      const usedElsewhere = [...expansionHistory.values()].some(item => item.edgeIds.includes(edgeId));
+      if (!usedElsewhere) edgeDataSet.remove(edgeId);
+    });
+    snapshot.nodeIds.forEach(id => {
+      if (id === rootNodeId) return;
+      const usedElsewhere = [...expansionHistory.values()].some(item => item.nodeIds.includes(id));
+      const connected = edgeDataSet.get().some(edge => edge.from === id || edge.to === id);
+      if (!usedElsewhere && !connected) {
+        nodeDataSet.remove(id);
+        nodeById.delete(id);
+      }
+    });
+    setStatus(`Đã thu gọn nhánh; đang hiển thị ${nodeDataSet.length} nút.`);
   }
 
   function setStatus(message) {
@@ -114,45 +239,23 @@
         return;
       }
 
-      const nodes = rawNodes.map(node => {
-        const type = nodeType(node);
-        const color = COLORS[type] || { background: "#e5e0d6", border: "#938a7b" };
-        return {
-          id: String(node.id),
-          label: nodeName(node),
-          title: `${TYPE_LABELS[type] || "Thực thể"}: ${nodeName(node)}`,
-          shape: type === "Person" ? "dot" : "ellipse",
-          size: String(node.id) === String(rootId) ? 30 : 22,
-          color: {
-            background: color.background,
-            border: color.border,
-            highlight: { background: color.background, border: "#4f3b28" }
-          },
-          borderWidth: String(node.id) === String(rootId) ? 3 : 1.5,
-          font: { face: "Be Vietnam Pro, sans-serif", size: 15, color: "#382d22" },
-          business_id: node.business_id || node.properties?.id || node.properties?.person_id ||
-            node.properties?.event_id || node.properties?.location_id || "",
-          entity_type: type,
-          properties: node.properties || {}
-        };
-      });
+      rootNodeId = String(rootId);
+      nodeById.clear();
+      expandedIds.clear();
+      expansionHistory.clear();
 
-      const edges = rawEdges.map(edge => ({
-        id: String(edge.id),
-        from: String(edge.source),
-        to: String(edge.target),
-        label: edge.display_type || edge.type || "",
-        title: edge.display_type || edge.type || "Quan hệ",
-        arrows: "to",
-        color: { color: "#a99a83", highlight: "#6d5438" },
-        font: { face: "Be Vietnam Pro, sans-serif", size: 10, color: "#655746", align: "middle", strokeWidth: 3, strokeColor: "#fbf8f1" },
-        smooth: { type: "dynamic" }
-      }));
+      const nodes = rawNodes.map(node => {
+        nodeById.set(String(node.id), node);
+        return toGraphNode(node);
+      });
+      const edges = rawEdges.map(toGraphEdge);
 
       if (network) network.destroy();
+      nodeDataSet = new vis.DataSet(nodes);
+      edgeDataSet = new vis.DataSet(edges);
       network = new vis.Network(canvas, {
-        nodes: new vis.DataSet(nodes),
-        edges: new vis.DataSet(edges)
+        nodes: nodeDataSet,
+        edges: edgeDataSet
       }, {
         autoResize: true,
         interaction: { hover: true, tooltipDelay: 120, navigationButtons: true, keyboard: true },
@@ -173,19 +276,44 @@
         edges: { width: 1.5, selectionWidth: 2 }
       });
 
+      expandedIds.add(rootNodeId);
+      expansionHistory.set(rootNodeId, {
+        nodeIds: nodes.map(node => node.id),
+        edgeIds: edges.map(edge => edge.id)
+      });
+
+      const wrapper = canvas.parentElement;
+      if (wrapper) {
+        wrapper.style.position = "relative";
+        controlLayer = wrapper.querySelector(".profile-graph-node-controls");
+        if (!controlLayer) {
+          controlLayer = document.createElement("div");
+          controlLayer.className = "profile-graph-node-controls";
+          controlLayer.setAttribute("aria-label", "Điều khiển mở rộng các nút");
+          wrapper.appendChild(controlLayer);
+        }
+      }
+
       network.once("stabilizationIterationsDone", () => {
         network.setOptions({ physics: { enabled: false } });
         network.fit({ animation: { duration: 350, easingFunction: "easeInOutQuad" } });
+        renderProfileNodeControls();
       });
+      network.on("afterDrawing", renderProfileNodeControls);
+      network.on("zoom", renderProfileNodeControls);
+      network.on("dragEnd", renderProfileNodeControls);
 
       network.on("click", params => {
         if (!params.nodes?.length) return;
-        const selected = nodes.find(node => node.id === String(params.nodes[0]));
+        const selected = nodeById.get(String(params.nodes[0]));
         if (!selected) return;
-        if (selected.entity_type === "Person" && selected.business_id && selected.business_id !== detail?.id) {
-          window.location.href = `characters.html?id=${encodeURIComponent(selected.business_id)}`;
-        } else if (selected.entity_type === "Event" && selected.business_id) {
-          window.location.href = `timeline.html?eventId=${encodeURIComponent(selected.business_id)}`;
+        const type = nodeType(selected);
+        const businessId = selected.business_id || selected.properties?.id ||
+          selected.properties?.person_id || selected.properties?.event_id;
+        if (type === "Person" && businessId && businessId !== detail?.id) {
+          window.location.href = `characters.html?id=${encodeURIComponent(businessId)}`;
+        } else if (type === "Event" && businessId) {
+          window.location.href = `timeline.html?eventId=${encodeURIComponent(businessId)}`;
         }
       });
 
