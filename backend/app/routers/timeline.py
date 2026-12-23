@@ -1,10 +1,8 @@
-
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from app.services.timeline_service import TimelineService
-from app.core.neo4j_connection import neo4j_connection
 
 
 router = APIRouter(
@@ -13,15 +11,9 @@ router = APIRouter(
 )
 
 
-def get_timeline_service() -> TimelineService:
-    """
-    Khởi tạo TimelineService từ Neo4j driver.
-    """
-    return TimelineService(neo4j_connection.driver)
-
-
 @router.get("/")
 def get_timeline(
+    request: Request,
     start_year: Optional[int] = Query(
         default=None,
         description="Năm bắt đầu"
@@ -44,16 +36,30 @@ def get_timeline(
     """
     Lấy danh sách sự kiện theo dòng thời gian.
 
-    Hỗ trợ:
-    - Lọc theo khoảng năm.
-    - Tìm kiếm theo từ khóa.
-    - Lấy nhân vật liên quan.
-    - Lấy địa điểm liên quan.
-    - Nhóm sự kiện theo năm.
+    Sử dụng cùng Neo4j driver được khởi tạo trong FastAPI lifespan,
+    tránh truy cập singleton connection riêng và bảo đảm vòng đời
+    kết nối thống nhất với các router còn lại.
     """
+    driver = getattr(request.app.state, "neo4j_driver", None)
+
+    if driver is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Neo4j chưa được kết nối."
+        )
+
+    if (
+        start_year is not None
+        and end_year is not None
+        and start_year > end_year
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Năm bắt đầu không được lớn hơn năm kết thúc."
+        )
 
     try:
-        service = get_timeline_service()
+        service = TimelineService(driver)
 
         result = service.get_timeline(
             start_year=start_year,
@@ -74,10 +80,10 @@ def get_timeline(
         raise HTTPException(
             status_code=400,
             detail=str(exc)
-        )
+        ) from exc
 
-    except Exception as exc:
+    except Exception:
         raise HTTPException(
             status_code=500,
-            detail=f"Lỗi khi truy xuất dòng thời gian: {str(exc)}"
-        )
+            detail="Lỗi khi truy xuất dòng thời gian."
+        ) from None
