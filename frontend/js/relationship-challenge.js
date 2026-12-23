@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   if (!ui.start || !window.ApiClient) return;
 
-  const state = { anchor: null, questions: [], index: 0, seconds: 10, timer: null, locked: false, requestedCount: 10 };
+  const state = { anchor: null, questions: [], index: 0, seconds: 10, timer: null, locked: false, requestedCount: 10, availableCount: 0, availabilityRequest: 0 };
   const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const shuffle = (items) => {
     const result = [...items];
@@ -43,15 +43,38 @@ document.addEventListener("DOMContentLoaded", () => {
     ui.start.textContent = "Tạo thử thách";
   }
 
+  function updateCountBounds(available) {
+    state.availableCount = Math.max(0, Number(available) || 0);
+    const max = Math.min(30, state.availableCount);
+    ui.count.min = "1"; ui.count.max = String(Math.max(1, max));
+    ui.count.disabled = max === 0;
+    ui.count.value = String(max ? Math.min(Math.max(1, Math.floor(Number(ui.count.value)||1)), max) : 1);
+    const note = ui.count.parentElement.querySelector("small");
+    if (note) note.textContent = max ? "Dữ liệu hiện có " + state.availableCount + " câu phù hợp; chọn từ 1 đến " + max + " câu." : "Chưa có quan hệ phù hợp trong phạm vi đang chọn.";
+    ui.start.disabled = max === 0;
+  }
+  async function refreshAvailability() {
+    const requestId = ++state.availabilityRequest;
+    const params = new URLSearchParams({count:"30"});
+    if (ui.scope.value === "person" && state.anchor) params.set("anchor_id", state.anchor.id);
+    try {
+      const response = await window.ApiClient.get("/api/graph/challenge?" + params.toString());
+      if (requestId === state.availabilityRequest) updateCountBounds(response?.available_count ?? response?.questions?.length ?? 0);
+    } catch (error) {
+      if (requestId === state.availabilityRequest) {
+        updateCountBounds(0);
+        const note=ui.count.parentElement.querySelector("small"); if(note)note.textContent="Không thể đọc số quan hệ hiện có. Hãy kiểm tra Backend.";
+      }
+    }
+  }
   function updateScope() {
     const personMode = ui.scope.value === "person";
     ui.anchorWrap.hidden = !personMode;
     if (!personMode) {
-      state.anchor = null;
-      ui.anchorSearch.value = "";
-      ui.anchorResults.hidden = true;
+      state.anchor = null; ui.anchorSearch.value = ""; ui.anchorResults.hidden = true;
       ui.anchorSelected.textContent = "Chưa chọn nhân vật.";
     }
+    refreshAvailability();
   }
 
   let searchDelay = null;
@@ -89,6 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ui.anchorSearch.value = state.anchor.name;
     ui.anchorSelected.textContent = "Nhân vật trung tâm: " + state.anchor.name;
     ui.anchorResults.hidden = true;
+    refreshAvailability();
   });
 
   function renderNode(node) {
@@ -192,7 +216,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ui.setupFeedback.textContent = "Hãy tìm và chọn nhân vật trung tâm trước khi bắt đầu.";
       return;
     }
-    state.requestedCount = Math.max(1, Math.min(30, Math.floor(Number(ui.count.value) || 10)));
+    state.requestedCount = Math.max(1, Math.min(state.availableCount || 1, Math.floor(Number(ui.count.value) || 10)));
     ui.count.value = String(state.requestedCount);
     ui.start.disabled = true;
     ui.start.textContent = "Đang tạo sơ đồ...";
@@ -202,8 +226,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (state.anchor) params.set("anchor_id", state.anchor.id);
       const response = await window.ApiClient.get("/api/graph/challenge?" + params.toString());
       const questions = Array.isArray(response?.questions) ? response.questions : [];
+      updateCountBounds(response?.available_count ?? questions.length);
       if (!questions.length) {
-        ui.setupFeedback.textContent = "Chưa có đủ quan hệ phù hợp trong Neo4j để tạo lượt chơi. Hãy thử mạng lưới tổng hợp hoặc bổ sung quan hệ đã kiểm chứng.";
+        ui.setupFeedback.textContent = "Chưa có quan hệ phù hợp trong phạm vi đã chọn. Hãy thử mạng lưới tổng hợp hoặc chọn nhân vật khác.";
         return;
       }
       state.questions = shuffle(questions).map(question => ({...question, options: shuffle(question.options || [])}));
@@ -223,6 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  ui.count.addEventListener("change",()=>{const max=Number(ui.count.max)||1;ui.count.value=String(Math.min(max,Math.max(1,Math.floor(Number(ui.count.value)||1))));});
   ui.start.addEventListener("click", startChallenge);
   ui.playAgain.addEventListener("click", () => showSetup("Lượt trước đã hoàn thành. Bạn có thể tạo lượt mới."));
   ui.exit.addEventListener("click", () => showSetup("Đã kết thúc lượt chơi."));
