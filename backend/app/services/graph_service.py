@@ -468,7 +468,7 @@ class GraphService:
         WITH n, canonical_name,
              CASE
                  WHEN canonical_name = toLower($keyword)
-                   OR any(alias IN split(toLower(coalesce(n.alias, '')), ';')
+                   OR any(alias IN split(toLower(toString(coalesce(n.alias, ''))), ';')
                           WHERE trim(alias) = toLower($keyword))
                    THEN 0
                  WHEN canonical_name STARTS WITH toLower($keyword) THEN 1
