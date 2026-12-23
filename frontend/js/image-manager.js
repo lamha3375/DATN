@@ -158,6 +158,15 @@
       document.dispatchEvent(new CustomEvent("history-image:saved", {
         detail: { ...target, ...result }
       }));
+      const trigger = [...document.querySelectorAll("[data-history-image-type]")].find(item =>
+        item.dataset.historyImageType === target.type &&
+        item.dataset.historyImageId === target.id
+      );
+      const portrait = trigger?.closest(".profile-hero-image-wrap")?.querySelector(".profile-hero-portrait");
+      if (portrait && target.type === "person") {
+        portrait.classList.remove("portrait-unavailable");
+        portrait.innerHTML = `<img src="${escapeHTML(result.image_url)}" alt="${escapeHTML(target.name)}"><span class="profile-portrait-caption">TƯ LIỆU HÌNH ẢNH</span>`;
+      }
       window.setTimeout(closeModal, 650);
     } catch (error) {
       status.textContent = error.message || "Không thể lưu ảnh.";
