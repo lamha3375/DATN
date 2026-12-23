@@ -87,17 +87,15 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadEvents() {
     const response = await window.ApiClient.get("/api/timeline/");
     state.events = flattenTimeline(response)
-      .filter(event => {
-        const year = Number(eventYear(event));
-        return year >= 1771 && year <= 1802;
-      })
       .sort((a, b) => {
-        const yearDiff = Number(eventYear(a)) - Number(eventYear(b));
-        if (yearDiff !== 0) return yearDiff;
-        return String(a.startDate ?? a.start_date ?? "").localeCompare(
-          String(b.startDate ?? b.start_date ?? "")
-        );
+        const dateA = String(a.startDate ?? a.start_date ?? a.year ?? "");
+        const dateB = String(b.startDate ?? b.start_date ?? b.year ?? "");
+        if (!dateA && dateB) return 1;
+        if (dateA && !dateB) return -1;
+        return dateA.localeCompare(dateB, "vi");
       });
+
+    populateJournalTypeFilter();
 
     const ids = new Set(state.events.map(eventId));
     state.availableMissions = (window.DOSSIER_CONTENT?.letters || []).filter(letter => ids.has(letter.eventId));
@@ -278,11 +276,29 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     return '<svg class="journal-doodle" viewBox="0 0 220 190" role="img" aria-label="Minh họa nét vẽ tay năm '+escapeHTML(year)+'"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+(art[profile]||art.recorder)+'</g><g fill="currentColor"><circle cx="28" cy="42" r="2"/><circle cx="188" cy="62" r="2"/><path d="M25 80l10 -5m-5 14l10 -3M175 165l10 -8"/></g><text x="110" y="183" text-anchor="middle" fill="currentColor" font-size="10">'+escapeHTML(year)+' · GHI CHÉP BÊN LỀ</text></svg>';
   }
+  function populateJournalTypeFilter() {
+    const select = $("journalTypeFilter");
+    if (!select) return;
+    const current = select.value;
+    const types = [...new Set(state.events
+      .map(event => String(event?.eventType ?? event?.event_type ?? event?.sub_event_type ?? "").trim())
+      .filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "vi"));
+    select.innerHTML = '<option value="">Tất cả loại sự kiện</option>' +
+      types.map(type => '<option value="' + escapeHTML(type) + '">' + escapeHTML(type) + '</option>').join("");
+    if (types.includes(current)) select.value = current;
+  }
+
   function renderJournalList(){
     const list=$("journalChapterList");if(!list||!journalProfile)return;
     if(!state.events.length){list.innerHTML='<div class="discovery-empty">Chưa có dữ liệu sự kiện từ Backend.</div>';return;}
     const term=$("journalSearch").value.trim().toLocaleLowerCase("vi");
-    const filtered=state.events.filter(e=>(eventName(e)+" "+eventYear(e)).toLocaleLowerCase("vi").includes(term));
+    const typeFilter=$("journalTypeFilter")?.value || "";
+    const filtered=state.events.filter(e=>{
+      const type=String(e?.eventType ?? e?.event_type ?? e?.sub_event_type ?? "");
+      return (eventName(e)+" "+eventYear(e)).toLocaleLowerCase("vi").includes(term) &&
+        (!typeFilter || type === typeFilter);
+    });
     if(!filtered.length){list.innerHTML='<div class="discovery-empty">Không tìm thấy dấu mốc phù hợp.</div>';return;}
     const groups=new Map();filtered.forEach(e=>{const y=eventYear(e);if(!groups.has(y))groups.set(y,[]);groups.get(y).push(e);});
     list.innerHTML=[...groups.entries()].map(([year,events])=>'<section class="journal-year-group"><div class="journal-year-heading"><strong>'+escapeHTML(year)+'</strong>'+(["1771","1785","1789","1802"].includes(year)?'<span>CHƯƠNG CHÍNH</span>':'')+'</div>'+events.map(e=>{const id=eventId(e),seen=state.progress.visited.includes(id);return '<button type="button" class="journal-chapter '+(id===state.selectedEventId?'active':'')+'" data-journal-event="'+escapeHTML(id)+'"><span class="journal-chapter-mark">'+(seen?'✓':'—')+'</span><span><strong>'+escapeHTML(eventName(e))+'</strong><small>'+(seen?'Đã đọc':'Mở trang nhật ký')+'</small></span></button>';}).join("")+'</section>').join("");
@@ -408,6 +424,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("journalSearch").addEventListener("input", renderJournalList);
+  $("journalTypeFilter")?.addEventListener("change", renderJournalList);
 
   $("resetProgress").addEventListener("click", () => {
     if (!window.confirm("Bạn có chắc muốn xóa toàn bộ tiến độ đã lưu trên trình duyệt này?")) return;
