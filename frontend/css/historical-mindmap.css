@@ -3,3 +3,13 @@
 @keyframes mm-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media(max-width:1050px){.mindmap-board{min-height:0}.mindmap-center{position:relative;left:auto;top:auto;transform:none;margin:0 auto 20px;width:145px;height:145px}.mindmap-branches{grid-template-columns:repeat(2,minmax(0,1fr))}.mindmap-branch:nth-child(n){margin:0}.paper-pile{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.mindmap-toolbar-inner{padding-block:10px;align-items:flex-start;flex-direction:column}.mindmap-toolbar{position:relative;top:0}.mindmap-toolbar-actions{width:100%}.mindmap-toolbar-actions button{flex:1}.mindmap-instructions{display:grid;gap:7px}.mindmap-board{padding:14px}.mindmap-branches{grid-template-columns:1fr;gap:12px}.paper-desk{padding:16px}.paper-pile{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.paper-card{min-height:130px;padding:12px}.paper-card strong{font-size:11px}.mindmap-heading{padding-top:30px}}
+
+/* Inline Discovery panel and pointer-driven paper interaction */
+.mindmap-inline-panel{padding-bottom:8px}.mindmap-inline-heading{align-items:center}
+.mindmap-toolbar-inline{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:16px 0;padding:14px 16px;background:#fffaf1;border:1px solid #e4d7c2;border-radius:6px}
+.mindmap-toolbar-inline>div:first-child{display:grid;gap:4px}.mindmap-toolbar-inline strong{font-size:12px;color:#514333}.mindmap-toolbar-inline span{font-size:11px;color:#857763}
+.mindmap-inline-panel .mindmap-board,.mindmap-inline-panel .paper-desk,.mindmap-inline-panel .mindmap-feedback,.mindmap-inline-panel .mindmap-completion,.mindmap-inline-panel .mindmap-note{max-width:none}
+.paper-card{touch-action:pan-y;user-select:none;-webkit-user-select:none}.paper-card.is-dragging{position:relative;z-index:30;opacity:.72;cursor:grabbing;box-shadow:0 12px 28px #45321f45;transform:rotate(0) scale(1.025);pointer-events:none}
+.mindmap-slot.is-drop-ready{outline:2px solid #a47d48;outline-offset:2px;background:#f2e6d1}.paper-card .paper-copy{display:block;font-size:12px;line-height:1.72;font-weight:500;color:#44382a}
+.mindmap-slot-copy strong{font-size:12px;line-height:1.65}.mindmap-slot-copy small,.mindmap-slot-detail{display:none}
+@media(max-width:650px){.mindmap-toolbar-inline{align-items:flex-start;flex-direction:column}.mindmap-toolbar-inline .mindmap-toolbar-actions{width:100%}.mindmap-toolbar-inline .mindmap-tool-btn{flex:1}.mindmap-inline-panel .paper-pile{grid-template-columns:repeat(2,minmax(0,1fr))}}
