@@ -243,14 +243,51 @@ class AnswerGenerationService:
                 "Gemini không trả về nội dung."
             )
 
-        try:
-            data = json.loads(response_text)
-        except json.JSONDecodeError as exc:
-            raise RuntimeError(
-                "Không thể phân tích JSON trả về từ Gemini."
-            ) from exc
+        # Gemini đôi khi trả JSON nằm trong markdown fence hoặc có
+        # một đoạn dẫn ngắn trước object. Thử bóc tách trước khi báo lỗi.
+        candidate = response_text.strip()
+        if candidate.startswith("```"):
+            candidate = candidate.split("\n", 1)[-1]
+            if candidate.endswith("```"):
+                candidate = candidate[:-3].strip()
 
-        return GeneratedAnswer.model_validate(data)
+        try:
+            data = json.loads(candidate)
+        except json.JSONDecodeError:
+            start = candidate.find("{")
+            end = candidate.rfind("}")
+            if start >= 0 and end > start:
+                try:
+                    data = json.loads(candidate[start:end + 1])
+                except json.JSONDecodeError:
+                    data = None
+            else:
+                data = None
+
+        if isinstance(data, dict):
+            try:
+                return GeneratedAnswer.model_validate(data)
+            except Exception:
+                # Nếu Gemini chỉ sai kiểu/thiếu cờ metadata nhưng vẫn có
+                # câu trả lời đọc được, giữ nội dung thay vì biến thành 502.
+                answer_text = data.get("answer") or data.get("response")
+                if isinstance(answer_text, str) and answer_text.strip():
+                    return GeneratedAnswer(
+                        answer=answer_text.strip(),
+                        has_sufficient_context=False,
+                        is_history_related=True
+                    )
+
+        # Fallback văn bản thuần: không tự khẳng định đủ căn cứ.
+        plain_text = candidate.strip()
+        if plain_text and not plain_text.startswith("{"):
+            return GeneratedAnswer(
+                answer=plain_text,
+                has_sufficient_context=False,
+                is_history_related=True
+            )
+
+        raise RuntimeError("Gemini trả về định dạng câu trả lời không hợp lệ.")
 
     # =====================================================
     # ANSWER GENERATION
