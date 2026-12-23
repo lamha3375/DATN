@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const eventName = item => String(item?.event_name ?? item?.name ?? item?.title ?? "Sự kiện lịch sử");
   const eventDate = item => String(item?.start_date ?? item?.startDate ?? item?.year ?? "");
   const eventYear = item => {
-    const match = eventDate(item).match(/(?:^|\D)((?:1[0-9])\d{2})(?:\D|$)/);
+    const match = eventDate(item).match(/\b\d{3,4}\b/);
     return match ? match[1] : "Chưa rõ năm";
   };
   const eventSummary = item => String(item?.description ?? item?.result ?? item?.significance ?? "").trim();
