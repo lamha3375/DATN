@@ -59,10 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (Array.isArray(value)) {
-            return value
-                .map(normalizeText)
-                .filter(Boolean)
-                .join(", ");
+            return value.map(normalizeText).filter(Boolean).join(", ");
         }
 
         if (typeof value === "object") {
@@ -77,9 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function splitValues(value) {
         if (Array.isArray(value)) {
-            return value
-                .map(normalizeText)
-                .filter(Boolean);
+            return value.map(normalizeText).filter(Boolean);
         }
 
         return normalizeText(value)
@@ -92,12 +87,19 @@ document.addEventListener("DOMContentLoaded", () => {
         return normalizeText(character?.id);
     }
 
-    function getFaction(character) {
-        return normalizeText(
-            character?.faction ||
-            character?.faction_name ||
-            character?.dynasty
+    function getFactions(character) {
+        const values = character?.factions ??
+            character?.faction ??
+            character?.faction_name ??
+            [];
+
+        return splitValues(values).filter(value =>
+            value && !/^(FAC|FACTION)[_-]/i.test(value)
         );
+    }
+
+    function getFaction(character) {
+        return getFactions(character).join(", ");
     }
 
     function getInitials(name) {
@@ -106,9 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .split(/\s+/)
             .filter(Boolean);
 
-        if (!words.length) {
-            return "?";
-        }
+        if (!words.length) return "?";
 
         if (words.length === 1) {
             return words[0].substring(0, 2).toUpperCase();
@@ -125,22 +125,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function formatLifeYears(character) {
-        const birth = normalizeText(character.birth_year);
-        const death = normalizeText(character.death_year);
+        const birth = normalizeText(character?.birth_year);
+        const death = normalizeText(character?.death_year);
 
-        if (!birth && !death) {
-            return "";
-        }
+        if (!birth && !death) return "";
 
         return `${birth || "Chưa rõ"} – ${death || "Chưa rõ"}`;
+    }
+
+    // Rút gọn theo câu, tránh cắt ngang từ hoặc câu khi hiển thị trên thẻ.
+    function makeExcerpt(value, maxLength = 230) {
+        const text = normalizeText(value)
+            .replace(/\s+/g, " ")
+            .trim();
+
+        if (!text || text.length <= maxLength) {
+            return text;
+        }
+
+        const shortened = text.slice(0, maxLength);
+        const sentenceEnd = Math.max(
+            shortened.lastIndexOf(". "),
+            shortened.lastIndexOf("! "),
+            shortened.lastIndexOf("? "),
+            shortened.lastIndexOf("; ")
+        );
+
+        if (sentenceEnd >= maxLength * 0.55) {
+            return shortened.slice(0, sentenceEnd + 1).trim() + "...";
+        }
+
+        const wordEnd = shortened.lastIndexOf(" ");
+        return shortened.slice(0, wordEnd > 0 ? wordEnd : maxLength).trim() + "...";
     }
 
     function formatDetailSection(title, value, icon = "") {
         const content = normalizeText(value);
 
-        if (!content) {
-            return "";
-        }
+        if (!content) return "";
 
         return `
             <section class="character-detail-section">
@@ -156,9 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function formatDetailList(title, value, icon = "") {
         const items = splitValues(value);
 
-        if (!items.length) {
-            return "";
-        }
+        if (!items.length) return "";
 
         return `
             <section class="character-detail-section">
@@ -167,46 +187,53 @@ document.addEventListener("DOMContentLoaded", () => {
                     ${escapeHTML(title)}
                 </h4>
                 <ul class="character-detail-list">
-                    ${items.map(item => `
-                        <li>${escapeHTML(item)}</li>
-                    `).join("")}
+                    ${items.map(item => `<li>${escapeHTML(item)}</li>`).join("")}
                 </ul>
             </section>
         `;
     }
 
-    function getRelatedEvents(character) {
-        const events = character.related_events || character.events;
+    function renderOverviewItem(label, value, icon = "") {
+        const content = normalizeText(value);
 
-        if (!Array.isArray(events)) {
-            return [];
-        }
+        if (!content) return "";
+
+        return `
+            <div class="character-overview-item">
+                <span class="character-overview-label">
+                    ${icon ? `<i class="bi ${escapeHTML(icon)}"></i>` : ""}
+                    ${escapeHTML(label)}
+                </span>
+                <span class="character-overview-value">
+                    ${escapeHTML(content)}
+                </span>
+            </div>
+        `;
+    }
+
+    function getRelatedEvents(character) {
+        const events = character?.related_events || character?.events;
+
+        if (!Array.isArray(events)) return [];
 
         return events
             .map(event => {
-                if (typeof event === "string") {
-                    return null;
-                }
+                if (!event || typeof event !== "object") return null;
 
                 const name = normalizeText(
-                    event?.event_name ||
-                    event?.name ||
-                    event?.title
+                    event.event_name || event.name || event.title
                 );
 
-                if (!name) {
-                    return null;
-                }
+                if (!name) return null;
 
                 return {
+                    id: normalizeText(event.event_id || event.id),
                     name,
                     date: normalizeText(
-                        event?.start_date ||
-                        event?.date ||
-                        event?.year
+                        event.start_date || event.date || event.year
                     ),
                     description: normalizeText(
-                        event?.description
+                        event.description || event.rag_text
                     )
                 };
             })
@@ -216,9 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function formatRelatedEvents(character) {
         const events = getRelatedEvents(character);
 
-        if (!events.length) {
-            return "";
-        }
+        if (!events.length) return "";
 
         return `
             <section class="character-detail-section character-related-events">
@@ -226,23 +251,32 @@ document.addEventListener("DOMContentLoaded", () => {
                     <i class="bi bi-calendar-event"></i>
                     SỰ KIỆN LIÊN QUAN
                 </h4>
+
                 <div class="character-event-list">
                     ${events.map(event => `
-                        <article class="character-event-item">
+                        <a
+                            class="character-event-item"
+                            href="${event.id
+                                ? `timeline.html?eventId=${encodeURIComponent(event.id)}`
+                                : "#"}"
+                            ${event.id ? "" : 'aria-disabled="true"'}
+                        >
                             ${event.date ? `
                                 <span class="character-event-date">
                                     ${escapeHTML(event.date)}
                                 </span>
                             ` : ""}
+
                             <h5 class="character-event-name">
                                 ${escapeHTML(event.name)}
                             </h5>
+
                             ${event.description ? `
                                 <p class="character-event-description">
-                                    ${escapeHTML(event.description)}
+                                    ${escapeHTML(makeExcerpt(event.description, 180))}
                                 </p>
                             ` : ""}
-                        </article>
+                        </a>
                     `).join("")}
                 </div>
             </section>
@@ -270,17 +304,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function populateFactionFilter() {
-        if (!elements.factionFilter) {
-            return;
-        }
+        if (!elements.factionFilter) return;
 
         const selected = state.faction;
 
         const factions = [
             ...new Set(
-                state.allCharacters
-                    .map(getFaction)
-                    .filter(Boolean)
+                state.allCharacters.flatMap(getFactions)
             )
         ].sort((a, b) => a.localeCompare(b, "vi"));
 
@@ -305,7 +335,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (state.faction) {
             filtered = filtered.filter(character =>
-                getFaction(character) === state.faction
+                getFactions(character).includes(state.faction)
             );
         }
 
@@ -316,9 +346,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 { sensitivity: "base" }
             );
 
-            return state.sortBy === "name_desc"
-                ? -result
-                : result;
+            return state.sortBy === "name_desc" ? -result : result;
         });
 
         return filtered;
@@ -330,8 +358,7 @@ document.addEventListener("DOMContentLoaded", () => {
         state.total = filtered.length;
 
         if (elements.count) {
-            elements.count.textContent =
-                `Tìm thấy ${state.total} nhân vật`;
+            elements.count.textContent = `Tìm thấy ${state.total} nhân vật`;
         }
 
         const totalPages = Math.ceil(state.total / state.limit);
@@ -348,10 +375,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         if (!currentCharacters.length) {
-            if (elements.grid) {
-                elements.grid.innerHTML = "";
-            }
-
+            if (elements.grid) elements.grid.innerHTML = "";
             showState("empty");
             return;
         }
@@ -359,6 +383,7 @@ document.addEventListener("DOMContentLoaded", () => {
         elements.grid.innerHTML = currentCharacters
             .map(createCharacterCard)
             .join("");
+
         observeCharacterCards();
         showState("data");
         renderPagination();
@@ -372,8 +397,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const role = normalizeText(character.role) || "Nhân vật lịch sử";
         const faction = getFaction(character);
         const lifeYears = formatLifeYears(character);
-        const description = normalizeText(character.bio) ||
-            "Thông tin nhân vật đang được cập nhật.";
+        const description = makeExcerpt(
+            character.bio || character.historical_context ||
+            "Thông tin nhân vật đang được cập nhật.",
+            230
+        );
 
         return `
             <div class="col-md-6 col-lg-4">
@@ -401,15 +429,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         <h3>${escapeHTML(name)}</h3>
 
-                        <p class="character-alias">
-                            ${aliases
-                                ? `Còn được biết đến: ${escapeHTML(aliases)}`
-                                : "&nbsp;"
-                            }
-                        </p>
+                        ${aliases ? `
+                            <p class="character-alias">
+                                <strong>Còn được biết đến:</strong>
+                                ${escapeHTML(aliases)}
+                            </p>
+                        ` : ""}
 
                         ${titles ? `
-                            <p class="character-faction">
+                            <p class="character-card-titles">
                                 ${escapeHTML(titles)}
                             </p>
                         ` : ""}
@@ -419,17 +447,21 @@ document.addEventListener("DOMContentLoaded", () => {
                         </p>
 
                         <div class="character-card-footer">
-                            <span class="character-faction">
+                            <div class="character-card-meta">
                                 ${faction ? `
-                                    <i class="bi bi-flag me-1"></i>
-                                    ${escapeHTML(faction)}
+                                    <span>
+                                        <i class="bi bi-flag me-1"></i>
+                                        ${escapeHTML(faction)}
+                                    </span>
                                 ` : ""}
+
                                 ${lifeYears ? `
-                                    <br>
-                                    <i class="bi bi-calendar3 me-1"></i>
-                                    ${escapeHTML(lifeYears)}
+                                    <span>
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        ${escapeHTML(lifeYears)}
+                                    </span>
                                 ` : ""}
-                            </span>
+                            </div>
 
                             <span class="character-card-action">
                                 Khám phá
@@ -443,45 +475,39 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function observeCharacterCards() {
-    const cards = elements.grid?.querySelectorAll("[data-reveal]");
+        const cards = elements.grid?.querySelectorAll("[data-reveal]");
 
-    if (!cards?.length) {
-        return;
-    }
+        if (!cards?.length) return;
 
-    if (
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        !("IntersectionObserver" in window)
-    ) {
-        cards.forEach(card => card.classList.add("is-revealed"));
-        return;
-    }
+        if (
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            !("IntersectionObserver" in window)
+        ) {
+            cards.forEach(card => card.classList.add("is-revealed"));
+            return;
+        }
 
-    const observer = new IntersectionObserver((entries, currentObserver) => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting) {
-                return;
-            }
+        const observer = new IntersectionObserver((entries, currentObserver) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
 
-            const card = entry.target;
-            const index = [...cards].indexOf(card);
+                const card = entry.target;
+                const index = [...cards].indexOf(card);
 
-            card.style.animationDelay = `${Math.min(index * 65, 390)}ms`;
-            card.classList.add("is-revealed");
-
-            currentObserver.unobserve(card);
+                card.style.animationDelay = `${Math.min(index * 65, 390)}ms`;
+                card.classList.add("is-revealed");
+                currentObserver.unobserve(card);
+            });
+        }, {
+            threshold: 0.12,
+            rootMargin: "0px 0px -35px 0px"
         });
-    }, {
-        threshold: 0.12,
-        rootMargin: "0px 0px -35px 0px"
-    });
 
-    cards.forEach(card => observer.observe(card));
-}
+        cards.forEach(card => observer.observe(card));
+    }
 
     async function loadCharacters() {
         const requestId = ++state.loadingRequest;
-
         showState("loading");
 
         try {
@@ -498,16 +524,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             );
 
-            if (requestId !== state.loadingRequest) {
-                return;
-            }
+            if (requestId !== state.loadingRequest) return;
 
             total = Number(firstResponse.total) || 0;
 
             allCharacters.push(
-                ...(Array.isArray(firstResponse.data)
-                    ? firstResponse.data
-                    : [])
+                ...(Array.isArray(firstResponse.data) ? firstResponse.data : [])
             );
 
             skip = API_PAGE_SIZE;
@@ -522,34 +544,25 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 );
 
-                if (requestId !== state.loadingRequest) {
-                    return;
-                }
+                if (requestId !== state.loadingRequest) return;
 
                 const pageData = Array.isArray(response.data)
                     ? response.data
                     : [];
 
-                if (!pageData.length) {
-                    break;
-                }
+                if (!pageData.length) break;
 
                 allCharacters.push(...pageData);
                 skip += API_PAGE_SIZE;
             }
 
-            if (requestId !== state.loadingRequest) {
-                return;
-            }
+            if (requestId !== state.loadingRequest) return;
 
             const uniqueCharacters = new Map();
 
             allCharacters.forEach(character => {
                 const id = getCharacterId(character);
-
-                if (id) {
-                    uniqueCharacters.set(id, character);
-                }
+                if (id) uniqueCharacters.set(id, character);
             });
 
             state.allCharacters = [...uniqueCharacters.values()];
@@ -559,9 +572,7 @@ document.addEventListener("DOMContentLoaded", () => {
             renderFilteredCharacters();
 
         } catch (error) {
-            if (requestId !== state.loadingRequest) {
-                return;
-            }
+            if (requestId !== state.loadingRequest) return;
 
             console.error("Character API error:", error);
             showError(error.message);
@@ -572,33 +583,21 @@ document.addEventListener("DOMContentLoaded", () => {
         const totalPages = Math.ceil(state.total / state.limit);
         const currentPage = Math.floor(state.skip / state.limit) + 1;
 
-        if (!elements.pagination) {
-            return;
-        }
+        if (!elements.pagination) return;
 
-        elements.pagination.classList.toggle(
-            "d-none",
-            totalPages <= 1
-        );
+        elements.pagination.classList.toggle("d-none", totalPages <= 1);
 
         if (elements.pageInfo) {
             elements.pageInfo.textContent =
                 `${currentPage} / ${Math.max(totalPages, 1)}`;
         }
 
-        if (elements.prev) {
-            elements.prev.disabled = currentPage <= 1;
-        }
-
-        if (elements.next) {
-            elements.next.disabled = currentPage >= totalPages;
-        }
+        if (elements.prev) elements.prev.disabled = currentPage <= 1;
+        if (elements.next) elements.next.disabled = currentPage >= totalPages;
     }
 
     async function showCharacterDetail(characterId) {
-        if (!characterId || !characterModal || !elements.modalBody) {
-            return;
-        }
+        if (!characterId || !characterModal || !elements.modalBody) return;
 
         const requestId = ++state.detailRequest;
 
@@ -616,9 +615,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 `/api/characters/${encodeURIComponent(characterId)}`
             );
 
-            if (requestId !== state.detailRequest) {
-                return;
-            }
+            if (requestId !== state.detailRequest) return;
 
             const character = response?.data;
 
@@ -629,9 +626,7 @@ document.addEventListener("DOMContentLoaded", () => {
             renderCharacterDetail(character);
 
         } catch (error) {
-            if (requestId !== state.detailRequest) {
-                return;
-            }
+            if (requestId !== state.detailRequest) return;
 
             console.error("Character detail error:", error);
 
@@ -650,71 +645,38 @@ document.addEventListener("DOMContentLoaded", () => {
         const aliases = formatAliases(character.alias);
         const titles = normalizeText(character.titles);
         const role = normalizeText(character.role);
-        const faction = getFaction(character);
+        const factions = getFaction(character);
         const period = normalizeText(character.period);
         const lifeYears = formatLifeYears(character);
 
-        const metadata = [
-            faction
-                ? `<span><i class="bi bi-flag me-1"></i>${escapeHTML(faction)}</span>`
-                : "",
-            lifeYears
-                ? `<span><i class="bi bi-calendar3 me-1"></i>${escapeHTML(lifeYears)}</span>`
-                : ""
+        // Gom thông tin nhận diện vào một cụm, tránh các khối rời rạc quá lớn.
+        const overview = [
+            renderOverviewItem("Tên gọi khác", aliases, "bi-person-lines-fill"),
+            renderOverviewItem("Năm sinh – năm mất", lifeYears, "bi-calendar3"),
+            renderOverviewItem("Nơi sinh", character.birth_place_name, "bi-geo-alt"),
+            renderOverviewItem("Nơi mất", character.death_place_name, "bi-geo"),
+            renderOverviewItem("Chức tước / danh hiệu", titles, "bi-award"),
+            renderOverviewItem("Vai trò", role, "bi-person-badge"),
+            renderOverviewItem("Phe phái", factions, "bi-flag"),
+            renderOverviewItem("Giai đoạn lịch sử", period, "bi-calendar-range")
         ].filter(Boolean).join("");
 
         const sections = [
-            formatDetailSection(
-                "THÂN THẾ VÀ TIỂU SỬ",
-                character.bio,
-                "bi-book"
-            ),
-            formatDetailSection(
-                "BỐI CẢNH LỊCH SỬ",
-                character.historical_context,
-                "bi-clock-history"
-            ),
-            formatDetailSection(
-                "QUÁ TRÌNH HOẠT ĐỘNG",
-                character.career_history,
-                "bi-journal-text"
-            ),
-            formatDetailSection(
-                "HOẠT ĐỘNG QUÂN SỰ",
-                character.military_activities,
-                "bi-shield"
-            ),
-            formatDetailSection(
-                "HOẠT ĐỘNG CHÍNH TRỊ",
-                character.political_activities,
-                "bi-bank"
-            ),
-            formatDetailSection(
-                "QUAN HỆ GIA ĐÌNH",
-                character.family_relations,
-                "bi-people"
-            ),
-            formatDetailSection(
-                "QUAN HỆ LỊCH SỬ",
-                character.relationships_context,
-                "bi-diagram-3"
-            ),
-            formatDetailSection(
-                "ĐÓNG GÓP LỊCH SỬ",
-                character.contributions,
-                "bi-award"
-            ),
-            formatDetailSection(
-                "ĐÁNH GIÁ LỊCH SỬ",
-                character.historical_assessment,
-                "bi-journal-check"
-            ),
+            formatDetailSection("THÂN THẾ VÀ TIỂU SỬ", character.bio, "bi-book"),
+            formatDetailSection("BỐI CẢNH LỊCH SỬ", character.historical_context, "bi-clock-history"),
+            formatDetailSection("QUÁ TRÌNH HOẠT ĐỘNG", character.career_history, "bi-journal-text"),
+            formatDetailSection("HOẠT ĐỘNG QUÂN SỰ", character.military_activities, "bi-shield"),
+            formatDetailSection("HOẠT ĐỘNG CHÍNH TRỊ", character.political_activities, "bi-bank"),
+            formatDetailSection("QUAN HỆ GIA ĐÌNH", character.family_relations, "bi-people"),
+            formatDetailSection("QUAN HỆ LỊCH SỬ", character.relationships_context, "bi-diagram-3"),
+            formatDetailSection("ĐÓNG GÓP LỊCH SỬ", character.contributions, "bi-award"),
+            formatDetailSection("ĐÁNH GIÁ LỊCH SỬ", character.historical_assessment, "bi-journal-check"),
             formatRelatedEvents(character)
         ].filter(Boolean).join("");
 
         elements.modalBody.innerHTML = `
             <div class="character-detail">
-                <div class="character-detail-header">
+                <header class="character-detail-header">
                     <span class="character-category">
                         ${escapeHTML(role || "NHÂN VẬT LỊCH SỬ")}
                     </span>
@@ -729,40 +691,29 @@ document.addEventListener("DOMContentLoaded", () => {
                         </p>
                     ` : ""}
 
-                    <div class="character-detail-meta">
-                        ${metadata}
-                    </div>
+                    ${lifeYears ? `
+                        <span class="character-detail-life">
+                            <i class="bi bi-calendar3"></i>
+                            ${escapeHTML(lifeYears)}
+                        </span>
+                    ` : ""}
+                </header>
+
+                ${overview ? `
+                    <section class="character-overview">
+                        <div class="character-overview-grid">
+                            ${overview}
+                        </div>
+                    </section>
+                ` : ""}
+
+                <div class="character-detail-content">
+                    ${sections || `
+                        <div class="character-detail-section">
+                            <p>Thông tin chi tiết đang được cập nhật.</p>
+                        </div>
+                    `}
                 </div>
-
-                ${aliases ? formatDetailSection(
-                    "TÊN GỌI KHÁC",
-                    aliases,
-                    "bi-person-lines-fill"
-                ) : ""}
-
-                ${period ? formatDetailSection(
-                    "GIAI ĐOẠN LỊCH SỬ",
-                    period,
-                    "bi-calendar-range"
-                ) : ""}
-
-                ${formatDetailSection(
-                    "NƠI SINH",
-                    character.birth_place_name,
-                    "bi-geo-alt"
-                )}
-
-                ${formatDetailSection(
-                    "NƠI MẤT",
-                    character.death_place_name,
-                    "bi-geo"
-                )}
-
-                ${sections || `
-                    <div class="character-detail-section">
-                        <p>Thông tin chi tiết đang được cập nhật.</p>
-                    </div>
-                `}
             </div>
         `;
     }
@@ -780,19 +731,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     elements.resetFilters?.addEventListener("click", () => {
+        state.keyword = "";
         state.faction = "";
         state.sortBy = "name_asc";
         state.skip = 0;
 
-        if (elements.factionFilter) {
-            elements.factionFilter.value = "";
-        }
+        if (elements.searchInput) elements.searchInput.value = "";
+        if (elements.factionFilter) elements.factionFilter.value = "";
+        if (elements.sortFilter) elements.sortFilter.value = "name_asc";
 
-        if (elements.sortFilter) {
-            elements.sortFilter.value = "name_asc";
-        }
-
-        renderFilteredCharacters();
+        loadCharacters();
     });
 
     elements.searchForm?.addEventListener("submit", event => {
@@ -823,11 +771,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ".character-card[data-character-id]"
         );
 
-        if (!card) {
-            return;
-        }
-
-        showCharacterDetail(card.dataset.characterId);
+        if (card) showCharacterDetail(card.dataset.characterId);
     });
 
     elements.grid?.addEventListener("keydown", event => {
@@ -835,9 +779,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ".character-card[data-character-id]"
         );
 
-        if (!card || !["Enter", " "].includes(event.key)) {
-            return;
-        }
+        if (!card || !["Enter", " "].includes(event.key)) return;
 
         event.preventDefault();
         showCharacterDetail(card.dataset.characterId);
