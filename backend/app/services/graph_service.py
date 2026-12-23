@@ -26,6 +26,35 @@ ENTITY_TYPE_MAP = {
     value: key for key, value in NODE_LABELS.items()
 }
 
+# Accept schema names used by the workbook and frontend filters,
+# then normalize them to the canonical Neo4j labels above.
+ENTITY_TYPE_MAP.update({
+    "NhanVat": "Person",
+    "Nhân vật": "Person",
+    "SuKien": "Event",
+    "Sự kiện": "Event",
+    "TranDanh": "Battle",
+    "Trận đánh": "Battle",
+    "ChienDich": "Campaign",
+    "Chiến dịch": "Campaign",
+    "DiaDiem": "Location",
+    "Địa điểm": "Location",
+    "TheLuc": "Faction",
+    "Thế lực": "Faction",
+    "Phe phái": "Faction",
+    "ChinhSach": "Policy",
+    "Chính sách": "Policy",
+    "VanKien": "Document",
+    "Văn kiện": "Document",
+    "DonVi": "Unit",
+    "Đơn vị": "Unit",
+    "ChienThuat": "Tactics",
+    "Chiến thuật": "Tactics",
+    "NguonTaiLieu": "Source",
+    "Tư liệu": "Source",
+    "Nguồn tư liệu": "Source",
+})
+
 
 # =========================================================
 # ID FIELD MAPPING
