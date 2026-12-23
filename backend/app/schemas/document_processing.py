@@ -1,8 +1,13 @@
-from typing import Optional\n\nfrom pydantic import BaseModel, Field
+from typing import Optional
+
+from pydantic import BaseModel, Field
 
 
 class DocumentProcessingResponse(BaseModel):
     document_name: str
+    document_id: Optional[str] = None
+    content_hash: Optional[str] = None
+    source_id: Optional[str] = None
 
     total_pages: int = Field(..., ge=0)
     extracted_pages: int = Field(..., ge=0)
