@@ -126,8 +126,12 @@ def chat(request: ChatRequest):
         # ContextBuilderService tổng hợp nguồn ở cấp pipeline.
         # AnswerGenerationService có thể không lặp lại trường sources;
         # ưu tiên nguồn của answer nếu có, sau đó dùng nguồn pipeline.
+        # Nguồn từ ContextBuilder đã được ánh xạ với Source catalog,
+        # gồm tiêu đề/tác giả/liên kết và danh sách PDF/trang.
+        # Chỉ dùng nguồn thô từ AnswerGeneration làm fallback khi
+        # ContextBuilder không có nguồn đã tổng hợp.
         sources = _normalize_sources(
-            answer.get("sources") or result.get("sources") or []
+            result.get("sources") or answer.get("sources") or []
         )
 
         metadata = result.get("metadata") or {}
