@@ -702,3 +702,25 @@ body.letter-modal-open { overflow:hidden; }
 .journal-graph-connections{margin-top:12px}
 @media(max-width:900px){.journal-personas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.journal-personas{grid-template-columns:1fr}.journal-persona{min-height:0}.journal-persona em{margin-top:10px}}
+
+
+/* Neo4j-grounded AI diary and per-paragraph evidence */
+.journal-ai-disclaimer{margin:14px 0 20px;padding:12px 14px;border-left:3px solid #b38a53;background:#f3ecdf;color:#6c5a43;font-size:11px;line-height:1.75}
+.journal-ai-entry{margin:0 0 18px;padding:18px 18px 14px;border:1px solid #e1d5c2;background:#fffdf8}
+.journal-ai-entry>p{margin:0;color:#40392f;font-size:14px;line-height:1.95;white-space:pre-wrap}
+.journal-ai-evidence{margin-top:13px;border-top:1px solid #e7dece;padding-top:10px}
+.journal-ai-evidence summary{cursor:pointer;color:#80633e;font-size:11px;font-weight:700;letter-spacing:.04em}
+.journal-ai-evidence-body{padding-top:12px}
+.journal-ai-evidence-item{margin:0 0 12px;padding:12px;background:#f7f2e9;border:1px solid #e7dece}
+.journal-ai-evidence-item>strong{display:block;color:#493b2b;font-size:12px;line-height:1.6}
+.journal-ai-evidence-item>small{display:block;margin:3px 0 8px;color:#89775e;font-size:10px}
+.journal-ai-evidence-item>p{margin:8px 0;color:#5a5145;font-size:11px;line-height:1.7}
+.journal-ai-source-list{margin:8px 0 0;padding-left:18px;color:#65553f;font-size:10px;line-height:1.8}
+.journal-ai-source-list a{color:#80613a;text-decoration:underline;text-underline-offset:2px}
+.journal-ai-no-source{font-size:10px;color:#8b6a4a}
+.journal-ai-context{margin-top:8px}
+.journal-ai-context strong{font-size:10px;color:#6d5b43}
+.journal-ai-context pre{margin-top:5px;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#655b4d;font-size:10px}
+.journal-ai-word-count{margin:14px 0;color:#8b795f;text-align:right;font-size:10px;letter-spacing:.04em}
+.journal-ai-loading{min-height:180px;display:grid;place-items:center;padding:30px;text-align:center}
+@media(max-width:650px){.journal-ai-entry{padding:14px}.journal-ai-entry>p{font-size:13px}}
