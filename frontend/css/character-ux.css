@@ -1067,3 +1067,29 @@
   #profile-relationship-graph { height: 520px; min-height: 460px; }
   .profile-graph-node-controls { inset: 35px 0 45px; }
 }
+
+.profile-network-context-list {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 18px;
+}
+.profile-network-context-item {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid #e9e3d8;
+  border-radius: 8px;
+  background: #fff;
+}
+.profile-network-context-item .profile-network-dot {
+  margin-top: 7px;
+}
+.profile-network-context-item p {
+  margin: 0;
+  color: #4f574e;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
