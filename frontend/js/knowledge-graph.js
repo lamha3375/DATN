@@ -231,7 +231,23 @@ document.addEventListener("DOMContentLoaded", () => {
         TAC_DONG_QUYEN_LUC: "Tác động đến quyền lực",
         TAC_ONG_QUYEN_LUC: "Tác động đến quyền lực",
         DONG_CO_KHOI_NGHIA: "Khởi nghĩa",
-        ONG_CO_KHOI_NGHIA: "Khởi nghĩa"
+        ONG_CO_KHOI_NGHIA: "Khởi nghĩa",
+        PARENT_OF: "Cha/mẹ của",
+        CHILD_OF: "Con của",
+        SIBLING_OF: "Anh/chị/em ruột với",
+        SPOUSE_OF: "Vợ/chồng với",
+        MARRIED_TO: "Kết hôn với",
+        TEACHER_OF: "Dạy học cho",
+        STUDENT_OF: "Là học trò của",
+        COMMANDS: "Chỉ huy",
+        SERVES: "Phụng sự",
+        ALLIED_WITH: "Liên minh với",
+        OPPOSED_TO: "Đối địch với",
+        NEGOTIATES_WITH: "Đàm phán với",
+        SUCCESSOR_OF: "Kế tục",
+        PARTICIPATED_IN: "Tham gia sự kiện",
+        SOURCED_FROM: "Có dẫn nguồn từ",
+        BELONGS_TO: "Thuộc về"
     };
 
     const COLORS = {
