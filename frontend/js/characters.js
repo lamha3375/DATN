@@ -715,7 +715,8 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     const relationships = normalizeRelationshipItems(character);
     const context = cleanText(character?.relationships_context);
 
-    if (!relationships.length && !context) return "";
+    const personName = getCharacterName(character);
+    const graphUrl = `../pages/knowledge-graph.html?person=${encodeURIComponent(personName)}`;
 
     let itemsHTML = "";
 
@@ -759,7 +760,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     }
 
     return `
-      <section class="profile-section profile-network">
+      <section class="profile-section profile-network" id="profileNetwork">
         <div class="profile-section-heading">
           <span class="profile-section-icon">
             <i class="bi bi-diagram-3"></i>
@@ -780,7 +781,12 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
           <div class="profile-network-list">
             ${itemsHTML}
           </div>
-        ` : ""}
+        ` : `<p class="profile-section-body">Chưa có mô tả quan hệ dạng văn bản. Có thể mở sơ đồ để xem các kết nối đã lưu.</p>`}
+
+        <a class="profile-timeline-link" href="${graphUrl}">
+          Mở sơ đồ quan hệ trên Bản đồ tri thức
+          <i class="bi bi-arrow-up-right"></i>
+        </a>
       </section>
     `;
   }
@@ -865,7 +871,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
 
         <div class="profile-event-list">
           ${uniqueEvents.map((event, index) => {
-            const eventName = event.event_name || event.event_id;
+            const eventName = event.event_name || event.name || "Sự kiện liên quan";
 
             return `
               <a
@@ -880,7 +886,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
                   <strong>${escapeHTML(eventName)}</strong>
                   ${event.start_date
                     ? `<small>${escapeHTML(event.start_date)}</small>`
-                    : `<small>Mã sự kiện: ${escapeHTML(event.event_id)}</small>`
+                    : `<small>Chưa xác định niên đại</small>`
                   }
                 </span>
 
