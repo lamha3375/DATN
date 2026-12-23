@@ -1702,3 +1702,36 @@ body.chat-page-body > .chat-app {
         padding-left: 45px;
     }
 }
+
+
+/* Retrieved source references */
+.chat-message-sources {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--chat-gold);
+    border-radius: 0 8px 8px 0;
+    background: rgba(181, 139, 76, 0.08);
+    color: var(--chat-ink);
+    font-size: 0.88rem;
+}
+.chat-message-sources > strong {
+    display: block;
+    margin-bottom: 6px;
+}
+.chat-message-sources ol {
+    margin: 0;
+    padding-left: 20px;
+}
+.chat-message-sources li + li {
+    margin-top: 6px;
+}
+.chat-message-sources a {
+    color: var(--chat-brown);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.chat-message-sources small {
+    display: block;
+    color: var(--chat-muted);
+    margin-top: 2px;
+}
