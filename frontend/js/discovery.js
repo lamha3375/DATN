@@ -483,7 +483,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderJournalList();
     generatePersonalJournal(key, profile.to);
   }
-  function closeJournalToCover(){$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
+  function closeJournalToCover(){journalGenerationToken++;journalProfile="";state.selectedEventId=null;$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
 
   function getChallengeStats() {
     try {
