@@ -460,20 +460,22 @@ class GraphService:
               AND toLower(toString(n[key]))
                   CONTAINS toLower($keyword)
           )
-        WITH n
-        ORDER BY toLower(
-            coalesce(
-                n.name,
-                n.event_name,
-                n.title,
-                n.location_name,
-                n.id,
-                n.event_id,
-                n.battle_id,
-                n.campaign_id,
-                ''
-            )
-        )
+        WITH n,
+             toLower(trim(coalesce(
+                 n.name, n.event_name, n.title, n.full_name,
+                 n.fullName, n.location_name, ''
+             ))) AS canonical_name
+        WITH n, canonical_name,
+             CASE
+                 WHEN canonical_name = toLower($keyword)
+                   OR any(alias IN split(toLower(coalesce(n.alias, '')), ';')
+                          WHERE trim(alias) = toLower($keyword))
+                   THEN 0
+                 WHEN canonical_name STARTS WITH toLower($keyword) THEN 1
+                 WHEN canonical_name CONTAINS toLower($keyword) THEN 2
+                 ELSE 3
+             END AS relevance
+        ORDER BY relevance, canonical_name
         RETURN
             elementId(n) AS node_id,
             labels(n) AS labels,
