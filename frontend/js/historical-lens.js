@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if(!root || !window.ApiClient) return;
   const $=id=>root.querySelector("#"+id);
   const state={events:[],eventYear:1785,recordYear:0,lens:"all"};
-  const minYear=1771,maxYear=1802;
+  const minYear=1700,maxYear=1900;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const yearOf=v=>{const m=String(v??"").match(/-?\d{1,4}/);return m?Number(m[0]):null};
   const eventYear=e=>yearOf(e.start_date??e.startDate??e.start_year??e.year??e.date);
@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const raw=Array.isArray(data)?data:(data?.events??data?.items??data?.results??data?.timeline??data?.data??[]);
     state.events=raw.flatMap(item=>Array.isArray(item?.events)?item.events.map(e=>({...e,year:e.year??item.year})):[item]).filter(e=>eventYear(e)!==null);
     const years=state.events.map(eventYear);
-    if(years.length){$("eventYear").min=Math.min(...years);$("eventYear").max=Math.max(...years);$("eventYear").value=Math.min(1785,Math.max(...years));}
+    if(years.length){$("eventYear").min=String(minYear);$("eventYear").max=String(maxYear);$("eventYear").value=1785;}
     const recordYears=state.events.flatMap(e=>sources(e).map(sourceYear).filter(y=>y!==null));
     if(recordYears.length){$("recordYear").min=0;$("recordYear").max=Math.max(...recordYears);$("recordYear").value=0;}
     sync();
