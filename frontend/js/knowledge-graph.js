@@ -247,7 +247,18 @@ document.addEventListener("DOMContentLoaded", () => {
         SUCCESSOR_OF: "Kế tục",
         PARTICIPATED_IN: "Tham gia sự kiện",
         SOURCED_FROM: "Có dẫn nguồn từ",
-        BELONGS_TO: "Thuộc về"
+        BELONGS_TO: "Thuộc về",
+        DEFEATED: "Đánh bại",
+        PART_OF_CAMPAIGN: "Thuộc chiến dịch",
+        ISSUED: "Ban hành",
+        KILLED: "Giết",
+        UNCLE_OF: "Chú/bác/cậu của",
+        HALF_SIBLING_OF: "Anh/chị/em cùng cha hoặc mẹ",
+        GRANDPARENT_OF: "Ông/bà của",
+        FATHER_IN_LAW_OF: "Cha vợ/cha chồng của",
+        SON_IN_LAW_OF: "Con rể của",
+        ADVISED: "Cố vấn cho",
+        APPOINTED_TO: "Được bổ nhiệm vào"
     };
 
     const COLORS = {
