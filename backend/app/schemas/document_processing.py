@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from typing import Optional\n\nfrom pydantic import BaseModel, Field
 
 
 class DocumentProcessingResponse(BaseModel):
