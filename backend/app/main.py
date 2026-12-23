@@ -138,7 +138,7 @@ app.include_router(timeline.router)
 app.include_router(graph.router)
 app.include_router(sources.router)
 app.include_router(documents.router)
-app.include_router(chat.router)
+app.include_router(chat.router)\napp.include_router(relationship_challenge.router)
 
 
 # =========================================
