@@ -184,8 +184,26 @@ class EventService:
         query = f"""
         MATCH (e:Event {{event_id: $event_id}})
 
+        CALL {
+            WITH e
+            OPTIONAL MATCH (e)-[r:PARTICIPATED_IN|COMMANDS]-(p:Person)
+            RETURN collect(DISTINCT CASE
+                WHEN p IS NULL THEN NULL
+                ELSE { id: coalesce(p.id, p.person_id), name: coalesce(p.name, p.full_name), relationship: type(r) }
+            END) AS related_people
+        }
+
+        CALL {
+            WITH e
+            OPTIONAL MATCH (e)-[:SOURCED_FROM]-(s:Source)
+            RETURN collect(DISTINCT CASE WHEN s IS NULL THEN NULL ELSE properties(s) END) AS related_sources
+        }
+
         RETURN
-            {self.EVENT_FIELDS}
+            {self.EVENT_FIELDS},
+            [person IN related_people WHERE person IS NOT NULL] AS people,
+            [source IN related_sources WHERE source IS NOT NULL] AS sources,
+            elementId(e) AS graph_node_id
 
         LIMIT 1
         """
