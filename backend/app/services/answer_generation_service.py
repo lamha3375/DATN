@@ -1,5 +1,6 @@
 
 import json
+import logging
 from typing import Any, Dict, List, Optional
 
 from google import genai
@@ -12,6 +13,9 @@ from app.schemas.answer import (
     AnswerSource,
     GeneratedAnswer
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 class AnswerGenerationService:
@@ -406,10 +410,28 @@ class AnswerGenerationService:
                 is_history_related=is_history_related
             )
 
-        except Exception as exc:
-            raise RuntimeError(
-                f"Lỗi khi tạo câu trả lời bằng Gemini: {exc}"
-            ) from exc
+        except Exception:
+            # Gemini có thể tạm thời timeout, giới hạn quota hoặc trả lỗi upstream.
+            # Không làm mất phần tư liệu đã truy xuất thành công: trả về bản trích
+            # ngữ cảnh có cảnh báo rõ ràng, kèm nguồn, thay vì đẩy toàn bộ chat thành 502.
+            logger.exception("Gemini generation failed; returning retrieved context fallback")
+            fallback_context = combined_context.strip()
+            if not fallback_context:
+                fallback_context = "Dữ liệu truy xuất hiện chưa có đoạn tư liệu đủ để hiển thị."
+
+            fallback_context = fallback_context[:5000]
+            return AnswerResponse(
+                query=query,
+                answer=(
+                    "Dịch vụ tổng hợp câu trả lời AI đang tạm thời gián đoạn. "
+                    "Hệ thống vẫn truy xuất được phần tư liệu dưới đây; "
+                    "đây là ngữ cảnh tham khảo, chưa phải câu trả lời đã được tổng hợp.\n\n"
+                    + fallback_context
+                ),
+                sources=sources,
+                has_sufficient_context=False,
+                is_history_related=True
+            )
 
 
 # =========================================================
