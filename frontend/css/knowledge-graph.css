@@ -1980,3 +1980,8 @@ html, body,
         min-height: 560px;
     }
 }
+
+.graph-discovery-section,
+.graph-disclaimer {
+    display: none !important;
+}
