@@ -288,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
         time.className = "widget-message-time";
         time.textContent = formatTime(message.createdAt);
 
-        wrapper.append(name, bubble, time);
+        wrapper.prepend(name, bubble);\n        wrapper.appendChild(time);
         messages.appendChild(wrapper);
     }
 
