@@ -434,11 +434,11 @@ document.addEventListener("DOMContentLoaded", () => {
     function getRelationGroup(edge) {
         const type = normalizeRelationType(edge?.type || edge?.display_type);
 
-        if (/CHA_ME|CHA_CUA|ME_CUA|ANH_EM|VO_CHONG|VO_CUA|CHONG_CUA|CON_CUA|HUYET_THONG|GIA_DINH/.test(type)) return "family";
-        if (/DONG_MINH|LIEN_MINH|BAN_BE|THAN_CAN|UNG_HO|HO_TRO|CUU_MANG|CUU_GIUP|CUNG_CHI_HUONG|THAM_GIA|CHU_TRI|THAM_DU|THAM_CHIEN/.test(type)) return "allies";
-        if (/CHI_HUY|CHU_TUONG|CAP_TREN|CAP_DUOI|LANH_DAO|PHUC_VU|THUOC_QUYEN|THUOC_DUOI|TUONG_LINH/.test(type)) return "hierarchy";
-        if (/THAY_HOC|THAY_DAY|DAY_DO|TRUYEN_DAY|HOC_TRO|MON_DE|KE_THUA/.test(type)) return "teachers";
-        if (/DOI_THU|DOI_DAU|CHONG_DOI|KE_THU|PHAN_BOI|DANH_BAI|TIEU_DIET|HA_SAT|XU_TU|TRANH_GIANH/.test(type)) return "opponents";
+        if (/CHA_ME|CHA_CUA|ME_CUA|ANH_EM|VO_CHONG|VO_CUA|CHONG_CUA|CON_CUA|HUYET_THONG|GIA_DINH|PARENT_OF|CHILD_OF|SIBLING_OF|SPOUSE_OF|MARRIED_TO|UNCLE_OF|GRANDPARENT_OF|HALF_SIBLING/.test(type)) return "family";
+        if (/DONG_MINH|LIEN_MINH|BAN_BE|THAN_CAN|UNG_HO|HO_TRO|CUU_MANG|CUU_GIUP|CUNG_CHI_HUONG|THAM_GIA|CHU_TRI|THAM_DU|THAM_CHIEN|PARTICIPATED_IN|ALLIED_WITH/.test(type)) return "allies";
+        if (/CHI_HUY|CHU_TUONG|CAP_TREN|CAP_DUOI|LANH_DAO|PHUC_VU|THUOC_QUYEN|THUOC_DUOI|TUONG_LINH|COMMANDS|SERVES|APPOINTED_TO/.test(type)) return "hierarchy";
+        if (/THAY_HOC|THAY_DAY|DAY_DO|TRUYEN_DAY|HOC_TRO|MON_DE|KE_THUA|TEACHER_OF|STUDENT_OF/.test(type)) return "teachers";
+        if (/DOI_THU|DOI_DAU|CHONG_DOI|KE_THU|PHAN_BOI|DANH_BAI|TIEU_DIET|HA_SAT|XU_TU|TRANH_GIANH|OPPOSED_TO|DEFEATED|KILLED/.test(type)) return "opponents";
 
         return "other";
     }
@@ -1289,8 +1289,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 el.content.hidden = true;
                 state.network.unselectAll();
                 state.network.fit({ animation: { duration: 500, easingFunction: "easeInOutQuad" } });
+
+                // Mỗi lần mở bản đồ, chọn ngẫu nhiên một nhân vật hoặc sự kiện làm điểm bắt đầu.
+                const candidates = overview.nodes.filter(node => {
+                    const labels = Array.isArray(node.labels) ? node.labels : [node.labels];
+                    return labels.some(label => ["Person", "NhanVat", "Event", "SuKien"].includes(label));
+                });
+                const connected = candidates.filter(node =>
+                    overview.edges.some(edge => normalizeId(edge.source) === normalizeId(node.id) ||
+                                                normalizeId(edge.target) === normalizeId(node.id))
+                );
+                const pool = connected.length ? connected : candidates;
+                if (pool.length) {
+                    const starter = pool[Math.floor(Math.random() * pool.length)];
+                    focusNode(starter.id);
+                    await expandNode(starter.id);
+                    updateStatus(`Điểm bắt đầu ngẫu nhiên: ${getNodeName(starter)} · ${overview.returned_nodes || overview.nodes.length} nút tổng quan`);
+                } else {
+                    updateStatus("Chưa có nút nhân vật hoặc sự kiện để làm điểm bắt đầu.");
+                }
                 updateCounters();
-                updateStatus(`Bản đồ tổng quan · ${overview.returned_nodes || overview.nodes.length} nút · chọn + để mở rộng`);
                 scheduleNodeControls();
                 return;
             }
