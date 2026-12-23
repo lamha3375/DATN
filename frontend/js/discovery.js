@@ -427,6 +427,10 @@ document.addEventListener("DOMContentLoaded", () => {
       return { roundsCompleted: 0, relationsCompleted: 0 };
     }
   }
+  function getMindmapStats() {
+    try { const saved=JSON.parse(localStorage.getItem("tay-son-su-ky.mindmap.v1")||"{}"); return {completedRuns:Math.max(0,Number(saved.completedRuns)||0),totalCards:Math.max(0,Number(saved.totalCards)||0)}; }
+    catch { return {completedRuns:0,totalCards:0}; }
+  }
 
   function renderAchievements() {
     const missionCount = (state.progress.lettersCompleted || []).length;
@@ -434,6 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
       state.events.some(item => eventId(item) === id)
     ).length;
     const challengeStats = getChallengeStats();
+    const mindmapStats = getMindmapStats();
     const archiveComplete = state.availableMissions.length > 0 && missionCount >= state.availableMissions.length;
     const achievements = [
       { title: "Dấu chân đầu tiên", description: "Ghi nhận dấu mốc lịch sử đầu tiên trong Nhật ký xuyên thời gian.", unlocked: visitedCount >= 1 },
@@ -445,7 +450,12 @@ document.addEventListener("DOMContentLoaded", () => {
       { title: "Nối mạch lịch sử", description: "Hoàn thành lượt thử thách mạng lưới đầu tiên.", unlocked: challengeStats.roundsCompleted >= 1 },
       { title: "Người kết nối", description: "Hoàn thành 3 lượt thử thách mạng lưới.", unlocked: challengeStats.roundsCompleted >= 3 },
       { title: "Bậc thầy mạng lưới", description: "Hoàn thành 10 lượt thử thách mạng lưới.", unlocked: challengeStats.roundsCompleted >= 10 },
-      { title: "Mạch liên hệ vững vàng", description: "Hoàn thiện tổng cộng 50 mối quan hệ trong các lượt chơi.", unlocked: challengeStats.relationsCompleted >= 50 }
+      { title: "Mạch liên hệ vững vàng", description: "Hoàn thiện tổng cộng 50 mối quan hệ trong các lượt chơi.", unlocked: challengeStats.relationsCompleted >= 50 },
+      { title: "Người dựng bản đồ", description: "Hoàn thành bản đồ tư duy lịch sử Tây Sơn lần đầu tiên.", unlocked: mindmapStats.completedRuns >= 1 },
+      { title: "Người nối mạch", description: "Hoàn thành bản đồ tư duy 3 lần với các lượt xáo trộn khác nhau.", unlocked: mindmapStats.completedRuns >= 3 },
+      { title: "Người đọc tư liệu", description: "Ghép đúng tổng cộng 72 mảnh nội dung trên bản đồ tư duy.", unlocked: mindmapStats.totalCards >= 72 },
+      { title: "Nhà khảo cứu đa chiều", description: "Hoàn thành ít nhất 5 lượt thử thách mạng lưới và 2 lượt bản đồ tư duy.", unlocked: challengeStats.roundsCompleted >= 5 && mindmapStats.completedRuns >= 2 },
+      { title: "Người kiến tạo tri thức", description: "Hoàn thành 10 lượt bản đồ tư duy và 10 lượt thử thách mạng lưới.", unlocked: mindmapStats.completedRuns >= 10 && challengeStats.roundsCompleted >= 10 }
     ];
 
     $("achievementList").innerHTML = achievements.map(item => `
@@ -525,7 +535,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const requestedTabMap = {
     mission: "missionPanel",
     journal: "journalPanel",
-    record: "recordPanel"
+    record: "recordPanel",
+    network: "relationshipPanel",
+    mindmap: "mindmapPanel"
   };
   const requestedPanel = requestedTabMap[requestedTab];
   if (requestedPanel) {
