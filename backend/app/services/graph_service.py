@@ -699,19 +699,19 @@ class GraphService:
                 labels=allowed_labels,
                 id_fields=id_fields,
                 anchor_id=anchor_id,
-                candidate_limit=max(count * 5, 30),
+                candidate_limit=5000,
             ))
             inference_records = list(session.run(
                 inference_query,
                 id_fields=id_fields,
                 anchor_id=anchor_id,
-                candidate_limit=max(count * 2, 10),
+                candidate_limit=2000,
             ))
             inlaw_records = list(session.run(
                 inlaw_query,
                 id_fields=id_fields,
                 anchor_id=anchor_id,
-                candidate_limit=max(count * 2, 10),
+                candidate_limit=2000,
             ))
             relation_types = [
                 row["relationship_type"]
@@ -806,6 +806,8 @@ class GraphService:
                 break
 
         random.shuffle(questions)
+        available_count = len(questions)
+        questions = questions[:count]
         all_types = list(dict.fromkeys(relation_types + ["GRANDPARENT_OF", "SIBLING_IN_LAW_OF"]))
         for question in questions:
             correct = question["answer"]
@@ -824,7 +826,7 @@ class GraphService:
 
         return {
             "requested_count": count,
-            "available_count": len(questions),
+            "available_count": available_count,
             "anchor_id": anchor_id,
             "questions": questions,
         }
