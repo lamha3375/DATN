@@ -868,11 +868,8 @@ function openEventDetail(index) {
 
     if (!event || !eventModalBody) return;
 
-    const people = getRelatedNames(
-        event.people ??
-        event.characters ??
-        event.character
-    );
+    const relatedPeople = getRelatedPeople(event.people ?? event.characters ?? event.character);
+    const people = relatedPeople.map(person => person.name);
 
     const places = getRelatedNames(
         event.location ??
@@ -983,16 +980,14 @@ function openEventDetail(index) {
                 ${
                     people.length
                         ? relatedPeople.map(person => {
-                            const personUrl = person.id
-                                ? `characters.html?id=${encodeURIComponent(person.id)}`
-                                : `characters.html?search=${encodeURIComponent(person.name)}`;
-                            return `
-                                <a class="event-related-person" href="${personUrl}">
-                                    <i class="bi bi-person" aria-hidden="true"></i>
-                                    ${escapeHTML(person.name)}
-                                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                                </a>
+                            const label = `
+                                <i class="bi bi-person" aria-hidden="true"></i>
+                                ${escapeHTML(person.name)}
+                                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                             `;
+                            return person.id
+                                ? `<a class="event-related-person" href="characters.html?id=${encodeURIComponent(person.id)}">${label}</a>`
+                                : `<span class="event-related-person is-unlinked">${label}</span>`;
                         }).join("")
                         : "<span>Chưa có liên kết nhân vật.</span>"
                 }
