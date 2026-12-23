@@ -1983,3 +1983,116 @@ html, body,
 .graph-search-filters #graph-search-btn{border:0;border-radius:4px;background:#765536;color:#fff;font:600 11px 'Be Vietnam Pro',sans-serif;cursor:pointer}
 .graph-search-filters #graph-search-btn:hover{background:#987346}
 .search-results{position:static!important;z-index:auto!important;max-height:260px;margin-top:9px;border-radius:5px;box-shadow:none}
+
+
+/* Final interaction/layout pass: full-width graph, no floating entity popup. */
+.graph-workspace {
+    display: block !important;
+    position: static !important;
+}
+.graph-main-card {
+    width: 100%;
+    min-width: 0;
+}
+.graph-detail-panel {
+    display: none !important;
+}
+.graph-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+.graph-search {
+    display: block;
+    flex: 1 1 680px;
+    width: min(100%, 780px);
+    max-width: 780px;
+}
+.graph-search-filters {
+    display: grid;
+    grid-template-columns: minmax(170px, 190px) minmax(260px, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    width: 100%;
+}
+.graph-search-field {
+    min-width: 0;
+}
+.graph-search-field select,
+.graph-search-field input {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+}
+.graph-search-filters #graph-search-btn {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 20px;
+}
+.graph-toolbar-actions {
+    flex: 0 0 auto;
+    align-self: flex-end;
+}
+.search-results {
+    position: static !important;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 7px;
+    width: 100%;
+    max-height: 220px;
+    margin-top: 12px;
+    overflow-y: auto;
+}
+.search-results[hidden] {
+    display: none !important;
+}
+.graph-canvas-wrapper {
+    height: clamp(520px, 68vh, 720px);
+    min-height: 520px;
+}
+.graph-card-tools {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--kg-border);
+}
+.graph-card-heading {
+    border-bottom: 0;
+}
+@media (max-width: 760px) {
+    .graph-toolbar {
+        align-items: stretch;
+    }
+    .graph-search {
+        width: 100%;
+        max-width: none;
+        flex-basis: 100%;
+    }
+    .graph-search-filters {
+        grid-template-columns: minmax(130px, .75fr) minmax(0, 1.25fr);
+    }
+    .graph-search-filters #graph-search-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+    .graph-toolbar-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    .graph-canvas-wrapper {
+        height: 560px;
+        min-height: 480px;
+    }
+}
+@media (max-width: 480px) {
+    .graph-search-filters {
+        grid-template-columns: 1fr;
+    }
+    .graph-search-filters #graph-search-btn {
+        grid-column: auto;
+    }
+    .graph-card-tools {
+        padding: 14px;
+    }
+}
