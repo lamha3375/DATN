@@ -1199,6 +1199,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
           <div class="profile-hero-image-wrap">
             ${imageHTML}
             ${window.HistoryImageManager?.buttonMarkup("person", getCharacterId(character), name) || ""}
+            ${portrait && character.image_source_url ? `<small class="history-image-credit">Ảnh: ${escapeHTML(character.image_author || "Chưa rõ tác giả")} · ${escapeHTML(character.image_license || "Chưa rõ giấy phép")} · <a href="${escapeHTML(character.image_source_url)}" target="_blank" rel="noopener noreferrer">Nguồn ảnh</a></small>` : ""}
           </div>
         </div>
 
