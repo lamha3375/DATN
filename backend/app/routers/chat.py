@@ -1,4 +1,5 @@
 import logging
+from concurrent.futures import TimeoutError as FutureTimeoutError
 
 from fastapi import APIRouter, HTTPException
 
@@ -156,6 +157,13 @@ def chat(request: ChatRequest):
         raise HTTPException(
             status_code=400,
             detail=str(exc)
+        ) from exc
+
+    except (TimeoutError, FutureTimeoutError) as exc:
+        logger.exception("Chat pipeline timed out")
+        raise HTTPException(
+            status_code=504,
+            detail="Hệ thống mất quá nhiều thời gian để xử lý. Vui lòng thử lại với câu hỏi ngắn hơn."
         ) from exc
 
     except HTTPException:
