@@ -1011,12 +1011,10 @@ function openEventDetail(index) {
             </div>
         </section>
 
-        ${relatedSources.length ? `
-            <section class="event-detail-section event-detail-sources">
-                <h4>TƯ LIỆU LIÊN QUAN</h4>
-                <ol>${sourceMarkup}</ol>
-            </section>
-        ` : ""}
+        <section class="event-detail-section event-detail-sources">
+            <h4>TƯ LIỆU LIÊN QUAN</h4>
+            <ol>${sourceMarkup || "<li>Chưa có nguồn tư liệu được liên kết với sự kiện này trong dữ liệu hiện tại.</li>"}</ol>
+        </section>
 
         ${detail("TỪ KHÓA", formatList(event.tags))}
 
