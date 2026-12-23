@@ -361,8 +361,8 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     const raw = cleanText(character?.relationships_context);
     if (!raw) return character;
 
-    const eventIds = [...new Set(raw.match(/\\bEVT[_-]?\\d+\\b/gi) || [])];
-    const sourceIds = [...new Set(raw.match(/\\bSRC[_-]?\\d+\\b/gi) || [])];
+    const eventIds = [...new Set(raw.match(/\bEVT[_-]?\d+\b/gi) || [])];
+    const sourceIds = [...new Set(raw.match(/\bSRC[_-]?\d+\b/gi) || [])];
     const replacements = new Map();
 
     const requests = [];
