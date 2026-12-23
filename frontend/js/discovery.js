@@ -327,10 +327,89 @@ document.addEventListener("DOMContentLoaded", () => {
       $("markJournalRead").addEventListener("click",()=>{if(!state.progress.visited.includes(id)){state.progress.visited.push(id);saveProgress();updateProgressViews();selectJournalEvent(id,false);}});
       $("saveJournalReflection").addEventListener("click",()=>{saveJournalReflection(id,$("journalReflectionInput").value);$("journalReflectionStatus").textContent="Đã lưu cảm nhận trên thiết bị này.";});
       $("journalReflectionInput").addEventListener("input",()=>$("journalReflectionStatus").textContent="Có thay đổi chưa lưu.");
+      appendJournalConnections(id);
 
     };
     if(animate&&oldIndex!==-1&&oldIndex!==newIndex){const leaf=document.createElement("div");leaf.className="journal-page-leaf "+(newIndex>oldIndex?"forward":"backward");leaf.innerHTML=page.innerHTML;page.appendChild(leaf);setTimeout(()=>{render();leaf.addEventListener("animationend",()=>leaf.remove(),{once:true});setTimeout(()=>leaf.remove(),850);},35);}else render();
   }
+  async function appendJournalConnections(eventIdValue) {
+    const page = $("journalDetail");
+    if (!page || !window.ApiClient) return;
+    const marker = document.createElement("section");
+    marker.className = "journal-graph-connections";
+    marker.innerHTML = '<p class="discovery-loading">Đang lần theo nhân vật và tư liệu liên quan...</p>';
+    page.appendChild(marker);
+
+    try {
+      const response = await window.ApiClient.get(`/api/events/${encodeURIComponent(eventIdValue)}`);
+      const detail = response?.data || response || {};
+      const people = Array.isArray(detail.people) ? detail.people : [];
+      const sources = Array.isArray(detail.sources) ? detail.sources : [];
+      marker.innerHTML = "";
+
+      if (people.length) {
+        const heading = document.createElement("h5");
+        heading.textContent = "Nhân vật có liên quan";
+        const list = document.createElement("div");
+        list.className = "journal-related-people";
+        people.forEach(person => {
+          const id = person?.id || person?.person_id;
+          const name = person?.name || person?.full_name;
+          if (!id || !name) return;
+          const link = document.createElement("a");
+          link.href = `characters.html?id=${encodeURIComponent(id)}`;
+          link.textContent = name;
+          list.appendChild(link);
+        });
+        if (list.children.length) marker.append(heading, list);
+      }
+
+      if (sources.length) {
+        const heading = document.createElement("h5");
+        heading.textContent = "Tư liệu tham khảo";
+        const list = document.createElement("ol");
+        sources.forEach(source => {
+          const title = source?.title || source?.name || source?.source_name;
+          if (!title) return;
+          const item = document.createElement("li");
+          const linkValue = source.link || source.url || source.reference_url;
+          if (typeof linkValue === "string") {
+            try {
+              const url = new URL(linkValue);
+              if (["http:", "https:"].includes(url.protocol)) {
+                const link = document.createElement("a");
+                link.href = url.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = title;
+                item.appendChild(link);
+              }
+            } catch (_) {}
+          }
+          if (!item.textContent) item.textContent = title;
+          const meta = [source.author, source.publication_year || source.year,
+            source.pages || source.page_number || source.note_page]
+            .filter(value => value !== null && value !== undefined && value !== "")
+            .map(value => Array.isArray(value) ? value.join(", ") : String(value));
+          if (meta.length) {
+            const small = document.createElement("small");
+            small.textContent = meta.join(" · ");
+            item.appendChild(small);
+          }
+          list.appendChild(item);
+        });
+        if (list.children.length) marker.append(heading, list);
+      }
+
+      if (!marker.children.length) {
+        marker.remove();
+      }
+    } catch (error) {
+      console.warn("[Discovery] Cannot load event connections:", error);
+      marker.remove();
+    }
+  }
+
   function moveJournal(direction){const i=state.events.findIndex(e=>eventId(e)===state.selectedEventId),next=state.events[i+direction];if(next)selectJournalEvent(eventId(next),true);}
   function openJournalProfile(key){if(!JOURNAL_VIEWPOINTS[key])return;journalProfile=key;$("journalCover").hidden=true;$("journalBookExperience").hidden=false;$("journalBookTitle").textContent=JOURNAL_VIEWPOINTS[key].label.toLocaleUpperCase("vi");$("journalSearch").value="";renderJournalList();const current=state.events.find(e=>eventId(e)===state.selectedEventId)||state.events[0];if(current)selectJournalEvent(eventId(current),false);}
   function closeJournalToCover(){$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
