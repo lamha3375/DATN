@@ -896,7 +896,7 @@ function openEventDetail(index) {
 
         if (typeof rawUrl === "string" && rawUrl.trim()) {
             try {
-                const parsed = new URL(rawUrl.trim(), window.location.origin);
+                const parsed = new URL(rawUrl.trim());
                 if (parsed.protocol === "http:" || parsed.protocol === "https:") {
                     safeUrl = parsed.href;
                 }
