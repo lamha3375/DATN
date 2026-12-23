@@ -242,20 +242,18 @@ class RetrievalService:
                 OPTIONAL MATCH (df:DocumentFile {document_id: document_id})
                 OPTIONAL MATCH (linked:Source)-[:USES_FILE]->(df)
                 OPTIONAL MATCH (direct:Source {document_id: document_id})
+                // Exact catalog-to-file matching only: never fuzzy-match titles.
+                OPTIONAL MATCH (catalog:Source)
+                WHERE df IS NOT NULL AND (
+                    coalesce(catalog.file, catalog.filename, catalog.document_name) = df.filename
+                    OR catalog.link = df.filename
+                    OR (catalog.link IS NOT NULL AND catalog.link ENDS WITH df.filename)
+                )
                 RETURN
                     document_id,
-                    collect(
-                        DISTINCT CASE
-                            WHEN linked IS NULL THEN null
-                            ELSE properties(linked)
-                        END
-                    ) +
-                    collect(
-                        DISTINCT CASE
-                            WHEN direct IS NULL THEN null
-                            ELSE properties(direct)
-                        END
-                    ) AS sources
+                    collect(DISTINCT CASE WHEN linked IS NULL THEN null ELSE properties(linked) END) +
+                    collect(DISTINCT CASE WHEN direct IS NULL THEN null ELSE properties(direct) END) +
+                    collect(DISTINCT CASE WHEN catalog IS NULL THEN null ELSE properties(catalog) END) AS sources
                 """
                 for record in session.run(
                     document_query,
