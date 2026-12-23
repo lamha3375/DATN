@@ -301,7 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const filtered=state.events.filter(e=>{
       const type=String(e?.eventType ?? e?.event_type ?? e?.sub_event_type ?? "");
       const year=Number(eventYear(e));
-      const placeText=[e?.location,e?.location_name,e?.place,e?.historical_location,e?.modern_location,e?.region,e?.province,e?.district,e?.description].flatMap(v=>Array.isArray(v)?v:[v]).filter(Boolean).join(" ").toLocaleLowerCase("vi");
+      const placeText=[e?.location,e?.location_name,e?.place,e?.historical_location,e?.modern_location,e?.region,e?.province,e?.district,e?.description,...(Array.isArray(e?.locations)?e.locations.map(loc=>loc?.name||loc?.historical_name||loc?.modern_name||""):[])].flatMap(v=>Array.isArray(v)?v:[v]).filter(Boolean).join(" ").toLocaleLowerCase("vi");
       const inProfile=!profile || (Number.isFinite(year) && year>=profile.from && year<=Math.min(profile.to,yearLimit) && places.some(place=>placeText.includes(place.toLocaleLowerCase("vi"))));
       return inProfile && (eventName(e)+" "+eventYear(e)+" "+placeText).toLocaleLowerCase("vi").includes(term) && (!typeFilter || type===typeFilter);
     });
@@ -420,6 +420,54 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function moveJournal(direction){const entries=[...$("journalChapterList").querySelectorAll("[data-journal-event]")];const i=entries.findIndex(item=>item.dataset.journalEvent===state.selectedEventId),next=entries[i+direction];if(next)selectJournalEvent(next.dataset.journalEvent,true);}
+  let journalGenerationToken = 0;
+
+  async function generatePersonalJournal(profileId, year) {
+    const token = ++journalGenerationToken;
+    const page = $("journalDetail");
+    page.innerHTML = '<div class="journal-ai-loading"><span class="discovery-loading">Đang truy xuất sự kiện, bối cảnh và sử liệu từ Neo4j; sau đó mới biên soạn nhật ký...</span></div>';
+    try {
+      const result = await window.ApiClient.post("/api/journal/generate", {
+        profile_id: profileId,
+        year: Number(year)
+      });
+      if (token !== journalGenerationToken || profileId !== journalProfile) return;
+      if (result.status !== "generated" || !Array.isArray(result.entries) || !result.entries.length) {
+        page.innerHTML = '<div class="discovery-empty"><strong>Chưa đủ tư liệu để viết nhật ký cho năm này.</strong><p>' + escapeHTML(result.message || "Neo4j chưa có sự kiện phù hợp với địa bàn và mốc năm đã chọn.") + '</p><small>Hệ thống không tự dựng sự kiện khi thiếu căn cứ.</small></div>';
+        return;
+      }
+      const entriesHtml = result.entries.map(entry => {
+        const evidence = Array.isArray(entry.evidence) ? entry.evidence : [];
+        const evidenceHtml = evidence.map(item => {
+          const sources = Array.isArray(item.sources) ? item.sources : [];
+          const sourceHtml = sources.length ? '<ul class="journal-ai-source-list">' + sources.map(source => {
+            const title = source.title || source.source_id || "Nguồn tư liệu";
+            const link = typeof source.link === "string" && /^https?:\/\//i.test(source.link)
+              ? '<a href="' + escapeHTML(source.link) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(title) + '</a>'
+              : escapeHTML(title);
+            const pages = source.pages || source.page_number || source.note_page;
+            return '<li>' + link + (source.author ? ' — ' + escapeHTML(source.author) : '') + (pages ? ' · ' + escapeHTML(pages) : '') + (source.source_id ? ' <small>(' + escapeHTML(source.source_id) + ')</small>' : '') + '</li>';
+          }).join("") + '</ul>' : '<p class="journal-ai-no-source">Bản ghi sự kiện này chưa có quan hệ Source được truy xuất.</p>';
+          const context = Array.isArray(item.historical_context) ? item.historical_context : [];
+          const contextHtml = context.length ? '<div class="journal-ai-context"><strong>Bối cảnh lịch sử liên quan</strong><pre>' + escapeHTML(context.map(value => JSON.stringify(value.properties || value)).join("\n")) + '</pre></div>' : '';
+          return '<article class="journal-ai-evidence-item"><strong>' + escapeHTML(item.event_name || item.event_id) + ' · ' + escapeHTML(item.year || "") + '</strong><small>' + escapeHTML(item.event_id || "") + (item.location ? ' · ' + escapeHTML(item.location) : '') + '</small>' + (item.description ? '<p>' + escapeHTML(item.description) + '</p>' : '') + sourceHtml + contextHtml + '</article>';
+        }).join("");
+        return '<section class="journal-ai-entry"><p>' + escapeHTML(entry.text) + '</p><details class="journal-ai-evidence"><summary>Soi chiếu sử liệu · ' + evidence.length + ' dấu mốc</summary><div class="journal-ai-evidence-body">' + evidenceHtml + '</div></details></section>';
+      }).join("");
+      page.innerHTML =
+        '<div class="journal-page-topline"><span>' + escapeHTML(JOURNAL_VIEWPOINTS[profileId].title) + '</span><span>NHẬT KÝ TÁI DỰNG BẰNG AI</span></div>' +
+        '<div class="journal-page-date"><span>MỐC NĂM ĐƯỢC CHỌN</span><strong>' + escapeHTML(result.year) + '</strong></div>' +
+        '<h4 class="journal-page-title">' + escapeHTML(JOURNAL_VIEWPOINTS[profileId].label) + '</h4>' +
+        '<div class="journal-page-meta">NỘI DUNG HƯ CẤU · DỮ KIỆN ĐƯỢC ĐỐI CHIẾU VỚI KNOWLEDGE GRAPH</div>' +
+        '<div class="journal-ai-disclaimer">Nhân vật là hình mẫu tổng hợp hư cấu. Mỗi đoạn có mục “Soi chiếu sử liệu” để xem các sự kiện và nguồn được dùng. Những chi tiết đời tư không có trong tư liệu không được xem là sự thật lịch sử.</div>' +
+        entriesHtml +
+        '<div class="journal-ai-word-count">' + escapeHTML(result.word_count) + ' từ · ' + escapeHTML(result.retrieved_event_count) + ' sự kiện đã truy xuất' + (result.word_count_valid ? '' : ' · Độ dài ngoài khoảng mục tiêu') + '</div>';
+    } catch (error) {
+      if (token !== journalGenerationToken) return;
+      page.innerHTML = '<div class="discovery-empty"><strong>Chưa thể tạo nhật ký.</strong><p>' + escapeHTML(error.message || "Không thể kết nối dịch vụ tạo nhật ký.") + '</p><small>Kiểm tra Backend, kết nối Neo4j và cấu hình Gemini rồi thử lại.</small></div>';
+    }
+  }
+
   function openJournalProfile(key){
     if(!JOURNAL_VIEWPOINTS[key])return;
     journalProfile=key;
@@ -428,16 +476,12 @@ document.addEventListener("DOMContentLoaded", () => {
     $("journalBookExperience").hidden=false;
     $("journalBookTitle").textContent=profile.label.toLocaleUpperCase("vi");
     $("journalSearch").value="";
+    $("journalYearLimit").min=String(profile.from);
+    $("journalYearLimit").max=String(profile.to);
     $("journalYearLimit").value=String(profile.to);
     state.selectedEventId=null;
     renderJournalList();
-    const current=state.events.find(e=>{
-      const year=Number(eventYear(e));
-      const placeText=[e?.location,e?.location_name,e?.place,e?.historical_location,e?.modern_location,e?.region,e?.province,e?.district,e?.description].flatMap(v=>Array.isArray(v)?v:[v]).filter(Boolean).join(" ").toLocaleLowerCase("vi");
-      return Number.isFinite(year)&&year>=profile.from&&year<=profile.to&&profile.places.some(place=>placeText.includes(place.toLocaleLowerCase("vi")));
-    });
-    if(current)selectJournalEvent(eventId(current),false);
-    else $("journalDetail").innerHTML='<div class="discovery-empty">Chưa có sự kiện được ánh xạ tới địa bàn này trong dữ liệu hiện tại. Hãy kiểm tra trường địa điểm của các sự kiện trong Neo4j.</div>';
+    generatePersonalJournal(key, profile.to);
   }
   function closeJournalToCover(){$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
 
@@ -553,7 +597,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("journalDetail").addEventListener("click", event => { if (event.target.closest("#journalEvidenceToggle")) { const panel = $("journalDetail").querySelector(".journal-graph-connections"); if (panel) { panel.hidden = !panel.hidden; event.target.closest("#journalEvidenceToggle").textContent = panel.hidden ? "Soi chiếu sử liệu" : "Ẩn phần đối chiếu"; } } });
   $("journalSearch").addEventListener("input", renderJournalList);
-  $("journalYearLimit")?.addEventListener("change",()=>{const v=Math.max(1771,Math.min(1802,Number($("journalYearLimit").value)||1802));$("journalYearLimit").value=String(v);state.selectedEventId=null;renderJournalList();const first=$("journalChapterList").querySelector("[data-journal-event]");if(first)selectJournalEvent(first.dataset.journalEvent,false);else $("journalDetail").innerHTML='<div class="discovery-empty">Không có sự kiện phù hợp trước mốc năm này trong địa bàn đang chọn.</div>';});
+  $("journalYearLimit")?.addEventListener("change",()=>{const profile=JOURNAL_VIEWPOINTS[journalProfile];if(!profile)return;const v=Math.max(profile.from,Math.min(profile.to,Number($("journalYearLimit").value)||profile.to));$("journalYearLimit").value=String(v);state.selectedEventId=null;renderJournalList();generatePersonalJournal(journalProfile,v);});
   $("journalTypeFilter")?.addEventListener("change", renderJournalList);
 
 
