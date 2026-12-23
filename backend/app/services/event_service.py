@@ -75,12 +75,13 @@ class EventService:
            OR toLower(coalesce(e.rag_text, ''))
                 CONTAINS toLower($keyword)
 
-        OPTIONAL MATCH (e)-[:PARTICIPATED_IN|COMMANDS]-(p:Person)
+        OPTIONAL MATCH (e)-[rp]-(p:Person)
         WITH e, collect(DISTINCT CASE
             WHEN p IS NULL THEN NULL
             ELSE {{
                 id: coalesce(p.id, p.person_id),
-                name: p.name
+                name: coalesce(p.name, p.full_name, p.fullName),
+                relationship: type(rp)
             }}
         END) AS people
 
