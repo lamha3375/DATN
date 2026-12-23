@@ -1,4 +1,5 @@
 
+import logging
 from typing import Any, Dict, List, Optional
 
 from app.core.config import settings
@@ -6,6 +7,9 @@ from app.core.neo4j_connection import neo4j_connection
 from app.schemas.search import SearchRequest
 from app.services.search_service import SearchService
 from app.services.query_analysis_service import query_analysis_service
+
+
+logger = logging.getLogger(__name__)
 
 
 class RetrievalService:
@@ -762,32 +766,47 @@ class RetrievalService:
             min(graph_top_k, self.MAX_GRAPH_TOP_K),
         )
 
-        # 2. Vector Retrieval
+        # 2. Vector Retrieval. Một kho lỗi không được làm hỏng kết quả
+        # hợp lệ từ kho còn lại.
         vector_results = []
+        graph_results = []
+        retrieval_errors = []
+        attempted = 0
 
         if retrieval_strategy.get("vector_search", True):
-
-            vector_results = self.retrieve_vectors(
-                query=normalized_query,
-                top_k=vector_top_k,
-            )
-
-            # Ánh xạ DocumentFile -> Source.
-            vector_results = self.attach_sources_to_vectors(
-                vector_results
-            )
+            attempted += 1
+            try:
+                vector_results = self.retrieve_vectors(
+                    query=normalized_query,
+                    top_k=vector_top_k,
+                )
+                try:
+                    vector_results = self.attach_sources_to_vectors(vector_results)
+                except Exception:
+                    logger.exception("Source mapping failed; keep retrieved vector chunks")
+            except Exception:
+                logger.exception("Vector retrieval failed")
+                retrieval_errors.append("ChromaDB")
 
         # 3. Graph Retrieval
-        graph_results = []
-
         if retrieval_strategy.get("graph_search", True):
+            attempted += 1
+            try:
+                graph_results = self.retrieve_graph(
+                    keywords=keywords,
+                    top_k=graph_top_k,
+                    max_neighbors=self.MAX_NEIGHBORS,
+                    retrieval_strategy=retrieval_strategy,
+                    intent=intent,
+                )
+            except Exception:
+                logger.exception("Graph retrieval failed")
+                retrieval_errors.append("Neo4j")
 
-            graph_results = self.retrieve_graph(
-                keywords=keywords,
-                top_k=graph_top_k,
-                max_neighbors=self.MAX_NEIGHBORS,
-                retrieval_strategy=retrieval_strategy,
-                intent=intent,
+        if attempted > 0 and len(retrieval_errors) == attempted:
+            raise RuntimeError(
+                "Không thể truy xuất dữ liệu từ ChromaDB và Neo4j. "
+                "Kiểm tra trạng thái hai dịch vụ rồi thử lại."
             )
 
         # 4. Kết quả
