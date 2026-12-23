@@ -683,6 +683,8 @@ class GraphService:
               $anchor_id IS NULL
               OR any(key IN keys(a)
                      WHERE key IN $id_fields AND toString(a[key]) = $anchor_id)
+              OR any(key IN keys(b)
+                     WHERE key IN $id_fields AND toString(b[key]) = $anchor_id)
               OR any(key IN keys(c)
                      WHERE key IN $id_fields AND toString(c[key]) = $anchor_id)
           )
