@@ -17,6 +17,7 @@ from fastapi import (
 from starlette.concurrency import run_in_threadpool
 
 from app.core.neo4j_connection import neo4j_connection
+from app.core.config import settings
 
 from app.services.document_service import (
     DocumentService,
@@ -223,7 +224,7 @@ def _update_document_file(
     RETURN df.document_id AS document_id
     """
 
-    with driver.session() as session:
+    with driver.session(database=settings.NEO4J_DATABASE) as session:
         record = session.run(
             query,
             document_id=document_id,
