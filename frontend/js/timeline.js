@@ -853,6 +853,39 @@ function openEventDetail(index) {
     );
 
     const eventId = getEventId(event);
+    const relatedSources = Array.isArray(event.sources) ? event.sources : [];
+
+    const sourceMarkup = relatedSources.map(item => {
+        const source = item?.source && typeof item.source === "object"
+            ? item.source
+            : (item?.properties && typeof item.properties === "object"
+                ? item.properties
+                : item || {});
+        const title = source.title || source.name || source.source_name ||
+            source.source_id || item?.source_id || "Nguồn tư liệu";
+        const author = source.author || source.creator || "";
+        const year = source.publication_year || source.year || "";
+        const pages = source.note_page || source.pages || source.page_number || "";
+        const rawUrl = source.link || source.url || source.reference_url || "";
+        let safeUrl = "";
+
+        if (typeof rawUrl === "string" && rawUrl.trim()) {
+            try {
+                const parsed = new URL(rawUrl.trim(), window.location.origin);
+                if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+                    safeUrl = parsed.href;
+                }
+            } catch (_) {}
+        }
+
+        const label = safeUrl
+            ? `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(title)}</a>`
+            : escapeHTML(title);
+        const metadata = [author, year, pages ? `tr. ${pages}` : ""]
+            .filter(Boolean).map(value => escapeHTML(value)).join(" · ");
+
+        return `<li>${label}${metadata ? `<small>${metadata}</small>` : ""}</li>`;
+    }).join("");
 
     const graphNodeId =
         event.graph_node_id ??
@@ -948,6 +981,13 @@ function openEventDetail(index) {
                 }
             </div>
         </section>
+
+        ${relatedSources.length ? `
+            <section class="event-detail-section event-detail-sources">
+                <h4>TƯ LIỆU LIÊN QUAN</h4>
+                <ol>${sourceMarkup}</ol>
+            </section>
+        ` : ""}
 
         ${detail("TỪ KHÓA", formatList(event.tags))}
 
