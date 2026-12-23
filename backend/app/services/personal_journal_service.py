@@ -49,7 +49,7 @@ JOURNAL_PROFILES: Dict[str, Dict[str, Any]] = {
         "label": "Tu sĩ hoặc người giúp việc nhà thờ ở Đàng Trong – Bắc Hà",
         "from_year": 1771,
         "to_year": 1802,
-        "places": ["Đàng Trong", "Dang Trong", "Bắc Hà", "Bac Ha", "Phú Xuân", "Thăng Long", "Kẻ Chợ", "Nghệ An", "Hội An"],
+        "places": ["Đàng Trong", "Dang Trong", "Bắc Hà", "Bac Ha", "Phú Xuân", "Thăng Long", "Kẻ Chợ", "Nghệ An", "Hội An", "Quy Nhơn", "Nam Định", "Gia Định"],
         "voice": "Quan sát tinh tế, thận trọng; phân biệt điều mắt thấy với lời đồn và so sánh tập tục địa phương.",
         "focus": "giao tiếp Đông – Tây, hoạt động truyền giáo, thái độ của chính quyền và quan hệ ngoại giao khi có sử liệu",
     },
@@ -218,10 +218,10 @@ Không đưa lời dẫn hay kết luận ngoài JSON.
         except json.JSONDecodeError:
             start, end = candidate.find("{"), candidate.rfind("}")
             if start < 0 or end <= start:
-                raise ValueError("Mô hình không trả về JSON hợp lệ.")
+                raise RuntimeError("Mô hình không trả về JSON hợp lệ.")
             parsed = json.loads(candidate[start:end + 1])
         if not isinstance(parsed, dict):
-            raise ValueError("Cấu trúc nhật ký không hợp lệ.")
+            raise RuntimeError("Cấu trúc nhật ký không hợp lệ.")
         return parsed
 
     @staticmethod
