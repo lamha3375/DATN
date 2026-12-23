@@ -170,94 +170,126 @@ class RetrievalService:
         vector_results: List[Dict[str, Any]],
     ) -> List[Dict[str, Any]]:
         """
-        Ánh xạ nguồn tài liệu:
+        Map vector chunks to the Source catalog.
 
-        ChromaDB document_id
-            -> DocumentFile.document_id
-            -> Source thông qua USES_FILE.
-
-        Một DocumentFile có thể liên kết nhiều Source.
-
-        Không tự gán một Source duy nhất cho PDF nếu có
-        nhiều nguồn liên kết.
+        The current CSV schema stores source_id directly in
+        Sources_Catalog.csv and Chroma chunk metadata. Resolve that
+        stable ID first. Keep the older DocumentFile/USES_FILE path
+        only as a compatibility fallback for previously indexed data.
         """
 
         if not vector_results:
             return vector_results
 
+        def normalize_ids(value):
+            if value is None:
+                return []
+            if isinstance(value, (list, tuple, set)):
+                raw_values = value
+            else:
+                raw_values = str(value).replace(",", ";").split(";")
+            return list(dict.fromkeys(
+                str(item).strip()
+                for item in raw_values
+                if item is not None and str(item).strip()
+            ))
+
+        source_ids = list(dict.fromkeys(
+            source_id
+            for item in vector_results
+            for source_id in normalize_ids(item.get("source_id"))
+        ))
         document_ids = list(dict.fromkeys(
-            str(item["document_id"]).strip()
+            str(item.get("document_id")).strip()
             for item in vector_results
             if item.get("document_id") is not None
-            and str(item["document_id"]).strip()
+            and str(item.get("document_id")).strip()
         ))
 
-        if not document_ids:
-
+        if not source_ids and not document_ids:
             for item in vector_results:
                 item["sources"] = []
-
             return vector_results
 
-        query = """
-        UNWIND $document_ids AS document_id
-
-        OPTIONAL MATCH (df:DocumentFile {
-            document_id: document_id
-        })
-
-        OPTIONAL MATCH (s:Source)-[:USES_FILE]->(df)
-
-        RETURN
-            document_id,
-            collect(
-                DISTINCT CASE
-                    WHEN s IS NULL THEN null
-                    ELSE properties(s)
-                END
-            ) AS sources
-        """
-
         driver = neo4j_connection.get_driver()
-
-        if driver is None:
-            raise RuntimeError(
-                "Neo4j chưa được kết nối, không thể ánh xạ Source."
-            )
-
         source_mapping = {}
+        document_mapping = {}
 
-        with driver.session(
-            database=settings.NEO4J_DATABASE
-        ) as session:
+        with driver.session(database=settings.NEO4J_DATABASE) as session:
+            if source_ids:
+                source_query = """
+                UNWIND $source_ids AS source_id
+                OPTIONAL MATCH (s:Source)
+                WHERE coalesce(s.source_id, s.id) = source_id
+                RETURN
+                    source_id,
+                    collect(
+                        DISTINCT CASE
+                            WHEN s IS NULL THEN null
+                            ELSE properties(s)
+                        END
+                    ) AS sources
+                """
+                for record in session.run(source_query, source_ids=source_ids):
+                    source_mapping[str(record["source_id"])] = [
+                        source for source in (record["sources"] or [])
+                        if source is not None
+                    ]
 
-            records = session.run(
-                query,
-                document_ids=document_ids,
-            )
-
-            for record in records:
-
-                sources = [
-                    source
-                    for source in (record["sources"] or [])
-                    if source is not None
-                ]
-
-                source_mapping[str(record["document_id"])] = sources
+            if document_ids:
+                document_query = """
+                UNWIND $document_ids AS document_id
+                OPTIONAL MATCH (df:DocumentFile {document_id: document_id})
+                OPTIONAL MATCH (linked:Source)-[:USES_FILE]->(df)
+                OPTIONAL MATCH (direct:Source {document_id: document_id})
+                RETURN
+                    document_id,
+                    collect(
+                        DISTINCT CASE
+                            WHEN linked IS NULL THEN null
+                            ELSE properties(linked)
+                        END
+                    ) +
+                    collect(
+                        DISTINCT CASE
+                            WHEN direct IS NULL THEN null
+                            ELSE properties(direct)
+                        END
+                    ) AS sources
+                """
+                for record in session.run(
+                    document_query,
+                    document_ids=document_ids
+                ):
+                    document_mapping[str(record["document_id"])] = [
+                        source for source in (record["sources"] or [])
+                        if source is not None
+                    ]
 
         for item in vector_results:
+            resolved = []
+            for source_id in normalize_ids(item.get("source_id")):
+                resolved.extend(source_mapping.get(source_id, []))
 
-            document_id = item.get("document_id")
+            if not resolved:
+                document_id = item.get("document_id")
+                if document_id is not None:
+                    resolved.extend(
+                        document_mapping.get(str(document_id).strip(), [])
+                    )
 
-            if document_id is None:
-                item["sources"] = []
-                continue
+            # Deduplicate sources by stable source_id/id, without
+            # discarding distinct catalog entries that lack an ID.
+            unique = {}
+            for source in resolved:
+                key = (
+                    source.get("source_id")
+                    or source.get("id")
+                    or repr(sorted(source.items()))
+                )
+                unique[str(key)] = source
 
-            item["sources"] = source_mapping.get(
-                str(document_id).strip(),
-                [],
-            )
+            item["sources"] = list(unique.values())
 
         return vector_results
 
