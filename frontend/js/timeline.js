@@ -570,11 +570,15 @@ function renderEventCard(event, index) {
     return `
         <article
             class="timeline-event-card"
+            data-event-index="${index}"
             data-category="${escapeHTML(category)}"
             data-event-id="${escapeHTML(eventId)}"
+            role="button"
+            tabindex="0"
+            aria-label="Mở hồ sơ sự kiện ${escapeHTML(getEventName(event))}"
         >
             <div class="timeline-card-art" aria-hidden="true">
-                <i class="bi ${categoryIcon(category)}"></i>
+                ${event.image_url ? `<img class="timeline-card-image" src="${escapeHTML(event.image_url)}" alt="" loading="lazy">` : `<i class="bi ${categoryIcon(category)}"></i>`}
                 <span class="timeline-card-year">
                     ${getEventYear(event) ?? "—"}
                 </span>
@@ -626,14 +630,9 @@ function renderEventCard(event, index) {
                         )}
                     </span>
 
-                    <button
-                        type="button"
-                        class="timeline-event-detail"
-                        data-event-index="${index}"
-                    >
-                        Xem chi tiết
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </button>
+                    <span class="timeline-event-detail">
+                        Mở hồ sơ <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </span>
                 </div>
             </div>
         </article>
@@ -912,19 +911,13 @@ function openEventDetail(index) {
         return `<li>${label}${metadata ? `<small>${metadata}</small>` : ""}</li>`;
     }).join("");
 
-    const graphNodeId =
-        event.graph_node_id ??
-        event.node_id ??
-        event.id;
-
-    const graphLink = graphNodeId
-        ? `
-            <a href="knowledge-graph.html?nodeId=${encodeURIComponent(graphNodeId)}&nodeType=Event">
-                <i class="bi bi-diagram-3" aria-hidden="true"></i>
-                Mở trên bản đồ tri thức
-            </a>
-        `
+    const imageMarkup = event.image_url
+        ? `<img class="event-detail-image" src="${escapeHTML(event.image_url)}" alt="${escapeHTML(getEventName(event))}">`
         : "";
+    const imageCredit = event.image_source_url
+        ? `<p class="event-detail-image-credit">Ảnh: ${escapeHTML(event.image_author || "Chưa rõ tác giả")} · ${escapeHTML(event.image_license || "Chưa rõ giấy phép")} · <a href="${escapeHTML(event.image_source_url)}" target="_blank" rel="noopener noreferrer">Nguồn ảnh</a></p>`
+        : "";
+    const imageManagerButton = window.HistoryImageManager?.buttonMarkup("event", eventId, getEventName(event)) || "";
 
     const detail = (heading, value) => `
         <section class="event-detail-section">
@@ -943,6 +936,10 @@ function openEventDetail(index) {
         <h2 class="event-detail-title">
             ${escapeHTML(getEventName(event))}
         </h2>
+
+        ${imageMarkup}
+        ${imageCredit}
+        ${imageManagerButton}
 
         <div class="event-detail-meta">
             <span>
@@ -1016,33 +1013,7 @@ function openEventDetail(index) {
             <ol>${sourceMarkup || "<li>Chưa có nguồn tư liệu được liên kết với sự kiện này trong dữ liệu hiện tại.</li>"}</ol>
         </section>
 
-        ${detail("TỪ KHÓA", formatList(event.tags))}
-
-        ${
-            graphLink
-                ? `
-                    <div class="event-detail-graph-action">
-                        <div>
-                            <strong>
-                                <i class="bi bi-diagram-3" aria-hidden="true"></i>
-                                Tiếp tục khám phá mối liên hệ
-                            </strong>
-
-                            <p>
-                                Xem sự kiện cùng các nhân vật,
-                                địa danh và quan hệ trong Knowledge Graph.
-                            </p>
-                        </div>
-
-                        ${graphLink}
-                    </div>
-                `
-                : `
-                    <p class="timeline-no-graph-link">
-                        Sự kiện chưa có mã nút đồ thị để mở trực tiếp.
-                    </p>
-                `
-        }
+        
     `;
 
     eventModal?.show();
@@ -1268,11 +1239,29 @@ function initializeTimeline() {
     );
 
     timelineList?.addEventListener("click", event => {
-        const button = event.target.closest("[data-event-index]");
+        const card = event.target.closest(".timeline-event-card[data-event-index]");
+        if (card) openEventDetail(Number(card.dataset.eventIndex));
+    });
 
-        if (button) {
-            openEventDetail(Number(button.dataset.eventIndex));
-        }
+    timelineList?.addEventListener("keydown", event => {
+        const card = event.target.closest(".timeline-event-card[data-event-index]");
+        if (!card || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        openEventDetail(Number(card.dataset.eventIndex));
+    });
+
+    document.addEventListener("history-image:saved", event => {
+        const saved = event.detail || {};
+        if (saved.type !== "event") return;
+        const item = allTimelineEvents.find(candidate => getEventId(candidate) === saved.entity_id);
+        if (!item) return;
+        item.image_url = saved.image_url;
+        item.image_source_url = saved.image_source_url;
+        item.image_author = saved.image_author;
+        item.image_license = saved.image_license;
+        renderTimeline(currentTimelineEvents);
+        const index = currentTimelineEvents.findIndex(candidate => getEventId(candidate) === saved.entity_id);
+        if (index >= 0) openEventDetail(index);
     });
 
     $("timelinePrev")?.addEventListener("click", () => {
