@@ -338,6 +338,34 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     throw new Error("Không tìm thấy dữ liệu hồ sơ nhân vật.");
   }
 
+  async function resolveRelatedEventNames(character) {
+    const rawEvents = getRelatedEvents(character);
+    if (!rawEvents.length) return character;
+
+    const resolved = await Promise.all(rawEvents.map(async item => {
+      const normalized = normalizeEvent(item);
+      if (!normalized.event_id || (normalized.event_name && normalized.event_name !== normalized.event_id)) {
+        return item;
+      }
+
+      try {
+        const payload = await fetchJSON(`${API_BASE}/api/events/${encodeURIComponent(normalized.event_id)}`);
+        const detail = payload?.data || payload;
+        return {
+          ...normalized,
+          event_name: firstText(detail?.event_name, detail?.name, detail?.title, "Sự kiện liên quan"),
+          start_date: firstText(detail?.start_date, detail?.startDate, normalized.start_date)
+        };
+      } catch (error) {
+        console.warn("[Characters] Cannot resolve related event:", normalized.event_id, error);
+        return { ...normalized, event_name: "Sự kiện liên quan" };
+      }
+    }));
+
+    character.related_events = resolved;
+    return character;
+  }
+
   /* ---------------------------------------------------------
      FACTION FILTER
   --------------------------------------------------------- */
@@ -1194,6 +1222,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
 
     try {
       const character = await loadCharacterDetail(characterId);
+      await resolveRelatedEventNames(character);
       document.title = `${getCharacterName(character)} | Hồ sơ nhân vật`;
       elements.profileContent.innerHTML = renderCharacterProfile(character);
       elements.profileContent.querySelectorAll(".profile-local-nav a").forEach(link => {
