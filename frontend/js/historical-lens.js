@@ -53,10 +53,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const name=eventName(e),year=eventYear(e),p=people(e);
     return '<article class="lens-event lens-'+status+'" style="--lens-ink:'+lens.ink+';--lens-paper:'+lens.paper+'"><time>'+year+'</time><div><strong>'+esc(name)+'</strong><p>'+esc(e.description??e.result??"Chưa có mô tả chi tiết trong dữ liệu sự kiện.")+'</p><small class="lens-people">'+(p.length?p.map(person=>"<span>"+esc(person)+"</span>").join(""):"Chưa liên kết nhân vật")+'</small></div></article>';
   }
-  $("eventYear").addEventListener("input",()=>sync("event"));\n  $("recordYear").addEventListener("input",()=>sync("record"));\n  $("lensPerspective").addEventListener("change",()=>sync("lens"));
-  $("eventYear").addEventListener("change",sync);
-  $("recordYear").addEventListener("change",sync);
-  $("lensReset").addEventListener("click",()=>{$("eventYear").value=1785;$("recordYear").value=1785;$("lensPerspective").value="all";sync();});
+  $("eventYear").addEventListener("input",()=>sync("event"));
+  $("recordYear").addEventListener("input",()=>sync("record"));
+  $("lensPerspective").addEventListener("change",()=>sync("lens"));
+  $("lensReset").addEventListener("click",()=>{$("eventYear").value=1785;$("recordYear").value=1785;$("lensPerspective").value="all";sync("reset");});
   window.ApiClient.get("/api/timeline/").then(data=>{
     const raw=Array.isArray(data)?data:(data?.events??data?.items??data?.results??data?.timeline??data?.data??[]);
     state.events=raw.flatMap(item=>Array.isArray(item?.events)?item.events.map(e=>({...e,year:e.year??item.year})):[item]).filter(e=>eventYear(e)!==null);
@@ -64,6 +64,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if(years.length){$("eventYear").min=String(minYear);$("eventYear").max=String(maxYear);$("eventYear").value=1785;}
     const recordYears=state.events.flatMap(e=>sources(e).map(sourceYear).filter(y=>y!==null));
     $("recordYear").min=String(minYear);$("recordYear").max=String(maxYear);$("recordYear").value=1785;
-    sync();
+    sync("init");
   }).catch(()=>{$("pastEvents").innerHTML='<p class="lens-empty">Không thể tải dữ liệu dòng thời gian. Hãy kiểm tra kết nối máy chủ.</p>';});
 });
