@@ -11,7 +11,7 @@ class AnswerSource(BaseModel):
         description="Tên tài liệu hoặc PDF chứa nội dung tham khảo."
     )
 
-    page_number: Optional[int] = Field(
+    page_number: Optional[Union[int, str]] = Field(
         default=None,
         description="Số trang chứa nội dung tham khảo."
     )
