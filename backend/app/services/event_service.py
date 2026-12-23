@@ -85,7 +85,7 @@ class EventService:
             }}
         END) AS people
 
-        OPTIONAL MATCH (e)-[:SOURCED_FROM]-(s:Source)
+        OPTIONAL MATCH (e)-[rs]-(s:Source)
         WITH e, people, collect(DISTINCT CASE
             WHEN s IS NULL THEN NULL
             ELSE {{
