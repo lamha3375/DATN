@@ -154,6 +154,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function finishRound() {
     stopTimer();
+    try {
+      const key = "tay-son-su-ky.relationship-challenge.v1";
+      const saved = JSON.parse(localStorage.getItem(key) || "{}");
+      saved.roundsCompleted = Math.max(0, Number(saved.roundsCompleted) || 0) + 1;
+      saved.relationsCompleted = Math.max(0, Number(saved.relationsCompleted) || 0) + state.questions.length;
+      localStorage.setItem(key, JSON.stringify(saved));
+    } catch (error) {
+      console.warn("[RelationshipChallenge] Could not save achievement progress:", error);
+    }
     ui.game.hidden = true;
     ui.result.hidden = false;
     ui.progressBar.style.width = "100%";
