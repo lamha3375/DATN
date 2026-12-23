@@ -1027,30 +1027,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showDetails(nodeId) {
         nodeId = normalizeId(nodeId);
-
         const node = state.nodeMap.get(nodeId);
         if (!node) return;
 
+        // Không mở popup/khung nổi khi người dùng chọn nút.
+        // Chỉ cập nhật trạng thái chọn và bộ lọc quan hệ của sơ đồ.
         state.selectedId = nodeId;
-        if (el.detailPanel) el.detailPanel.style.display = "block";
-
-        el.placeholder.hidden = true;
-        el.content.hidden = false;
-
-        const type = getNodeType(node);
-
-        el.type.textContent = LABELS[type] || "Thực thể";
-        el.name.textContent = getNodeName(node);
-
-        el.businessId.textContent = node.business_id
-            ? `Mã thực thể: ${node.business_id}`
-            : "";
-
-        renderProperties(node.properties || {});
         renderRelationFilters(nodeId);
-        renderRelations(nodeId);
-
         refreshGraphAppearance();
+        updateStatus(`Đang xem: ${getNodeName(node)}`);
         if (el.clearFocus) el.clearFocus.hidden = false;
         updateExpandButton(nodeId);
     }
@@ -1427,8 +1412,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!API) throw new Error("Không tìm thấy ApiClient.");
 
         state.expanding = true;
-        el.expand.disabled = true;
-        el.expand.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Đang tải...';
+        if (el.expand) {
+            el.expand.disabled = true;
+            el.expand.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Đang tải...';
+        }
 
         // Nút được mở rộng trở thành tâm khám phá hiện tại.
         state.rootId = nodeId;
@@ -1465,7 +1452,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 scale: 1.05,
                 animation: { duration: 450, easingFunction: "easeInOutQuad" }
             });
-            updateStatus("Đã mở rộng các mối quan hệ");
+            const addedRelations = response.edges.length;
+            updateStatus(addedRelations
+                ? `Đã tải ${addedRelations} quan hệ trực tiếp`
+                : "Thực thể này chưa có quan hệ trực tiếp trong dữ liệu.");
             scheduleNodeControls();
         } finally {
             state.expanding = false;
@@ -1734,7 +1724,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     el.retry.addEventListener("click", loadGraph);
 
-    el.expand.addEventListener("click", async () => {
+    if (el.expand) el.expand.addEventListener("click", async () => {
         if (!state.selectedId) return;
         const nodeId = state.selectedId;
         try {
