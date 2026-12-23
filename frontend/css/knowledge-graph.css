@@ -1975,3 +1975,11 @@ html, body,
 .graph-search-filters #graph-search-btn { min-height:43px; padding:0 19px; white-space:nowrap; }
 @media(max-width:700px){.graph-search-filters{grid-template-columns:1fr 1fr}.graph-search-name{grid-column:1/-1}.graph-search-filters #graph-search-btn{grid-column:1/-1;width:100%}}
 
+
+
+/* Keep search filters in normal document flow; results no longer cover the graph. */
+.graph-search{height:auto!important;min-height:0!important;max-width:none!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.graph-search:focus-within{border:0!important;box-shadow:none!important}
+.graph-search-filters #graph-search-btn{border:0;border-radius:4px;background:#765536;color:#fff;font:600 11px 'Be Vietnam Pro',sans-serif;cursor:pointer}
+.graph-search-filters #graph-search-btn:hover{background:#987346}
+.search-results{position:static!important;z-index:auto!important;max-height:260px;margin-top:9px;border-radius:5px;box-shadow:none}
