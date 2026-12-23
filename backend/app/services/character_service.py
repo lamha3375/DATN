@@ -65,7 +65,7 @@ class CharacterService:
         MATCH (c:Person)
         {where_clause}
 
-        OPTIONAL MATCH (c)-[:THUOC_VE_PHE_PHAI]-(f:Faction)
+        OPTIONAL MATCH (c)-[:BELONGS_TO]-(f:Faction)
 
         WITH
             c,
