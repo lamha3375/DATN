@@ -12,7 +12,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="../css/discovery.css">
+  <link rel="stylesheet" href="../css/discovery.css">\n  <link rel="stylesheet" href="../css/relationship-challenge.css">
   <link rel="stylesheet" href="../css/chat-widget.css">
 
   <script src="../js/config.js"></script>
@@ -116,7 +116,45 @@
           <p class="discovery-footnote">Tên gọi “Nhật ký xuyên thời gian” là cách tổ chức trải nghiệm đọc. Nội dung hiển thị lấy từ dữ liệu sự kiện, không phải nhật ký có thật hay lời kể nguyên văn của nhân vật lịch sử.</p>
         </section>
 
-        <section class="discovery-panel" id="recordPanel" role="tabpanel" hidden>
+
+        <section class="discovery-panel" id="relationshipPanel" role="tabpanel" hidden>
+          <div class="panel-heading">
+            <div><span class="section-kicker">THỬ THÁCH TỪ ĐỒ THỊ TRI THỨC</span><h2>Giải mã mạng lưới</h2>
+              <p>Tái dựng các mối liên hệ giữa nhân vật, sự kiện và những dữ kiện có thể suy luận từ đồ thị tri thức.</p></div>
+          </div>
+          <div class="relationship-challenge" id="relationshipChallenge">
+            <h3 class="h4">Một nhân vật – Vạn mối liên hệ</h3>
+            <p class="rc-intro">Chọn nhân vật trung tâm, số câu hỏi và kiểu thử thách. Mỗi câu có 10 giây; trả lời sai hoặc hết giờ sẽ đưa tiến độ về đầu và xáo trộn lại câu hỏi.</p>
+            <div id="rcSetup">
+              <div class="rc-setup-grid">
+                <label class="rc-field">Tìm nhân vật<input id="rcSearch" type="search" placeholder="Nhập tên nhân vật..."></label>
+                <label class="rc-field">Nhân vật trung tâm<select id="rcPerson"><option value="">Đang tải...</option></select></label>
+                <label class="rc-field">Số câu hỏi<select id="rcCount"><option value="5">5 câu</option><option value="10" selected>10 câu</option><option value="15">15 câu</option><option value="20">20 câu</option><option value="30">30 câu</option></select></label>
+                <label class="rc-field">Kiểu thử thách<select id="rcMode"><option value="direct">Quan hệ trực tiếp</option><option value="inference">Truy tìm quan hệ ẩn</option><option value="mixed">Kết hợp cả hai</option></select></label>
+              </div>
+              <button type="button" class="rc-primary" id="rcStart">Bắt đầu thử thách</button>
+              <span class="rc-best ms-3">Thành tích tốt nhất: <strong id="rcBest">0 câu</strong></span>
+            </div>
+            <div id="rcStatus" class="rc-status" hidden aria-live="polite"></div>
+            <div id="rcChallengeBody" hidden>
+              <div class="rc-challenge-top"><strong id="rcQuestionCount">1 / 10</strong><div class="rc-timer" id="rcTimer">10s</div></div>
+              <div class="rc-timer-track"><span id="rcTimerBar"></span></div>
+              <div class="rc-progress-track"><span id="rcProgress"></span></div>
+              <article class="rc-question-card">
+                <div class="rc-question-kicker" id="rcQuestionType">QUAN HỆ TRỰC TIẾP</div>
+                <div class="rc-node-pair"><div class="rc-node" id="rcCenterName"></div><span class="rc-node-link">···</span><div class="rc-node" id="rcTargetName"></div></div>
+                <h4 class="h5">Hãy xác định mối quan hệ phù hợp</h4>
+                <ul class="rc-clues" id="rcClues"></ul>
+                <div class="rc-options" id="rcOptions"></div>
+                <p class="rc-inference-note" id="rcInferenceNote" hidden></p>
+              </article>
+              <div class="d-flex gap-2 mt-3"><button type="button" class="rc-primary" id="rcNext" hidden>Câu tiếp theo</button><button type="button" class="rc-secondary" id="rcRestart" hidden>Thiết lập lượt mới</button></div>
+            </div>
+            <div id="rcComplete" class="rc-complete" hidden><h3>Hoàn thành thử thách</h3><p id="rcCompleteText"></p><button type="button" class="rc-primary" id="rcPlayAgain">Thử thách lại</button></div>
+          </div>
+          <p class="discovery-footnote mt-3">Câu hỏi trực tiếp phản ánh cạnh có trong Neo4j. Câu hỏi suy luận chỉ được tạo khi chuỗi dữ kiện thỏa mãn quy tắc đã định nghĩa; quan hệ suy luận không được xem là sự kiện lịch sử đã xác minh độc lập.</p>
+        </section>
+\n        <section class="discovery-panel" id="recordPanel" role="tabpanel" hidden>
           <div class="panel-heading">
             <div>
               <span class="section-kicker">GHI NHẬN HÀNH TRÌNH HỌC TẬP</span>
@@ -163,6 +201,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/dossier-content.js"></script>
-  <script src="../js/discovery.js"></script>
+  <script src="../js/discovery.js"></script>\n  <script src="../js/relationship-challenge.js"></script>
 </body>
 </html>
