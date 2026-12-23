@@ -1,0 +1,48 @@
+/* Dòng thời gian đa lăng kính */
+.lens-section{padding:56px 0;background:#f8f5ef;border-top:1px solid #e8dfd2;border-bottom:1px solid #e8dfd2}
+.lens-shell{max-width:1120px;margin:auto}
+.lens-heading{max-width:760px;margin-bottom:26px}
+.lens-heading .section-kicker{color:#987247;font-size:10px;font-weight:800;letter-spacing:.16em}
+.lens-heading h2{margin:9px 0;color:#403326;font-size:clamp(25px,3vw,34px);font-weight:750;letter-spacing:-.03em}
+.lens-heading p{color:#51483c;font-size:14px;line-height:1.75}
+.lens-controls{display:grid;grid-template-columns:1fr 1fr minmax(190px,.7fr);gap:18px;padding:22px;background:#fffdf8;border:1px solid #e5dccd;border-radius:9px}
+.lens-control label{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px;color:#514330;font-size:12px;font-weight:700}
+.lens-control output{color:#946d3f;font-weight:800}
+.lens-control input[type=range]{width:100%;accent-color:#967044}
+.lens-control select{width:100%;min-height:42px;border:1px solid #ded3c3;border-radius:5px;padding:0 10px;background:white;color:#45382b;font-size:12px}
+.lens-help{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;color:#857969;font-size:10px;line-height:1.6}
+.lens-help strong{color:#6b5437}
+.lens-live{display:flex;align-items:center;gap:8px;margin:22px 0 14px;color:#766957;font-size:11px}
+.lens-swatch{width:9px;height:9px;border-radius:50%;background:#604b34}
+.lens-columns{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:14px;align-items:stretch}
+.lens-column{min-width:0;padding:16px;border:1px solid #e4dacb;border-radius:8px;background:#fffdf9}
+.lens-column h3{display:flex;justify-content:space-between;gap:8px;margin:0 0 14px;font-size:12px;font-weight:800;color:#514330}
+.lens-column h3 small{color:#9a876f;font-size:10px;font-weight:600}
+.lens-column-current{border-color:#d5cfc3;background:#f7f4ee;box-shadow:0 5px 16px #342b1b08}
+.lens-event{display:grid;grid-template-columns:42px 1fr;gap:10px;padding:12px 10px;margin-bottom:9px;border:1px solid #e9e0d4;border-left:3px solid var(--lens-ink);border-radius:5px;background:var(--lens-paper)}
+.lens-event time{font-size:11px;font-weight:800;color:var(--lens-ink)}
+.lens-event strong{display:block;color:#443729;font-size:11px;line-height:1.5}
+.lens-event p{margin:5px 0;color:#766b5d;font-size:10px;line-height:1.6}
+.lens-event small{color:#9a8060;font-size:9px}
+.lens-past{filter:grayscale(.72) saturate(.55);opacity:.88}
+.lens-event.lens-past{background:#f0ede6;border-color:#ded8cd}.lens-event.lens-past strong{color:#38332c}.lens-event.lens-past p{color:#514a40}
+.lens-current{filter:none;opacity:1}
+.lens-future{opacity:.24;filter:grayscale(1) blur(3px);transition:opacity .25s,filter .25s}
+.lens-future:hover{opacity:.38;filter:grayscale(.85) blur(2px)}
+.lens-event{transition:transform .2s ease,box-shadow .2s ease}
+.lens-event.lens-current{border-color:#d9d0c2;background:#f5f1e9}.lens-event.lens-current strong{color:#39342d}.lens-event.lens-current p{color:#5d554a}
+.lens-future .lens-event{background:#f4f1eb;border-color:#e8e2d8}
+.lens-empty{color:#998d7e;font-size:11px;line-height:1.7}
+.lens-reset{border:1px solid #d8cbb8;border-radius:5px;background:#fff;color:#69553b;padding:8px 12px;font-size:11px;font-weight:700}
+.lens-reset:hover{background:#f4eee4}
+@media(max-width:850px){.lens-controls{grid-template-columns:1fr 1fr}.lens-controls .lens-control:last-of-type{grid-column:1/-1}.lens-columns{grid-template-columns:1fr}.lens-column{min-height:0}}
+@media(max-width:560px){.lens-section{padding:38px 0}.lens-controls{grid-template-columns:1fr;padding:16px}.lens-controls .lens-control:last-of-type{grid-column:auto}.lens-help{flex-direction:column}}
+
+.lens-people{display:flex;flex-wrap:wrap;gap:4px}.lens-people span{display:inline-block;padding:3px 6px;border-radius:3px;background:color-mix(in srgb,var(--lens-ink) 10%,white);color:var(--lens-ink);font-size:9px;font-weight:700}
+
+/* Event list now lives directly under the chronology filters. */
+.timeline-filter-section{padding-bottom:34px}
+.timeline-content-section{grid-column:1/-1;width:100%;padding:30px 0 12px}
+.timeline-content-section .container{padding-left:0;padding-right:0}
+.timeline-list-heading h2{font-size:clamp(22px,2.5vw,29px)}
+@media(max-width:767.98px){.timeline-content-section{padding-top:24px}.timeline-content-section .container{padding-left:12px;padding-right:12px}}

@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/ui-overrides.css">
   <link rel="stylesheet" href="../css/timeline.css">
+  <link rel="stylesheet" href="../css/historical-lens.css">
   <link rel="stylesheet" href="../css/chat-widget.css">
   <link rel="stylesheet" href="../css/image-manager.css">
 </head>
@@ -87,7 +88,7 @@
             <a class="nav-link" href="discovery.html">Không gian khám phá</a>
           </li>
 
-        </ul>
+        <li class="nav-item"><a class="nav-link" href="references.html">Tài liệu tham khảo</a></li></ul>
 
         <a class="btn btn-outline-ink btn-sm px-3" href="chat.html">
           <i class="bi bi-chat-dots me-2"></i>
@@ -111,8 +112,7 @@
           </div>
 
           <h1>
-            Theo dòng chảy thời gian,<br>
-            <em>tìm hiểu những bước ngoặt lịch sử.</em>
+            Theo dòng chảy thời gian, <em>tìm hiểu những bước ngoặt lịch sử.</em>
           </h1>
 
           <p>
@@ -121,13 +121,6 @@
             một câu chuyện về con người, vùng đất và những
             biến chuyển đã làm nên lịch sử.
           </p>
-
-          <div class="timeline-hero-note">
-            <i class="bi bi-clock-history"></i>
-            <span>
-              Các sự kiện được sắp xếp theo niên đại ghi nhận trong dữ liệu.
-            </span>
-          </div>
 
         </div>
 
@@ -284,12 +277,7 @@
 
           <!-- Trục năm đã được lược bỏ; lọc thời gian bằng khoảng năm phía trên. -->
 
-        </div>
-      </div>
-    </section>
-
-
-    <!-- TIMELINE EVENTS -->
+        <!-- TIMELINE EVENTS -->
     <section class="section-block timeline-content-section">
       <div class="container">
 
@@ -407,6 +395,26 @@
 
       </div>
     </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="lens-section" id="historicalLens">
+      <div class="container lens-shell">
+        <div class="lens-heading"><h2>Dòng thời gian đa lăng kính</h2></div>
+        <div class="lens-controls">
+          <div class="lens-control"><label for="eventYear">Thời điểm sự kiện <output id="eventYearValue">1785</output></label><input id="eventYear" type="range" min="1700" max="1900" value="1785"></div>
+          <div class="lens-control"><label for="recordYear">Thời điểm tư liệu được ghi chép <output id="recordYearValue">1785</output></label><input id="recordYear" type="range" min="1700" max="1900" value="1785"></div>
+          <div class="lens-control"><label for="lensPerspective">Lăng kính nhìn lại</label><select id="lensPerspective"><option value="all">Toàn cảnh</option><option value="tay_son">Tây Sơn</option><option value="nguyen">Thế lực Nguyễn</option><option value="trinh">Thế lực Trịnh</option><option value="le">Triều Lê</option><option value="qing">Nhà Thanh</option></select><small><span class="lens-swatch" id="lensSwatch"></span> <span id="lensName">Toàn cảnh</span></small></div>
+          <div class="lens-help"><button type="button" class="lens-reset" id="lensReset">Đặt lại hai trục</button></div>
+        </div>
+        
+        <div class="lens-columns">
+          <section class="lens-column"><h3><span>ĐÃ QUA · <time id="pastYear">1784</time></span> <small id="pastCount">0 sự kiện</small></h3><div id="pastEvents"></div></section>
+          <section class="lens-column lens-column-current"><h3><span>HIỆN TẠI · <time id="currentYear">1785</time></span> <small id="currentCount">0 sự kiện</small></h3><div id="currentEvents"></div></section>
+          <section class="lens-column"><h3><span>SẮP TỚI · <time id="futureYear">1786</time></span> <small id="futureCount">0 sự kiện</small></h3><div id="futureEvents"></div></section>
+        </div></div>
+    </section>
 
   </main>
 
@@ -482,6 +490,7 @@
   <script src="../js/chat-widget.js"></script>
   <script src="../js/image-manager.js"></script>
   <script src="../js/timeline.js"></script>
+  <script src="../js/historical-lens.js"></script>
 
 </body>
 </html>

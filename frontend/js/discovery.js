@@ -257,10 +257,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   const JOURNAL_VIEWPOINTS = {
-    resident:{label:"Người dân vùng Tây Sơn",title:"CUỐN SỔ CỦA NGƯỜI DÂN",life:"Ta đã quen với nhịp mùa vụ và những việc nhỏ trong xóm. Điều ta mong nhất vẫn là một mái nhà yên ổn để người thân có thể sống qua ngày.",intro:"Ta không biết những biến động ngoài kia rồi sẽ được hậu thế gọi tên ra sao. Ta chỉ biết chúng đang đi qua con đường làng, mái nhà và những ngày tháng bình thường của người dân.",lens:"Ta nhìn sự kiện từ những đổi thay trong đời sống cư dân, nơi chốn và cảm giác bất an hoặc hy vọng trước thời cuộc.",thought:"Nếu ngày mai mọi chuyện đổi khác, điều đầu tiên ta mong được giữ lại là gì?"},
-    soldier:{label:"Người lính trong nghĩa quân",title:"CUỐN SỔ CỦA NGƯỜI LÍNH",life:"Ta rời cuộc sống cũ để đi theo nghĩa quân. Trong túi áo luôn có một mảnh giấy ghi vài điều muốn nhớ, bởi không ai biết ngày mai sẽ đưa mình đến đâu.",intro:"Có những ngày ta chỉ kịp nhớ con đường vừa đi qua, tiếng gọi của đồng đội và tin tức truyền đến trước giờ lên đường. Sử sách có thể ghi tên trận đánh; người ở trong cuộc còn mang theo những điều khó gọi thành tên.",lens:"Ta nhìn sự kiện từ việc chuẩn bị, hành quân, tương quan lực lượng và hệ quả của chiến trận. Đây là lời kể hư cấu, không phải hồi ký của một người lính có thật.",thought:"Sau một biến cố, điều gì khiến ta tiếp tục bước đi?"},
-    trader:{label:"Người buôn bán",title:"CUỐN SỔ CỦA NGƯỜI BUÔN",life:"Ta sống nhờ những chuyến đi và mối quen ở các phiên chợ. Mỗi lần đường sá đổi khác, kế sinh nhai của gia đình cũng phải tính lại.",intro:"Ta quen đo thời gian bằng những chuyến hàng, phiên chợ và quãng đường giữa hai vùng đất. Nhưng khi thời cuộc đổi thay, con đường cũ có thể không còn như trước; tin tức đôi khi đến trước cả người khách đầu tiên.",lens:"Ta nhìn sự kiện từ giao thông, trao đổi hàng hóa, sự an toàn của đường đi và nhịp sống kinh tế. Những chi tiết đời thường là góc nhìn tưởng tượng.",thought:"Một biến động lớn có thể làm thay đổi cuộc sống của người bình thường như thế nào?"},
-    recorder:{label:"Người ghi chép sự kiện",title:"CUỐN SỔ CỦA NGƯỜI GHI CHÉP",life:"Ta mang theo sổ, bút và thói quen hỏi lại nhiều lần trước khi ghi. Ta không muốn một lời truyền miệng bị nhầm thành sự thật chỉ vì nó được viết xuống.",intro:"Ta mở sổ khi tin tức vừa đến. Có điều được xác nhận, có điều còn phải chờ đối chiếu. Ta muốn ghi lại điều đã xảy ra trước khi lời đồn, nỗi sợ và sự thiên lệch làm nhòe đi dấu vết.",lens:"Ta chú ý mốc thời gian, nhân vật, địa điểm, diễn biến và kết quả; phân biệt điều dữ liệu lịch sử ghi nhận với cảm nhận riêng của người viết.",thought:"Điều gì cần được kiểm chứng trước khi ghi thành một dòng trong sử?"}
+    scholar:{label:"Thầy đồ nghèo ở trấn Sơn Nam",title:"SỔ TAY NGƯỜI DẠY HỌC",from:1786,to:1792,places:["Sơn Nam","Nam Định","Hưng Yên","Thăng Long","Bắc Hà","Hà Nội"],intro:"Ta từng quen với sách vở và phép học cũ. Nay thời cuộc đổi thay, điều khiến ta băn khoăn không chỉ là triều đại nào đang nắm quyền, mà còn là chữ nghĩa và con đường học hành của con trẻ.",life:"Ở trấn Sơn Nam, ta nhìn biến động qua trường học, làng xóm, người phiêu tán và những mùa đói kém. Những điều mắt thấy phải tách khỏi lời đồn truyền về kinh thành.",lens:"Góc nhìn của người dạy học bình dân: chữ Hán, chữ Nôm, khoa cử, trật tự làng xã và việc khôi phục sản xuất.",thought:"Nếu phép học đổi thay, điều gì nên giữ lại và điều gì cần học lại?"},
+    craftsman:{label:"Thợ rèn / thợ đóng thuyền ở Quy Nhơn – Phú Xuân",title:"SỔ TAY NGƯỜI THỢ",from:1775,to:1799,places:["Quy Nhơn","Quy Nhon","Phú Xuân","Phu Xuan","Huế","Thị Nại","Thuận Hóa","Bình Định"],intro:"Ta sống bằng tay nghề và công việc trong xưởng. Việc triều đình hay chiến trận đến với ta trước hết qua đơn đặt hàng, vật liệu, thời hạn và những người thợ được gọi đi.",life:"Ta để ý tiếng búa, gỗ, sắt, tiền công và tin tức truyền từ bến thuyền. Điều gì không có trong bản ghi thì ta không thể quả quyết.",lens:"Lao động thủ công, công xưởng, nhu cầu quân sự và tác động của các chiến dịch đến đời sống người thợ.",thought:"Sau mỗi lần binh đao, xưởng thợ và người làm nghề sẽ còn lại những gì?"},
+    merchant:{label:"Thương nhân đường dài tuyến Hội An – Gia Định",title:"SỔ HÀNG NGƯỜI BUÔN",from:1773,to:1801,places:["Hội An","Hoi An","Cửa Đại","Đà Nẵng","Quảng Nam","Gia Định","Sài Gòn","Mỹ Tho","Cù Lao Phố","Biên Hòa","Bình Thuận"],intro:"Ta tính đường đi bằng ngày gió thuận, chuyến hàng và bến có thể cập. Một tin đổi chủ vùng đất cũng đủ khiến người buôn phải tính lại đường hàng.",life:"Ta quan tâm hàng hóa, bến bãi, thuế khóa và sự an toàn của chuyến đi. Giá cả cụ thể chỉ được ghi khi có tư liệu xác nhận, không tự đặt ra con số.",lens:"Trao đổi hàng hóa, giao thông, an toàn tuyến buôn bán, thuế khóa và sự thay đổi quyền kiểm soát địa phương.",thought:"Một bến cảng yên ổn đáng giá thế nào đối với người sống nhờ đường buôn?"},
+    farmer:{label:"Người phụ nữ giữ ruộng ở Quảng Nam – Bình Thuận",title:"SỔ NHÀ NGƯỜI GIỮ RUỘNG",from:1771,to:1802,places:["Quảng Nam","Quang Nam","Bình Thuận","Binh Thuan","Quảng Ngãi","Phú Yên","Diên Khánh","Khánh Hòa"],intro:"Ta ghi những điều gần nhà hơn cả: ruộng đang vào vụ, con cái, người thân vắng mặt và những việc phải lo trong làng.",life:"Khi chiến sự đi qua vùng đất, người ở lại vẫn phải lo mùa màng và sinh kế. Những chuyện riêng của một gia đình trong cuốn sổ này là hư cấu, không phải lời chứng lịch sử.",lens:"Sinh kế nông nghiệp, nghĩa vụ thuế và tuyển lính, sự chia cắt gia đình và những thay đổi trong làng xã.",thought:"Điều bình dị nào sẽ giúp gia đình đứng vững qua một mùa biến động?"},
+    religious:{label:"Tu sĩ / người giúp việc nhà thờ ở Đàng Trong – Bắc Hà",title:"SỔ GHI CHÉP NƠI NHÀ THỜ",from:1771,to:1802,places:["Đàng Trong","Dang Trong","Bắc Hà","Bac Ha","Phú Xuân","Thăng Long","Kẻ Chợ","Nghệ An","Hội An"],intro:"Ta thường nghe nhiều thứ tiếng và gặp những tập tục khác nhau. Tin tức từ người đi đường đôi khi khác với điều mắt thấy tại nơi mình sống.",life:"Ta quan sát sự giao tiếp giữa cộng đồng địa phương và người phương Tây, nhưng không xem mọi lời truyền về chính quyền hay giáo sĩ là sự thật đã được xác nhận.",lens:"Giao tiếp Đông – Tây, hoạt động truyền giáo, thái độ của chính quyền và tin tức về quan hệ ngoại giao.",thought:"Làm sao phân biệt điều mắt thấy với lời đồn về những người đến từ phương xa?"}
   };
   const JOURNAL_REFLECTION_KEY="tay-son-su-ky.journal-reflections.v1";
   let journalProfile="";
@@ -294,10 +295,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if(!state.events.length){list.innerHTML='<div class="discovery-empty">Chưa có dữ liệu sự kiện từ Backend.</div>';return;}
     const term=$("journalSearch").value.trim().toLocaleLowerCase("vi");
     const typeFilter=$("journalTypeFilter")?.value || "";
+    const profile=JOURNAL_VIEWPOINTS[journalProfile];
+    const yearLimit=Math.max(1771,Math.min(1802,Number($("journalYearLimit")?.value||profile?.to||1802)));
+    const places=profile?.places||[];
     const filtered=state.events.filter(e=>{
       const type=String(e?.eventType ?? e?.event_type ?? e?.sub_event_type ?? "");
-      return (eventName(e)+" "+eventYear(e)).toLocaleLowerCase("vi").includes(term) &&
-        (!typeFilter || type === typeFilter);
+      const year=Number(eventYear(e));
+      const placeText=[e?.location,e?.location_name,e?.place,e?.historical_location,e?.modern_location,e?.region,e?.province,e?.district,e?.description,...(Array.isArray(e?.locations)?e.locations.map(loc=>loc?.name||loc?.historical_name||loc?.modern_name||""):[])].flatMap(v=>Array.isArray(v)?v:[v]).filter(Boolean).join(" ").toLocaleLowerCase("vi");
+      const inProfile=!profile || (Number.isFinite(year) && year>=profile.from && year<=Math.min(profile.to,yearLimit) && places.some(place=>placeText.includes(place.toLocaleLowerCase("vi"))));
+      return inProfile && (eventName(e)+" "+eventYear(e)+" "+placeText).toLocaleLowerCase("vi").includes(term) && (!typeFilter || type===typeFilter);
     });
     if(!filtered.length){list.innerHTML='<div class="discovery-empty">Không tìm thấy dấu mốc phù hợp.</div>';return;}
     const groups=new Map();filtered.forEach(e=>{const y=eventYear(e);if(!groups.has(y))groups.set(y,[]);groups.get(y).push(e);});
@@ -319,7 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
         '<div class="journal-page-meta">LỜI KỂ HƯ CẤU · DỮ KIỆN LỊCH SỬ GIỮ NGUYÊN THEO TƯ LIỆU</div><div class="journal-page-illustration '+(typeof img==="string"&&img?'has-image':'has-doodle')+'">'+illustration+'</div>'+
         '<div class="journal-entry-prose"><p class="journal-entry-opening">'+escapeHTML(p.intro)+'</p><p>'+escapeHTML(p.life)+'</p><p>'+escapeHTML(p.lens)+'</p><p class="journal-fact-label">ĐIỀU ĐÃ XẢY RA</p><p>'+escapeHTML(desc)+'</p><p class="journal-fact-label">KẾT QUẢ VÀ DẤU VẾT CÒN LẠI</p><p>'+escapeHTML(result)+'</p><p class="journal-entry-closing">'+escapeHTML(p.thought)+'</p></div>'+
         '<section class="journal-reflection"><div class="journal-reflection-heading"><span>PHẦN CỦA NGƯỜI ĐỌC</span><strong>Ta nghĩ gì nếu đang ở nơi ấy?</strong></div><p>Nhân vật đã ghi lại điều họ nhìn thấy. Giờ đến lượt bạn viết suy nghĩ, cảm xúc hoặc câu hỏi của mình.</p><textarea class="journal-reflection-input" id="journalReflectionInput" rows="4" maxlength="1800" placeholder="Nếu mình sống trong thời điểm ấy, mình sẽ cảm thấy, lựa chọn hay băn khoăn điều gì?">'+escapeHTML(saved)+'</textarea><div class="journal-reflection-footer"><span id="journalReflectionStatus">'+(saved?'Cảm nhận đã được lưu trên thiết bị này.':'Cảm nhận chỉ hiển thị trong nhật ký của bạn.')+'</span><button type="button" id="saveJournalReflection">Lưu cảm nhận</button></div></section>'+
-        '<div class="journal-history-note"><strong>ĐỐI CHIẾU LỊCH SỬ</strong><p>'+escapeHTML(significance)+'</p><small>Phần kể chuyện và cảm nhận là hư cấu; dữ kiện sự kiện lấy từ bản ghi hệ thống.</small></div>'+
+        '<button type="button" class="journal-evidence-toggle" id="journalEvidenceToggle">Soi chiếu sử liệu</button><div class="journal-history-note"><strong>ĐỐI CHIẾU LỊCH SỬ</strong><p>'+escapeHTML(significance)+'</p><small>Phần kể chuyện và cảm nhận là hư cấu; dữ kiện sự kiện lấy từ bản ghi hệ thống.</small></div>'+
         '<div class="journal-page-actions"><button type="button" id="previousChapter" '+(newIndex<=0?'disabled':'')+'>← Trang trước</button><button type="button" id="markJournalRead" '+(seen?'disabled':'')+'>'+(seen?'Đã ghi dấu':'Đánh dấu đã đọc')+'</button><button type="button" id="nextChapter" '+(newIndex>=state.events.length-1?'disabled':'')+'>Trang sau →</button></div><div class="journal-page-number">— '+(newIndex+1)+' —</div>';
 
       renderJournalList();$("journalProgress").textContent=String(state.progress.visited.length);$("journalPageCounter").textContent="TRANG "+(newIndex+1)+" / "+state.events.length;$("journalReadCounter").textContent=state.progress.visited.length+" dấu mốc đã đọc";
@@ -338,6 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
     page.querySelectorAll(".journal-graph-connections").forEach(item => item.remove());
     const marker = document.createElement("section");
     marker.className = "journal-graph-connections";
+    marker.hidden = true;
     marker.innerHTML = '<p class="discovery-loading">Đang lần theo nhân vật và tư liệu liên quan...</p>';
     page.appendChild(marker);
 
@@ -412,9 +419,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function moveJournal(direction){const i=state.events.findIndex(e=>eventId(e)===state.selectedEventId),next=state.events[i+direction];if(next)selectJournalEvent(eventId(next),true);}
-  function openJournalProfile(key){if(!JOURNAL_VIEWPOINTS[key])return;journalProfile=key;$("journalCover").hidden=true;$("journalBookExperience").hidden=false;$("journalBookTitle").textContent=JOURNAL_VIEWPOINTS[key].label.toLocaleUpperCase("vi");$("journalSearch").value="";renderJournalList();const current=state.events.find(e=>eventId(e)===state.selectedEventId)||state.events[0];if(current)selectJournalEvent(eventId(current),false);}
-  function closeJournalToCover(){$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
+  function moveJournal(direction){const entries=[...$("journalChapterList").querySelectorAll("[data-journal-event]")];const i=entries.findIndex(item=>item.dataset.journalEvent===state.selectedEventId),next=entries[i+direction];if(next)selectJournalEvent(next.dataset.journalEvent,true);}
+  function openFirstVisibleJournalEvent() {
+    const first = $("journalChapterList").querySelector("[data-journal-event]");
+    if (first) {
+      selectJournalEvent(first.dataset.journalEvent, false);
+    } else {
+      $("journalDetail").innerHTML = '<div class="discovery-empty">Không tìm thấy dấu mốc phù hợp với hình mẫu và mốc năm đã chọn.</div>';
+    }
+  }
+
+  function openJournalProfile(key){
+    if(!JOURNAL_VIEWPOINTS[key])return;
+    journalProfile=key;
+    const profile=JOURNAL_VIEWPOINTS[key];
+    $("journalCover").hidden=true;
+    $("journalBookExperience").hidden=false;
+    $("journalBookTitle").textContent=profile.label.toLocaleUpperCase("vi");
+    $("journalSearch").value="";
+    $("journalYearLimit").min=String(profile.from);
+    $("journalYearLimit").max=String(profile.to);
+    $("journalYearLimit").value=String(profile.to);
+    state.selectedEventId=null;
+    renderJournalList();
+    openFirstVisibleJournalEvent();
+  }
+  function closeJournalToCover(){journalProfile="";state.selectedEventId=null;$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
 
   function getChallengeStats() {
     try {
@@ -427,6 +457,10 @@ document.addEventListener("DOMContentLoaded", () => {
       return { roundsCompleted: 0, relationsCompleted: 0 };
     }
   }
+  function getMindmapStats() {
+    try { const saved=JSON.parse(localStorage.getItem("tay-son-su-ky.mindmap.v1")||"{}"); return {completedRuns:Math.max(0,Number(saved.completedRuns)||0),totalCards:Math.max(0,Number(saved.totalCards)||0)}; }
+    catch { return {completedRuns:0,totalCards:0}; }
+  }
 
   function renderAchievements() {
     const missionCount = (state.progress.lettersCompleted || []).length;
@@ -434,6 +468,7 @@ document.addEventListener("DOMContentLoaded", () => {
       state.events.some(item => eventId(item) === id)
     ).length;
     const challengeStats = getChallengeStats();
+    const mindmapStats = getMindmapStats();
     const archiveComplete = state.availableMissions.length > 0 && missionCount >= state.availableMissions.length;
     const achievements = [
       { title: "Dấu chân đầu tiên", description: "Ghi nhận dấu mốc lịch sử đầu tiên trong Nhật ký xuyên thời gian.", unlocked: visitedCount >= 1 },
@@ -445,7 +480,12 @@ document.addEventListener("DOMContentLoaded", () => {
       { title: "Nối mạch lịch sử", description: "Hoàn thành lượt thử thách mạng lưới đầu tiên.", unlocked: challengeStats.roundsCompleted >= 1 },
       { title: "Người kết nối", description: "Hoàn thành 3 lượt thử thách mạng lưới.", unlocked: challengeStats.roundsCompleted >= 3 },
       { title: "Bậc thầy mạng lưới", description: "Hoàn thành 10 lượt thử thách mạng lưới.", unlocked: challengeStats.roundsCompleted >= 10 },
-      { title: "Mạch liên hệ vững vàng", description: "Hoàn thiện tổng cộng 50 mối quan hệ trong các lượt chơi.", unlocked: challengeStats.relationsCompleted >= 50 }
+      { title: "Mạch liên hệ vững vàng", description: "Hoàn thiện tổng cộng 50 mối quan hệ trong các lượt chơi.", unlocked: challengeStats.relationsCompleted >= 50 },
+      { title: "Người dựng bản đồ", description: "Hoàn thành bản đồ tư duy lịch sử Tây Sơn lần đầu tiên.", unlocked: mindmapStats.completedRuns >= 1 },
+      { title: "Người nối mạch", description: "Hoàn thành bản đồ tư duy 3 lần với các lượt xáo trộn khác nhau.", unlocked: mindmapStats.completedRuns >= 3 },
+      { title: "Người đọc tư liệu", description: "Ghép đúng tổng cộng 72 mảnh nội dung trên bản đồ tư duy.", unlocked: mindmapStats.totalCards >= 72 },
+      { title: "Nhà khảo cứu đa chiều", description: "Hoàn thành ít nhất 5 lượt thử thách mạng lưới và 2 lượt bản đồ tư duy.", unlocked: challengeStats.roundsCompleted >= 5 && mindmapStats.completedRuns >= 2 },
+      { title: "Người kiến tạo tri thức", description: "Hoàn thành 10 lượt bản đồ tư duy và 10 lượt thử thách mạng lưới.", unlocked: mindmapStats.completedRuns >= 10 && challengeStats.roundsCompleted >= 10 }
     ];
 
     $("achievementList").innerHTML = achievements.map(item => `
@@ -516,7 +556,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (button) selectJournalEvent(button.dataset.journalEvent, true);
   });
 
+  $("journalDetail").addEventListener("click", event => { if (event.target.closest("#journalEvidenceToggle")) { const panel = $("journalDetail").querySelector(".journal-graph-connections"); if (panel) { panel.hidden = !panel.hidden; event.target.closest("#journalEvidenceToggle").textContent = panel.hidden ? "Soi chiếu sử liệu" : "Ẩn phần đối chiếu"; } } });
   $("journalSearch").addEventListener("input", renderJournalList);
+  $("journalYearLimit")?.addEventListener("change",()=>{const profile=JOURNAL_VIEWPOINTS[journalProfile];if(!profile)return;const v=Math.max(profile.from,Math.min(profile.to,Number($("journalYearLimit").value)||profile.to));$("journalYearLimit").value=String(v);state.selectedEventId=null;renderJournalList();openFirstVisibleJournalEvent();});
   $("journalTypeFilter")?.addEventListener("change", renderJournalList);
 
 
@@ -525,7 +567,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const requestedTabMap = {
     mission: "missionPanel",
     journal: "journalPanel",
-    record: "recordPanel"
+    record: "recordPanel",
+    network: "relationshipPanel",
+    mindmap: "mindmapPanel"
   };
   const requestedPanel = requestedTabMap[requestedTab];
   if (requestedPanel) {
@@ -536,7 +580,7 @@ document.addEventListener("DOMContentLoaded", () => {
     console.error("[Discovery] Không thể tải dữ liệu:", error);
     $("missionList").innerHTML = '<div class="discovery-empty">Không thể tải dữ liệu sự kiện. Vui lòng kiểm tra FastAPI và kết nối Neo4j, sau đó tải lại trang.</div>';
     $("journalChapterList").innerHTML = '<div class="discovery-empty">Chưa thể kết nối Backend.</div>';
-    $("journalDetail").innerHTML = '<div class="discovery-empty">Nhật ký cần dữ liệu từ API /api/timeline/.</div>';
+    $("journalDetail").innerHTML = '<div class="discovery-empty">Nhật ký cần dữ liệu sự kiện từ Backend.</div>';
     updateProgressViews();
   });
 });

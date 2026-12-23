@@ -1,0 +1,29 @@
+.references-page { min-height: 65vh; }
+.references-hero { padding: 66px 0 58px; background: #eee8dc; border-bottom: 1px solid #e0d7c7; }
+.references-hero h1 { margin: 12px 0 13px; color: #292820; font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -.035em; }
+.references-hero p { max-width: 720px; margin: 0; color: #686457; font-size: 14px; line-height: 1.85; }
+.references-content { padding-top: 42px; padding-bottom: 78px; }
+.references-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 22px; }
+.references-count { color: #777366; font-size: 12px; font-weight: 700; }
+.references-search { display: flex; align-items: center; gap: 10px; width: min(100%, 430px); padding: 11px 14px; border: 1px solid #ded7c9; background: #fffefa; }
+.references-search i { color: #a17c42; }
+.references-search input { width: 100%; border: 0; outline: 0; background: transparent; color: #292820; font: inherit; font-size: 12px; }
+.references-list { border-top: 1px solid #ded7c9; }
+.reference-entry { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 18px; padding: 24px 8px; border-bottom: 1px solid #ded7c9; }
+.reference-index { color: #b18a4a; font-size: 14px; font-weight: 800; padding-top: 2px; }
+.reference-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 7px; }
+.reference-meta span { color: #9f3328; font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.reference-main h2 { margin: 0 0 6px; color: #292820; font-size: 17px; font-weight: 700; line-height: 1.5; }
+.reference-author, .reference-edition, .reference-note { margin: 4px 0 0; color: #777366; font-size: 12px; line-height: 1.7; }
+.reference-author { color: #514d43; font-weight: 600; }
+.reference-open { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; color: #9f3328; font-size: 11px; font-weight: 700; text-decoration: none; }
+.reference-open:hover { color: #76251f; text-decoration: underline; }
+.references-state { padding: 28px 0; color: #777366; font-size: 13px; }
+.references-error { color: #9f3328; }
+@media (max-width: 767.98px) {
+  .references-hero { padding: 48px 0 42px; }
+  .references-content { padding-top: 28px; padding-bottom: 55px; }
+  .references-toolbar { align-items: stretch; flex-direction: column; }
+  .references-search { width: 100%; }
+  .reference-entry { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 20px 0; }
+}
