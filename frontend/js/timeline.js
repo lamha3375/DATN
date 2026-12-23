@@ -676,10 +676,21 @@ function renderTimeline(events) {
 
     const title = $("timelineSelectedPeriod");
 
+    const knownYears = allTimelineEvents.map(getEventYear).filter(year => year !== null);
+    const minYear = knownYears.length ? Math.min(...knownYears) : null;
+    const maxYear = knownYears.length ? Math.max(...knownYears) : null;
+
     if (title) {
         title.textContent = selectedTimelineYear
             ? `Những sự kiện năm ${selectedTimelineYear}`
-            : "Toàn bộ giai đoạn 1771 – 1802";
+            : (minYear !== null ? `Toàn bộ tư liệu (${minYear} – ${maxYear})` : "Toàn bộ sự kiện trong tư liệu");
+    }
+
+    const rangeLabel = $("timelineDataRange");
+    if (rangeLabel) {
+        rangeLabel.textContent = minYear !== null
+            ? `Niên đại ghi nhận: ${minYear} – ${maxYear}`
+            : "Chưa đủ dữ liệu xác định niên đại";
     }
 
     const sorted = [...events].sort((a, b) => {
@@ -879,7 +890,7 @@ function openEventDetail(index) {
                 ? item.properties
                 : item || {});
         const title = source.title || source.name || source.source_name ||
-            source.source_id || item?.source_id || "Nguồn tư liệu";
+            "Nguồn tư liệu chưa có tên";
         const author = source.author || source.creator || "";
         const year = source.publication_year || source.year || "";
         const pages = source.note_page || source.pages || source.page_number || "";
