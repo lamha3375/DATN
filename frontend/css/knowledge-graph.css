@@ -1942,46 +1942,24 @@ html, body,
 }
 
 
-/* =========================================================
-   Map-first layout: the graph is the primary content.
-   Detailed entity information is handled by character/event pages.
-========================================================= */
-.graph-workspace {
-    display: block !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-}
-.graph-main-card {
-    width: 100%;
-    min-width: 0;
-}
-.graph-detail-panel,
-.graph-search,
-.kg-filter-menu,
-.graph-stats {
-    display: none !important;
-}
-.graph-card-tools {
-    display: none !important;
-}
-.graph-canvas-wrapper {
-    width: 100%;
-    min-height: 680px;
-}
-#knowledge-network {
-    width: 100%;
-    min-height: 680px;
-}
-.graph-canvas-legend {
-    z-index: 5;
-}
+/* Interactive atlas: keep search and filters visible. */
+.graph-workspace { display: block !important; position: relative; }
+.graph-main-card { width: 100%; min-width: 0; }
+.graph-card-tools { display: block !important; }
+.graph-search { display: flex !important; }
+.kg-filter-menu { display: block !important; }
+.graph-stats { display: flex !important; }
+.graph-canvas-wrapper, #knowledge-network { width: 100%; height: min(78vh, 900px); min-height: 680px; }
+.graph-detail-panel { display: none; position: absolute; z-index: 12; left: 16px; bottom: 56px; width: min(340px, calc(100% - 32px)); max-height: min(52vh, 480px); overflow: auto; border: 1px solid #d9cbb5; border-radius: 10px; background: rgba(255,254,250,.98); box-shadow: 0 12px 36px rgba(38,29,20,.18); }
+.graph-detail-panel .detail-panel-heading { position: sticky; top: 0; z-index: 1; padding: 12px 15px; background: #fffdf8; }
+.graph-detail-panel #detail-content { padding: 0 15px 15px; }
+.graph-detail-panel .detail-entity-name { font-size: 18px; line-height: 1.35; }
+.graph-detail-panel .property-value, .graph-detail-panel .relation-item { font-size: 12px; }
+.graph-node-controls { position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; }
+.graph-node-controls .kg-node-toggle { position: absolute; pointer-events: auto; }
+.graph-canvas-legend { z-index: 9; }
+.graph-zoom-controls { z-index: 10; }
 @media (max-width: 768px) {
-    .graph-canvas-wrapper,
-    #knowledge-network {
-        min-height: 560px;
-    }
-}
-
-.graph-discovery-section,
-.graph-disclaimer {
-    display: none !important;
+  .graph-canvas-wrapper, #knowledge-network { height: 72vh; min-height: 560px; }
+  .graph-detail-panel { left: 8px; bottom: 48px; width: min(310px, calc(100% - 16px)); max-height: 42vh; }
 }
