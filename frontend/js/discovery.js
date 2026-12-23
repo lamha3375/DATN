@@ -322,7 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
         '<div class="journal-page-meta">LỜI KỂ HƯ CẤU · DỮ KIỆN LỊCH SỬ GIỮ NGUYÊN THEO TƯ LIỆU</div><div class="journal-page-illustration '+(typeof img==="string"&&img?'has-image':'has-doodle')+'">'+illustration+'</div>'+
         '<div class="journal-entry-prose"><p class="journal-entry-opening">'+escapeHTML(p.intro)+'</p><p>'+escapeHTML(p.life)+'</p><p>'+escapeHTML(p.lens)+'</p><p class="journal-fact-label">ĐIỀU ĐÃ XẢY RA</p><p>'+escapeHTML(desc)+'</p><p class="journal-fact-label">KẾT QUẢ VÀ DẤU VẾT CÒN LẠI</p><p>'+escapeHTML(result)+'</p><p class="journal-entry-closing">'+escapeHTML(p.thought)+'</p></div>'+
         '<section class="journal-reflection"><div class="journal-reflection-heading"><span>PHẦN CỦA NGƯỜI ĐỌC</span><strong>Ta nghĩ gì nếu đang ở nơi ấy?</strong></div><p>Nhân vật đã ghi lại điều họ nhìn thấy. Giờ đến lượt bạn viết suy nghĩ, cảm xúc hoặc câu hỏi của mình.</p><textarea class="journal-reflection-input" id="journalReflectionInput" rows="4" maxlength="1800" placeholder="Nếu mình sống trong thời điểm ấy, mình sẽ cảm thấy, lựa chọn hay băn khoăn điều gì?">'+escapeHTML(saved)+'</textarea><div class="journal-reflection-footer"><span id="journalReflectionStatus">'+(saved?'Cảm nhận đã được lưu trên thiết bị này.':'Cảm nhận chỉ hiển thị trong nhật ký của bạn.')+'</span><button type="button" id="saveJournalReflection">Lưu cảm nhận</button></div></section>'+
-        '<div class="journal-history-note"><strong>ĐỐI CHIẾU LỊCH SỬ</strong><p>'+escapeHTML(significance)+'</p><small>Phần kể chuyện và cảm nhận là hư cấu; dữ kiện sự kiện lấy từ bản ghi hệ thống.</small></div>'+
+        '<button type="button" class="journal-evidence-toggle" id="journalEvidenceToggle">Soi chiếu sử liệu</button><div class="journal-history-note"><strong>ĐỐI CHIẾU LỊCH SỬ</strong><p>'+escapeHTML(significance)+'</p><small>Phần kể chuyện và cảm nhận là hư cấu; dữ kiện sự kiện lấy từ bản ghi hệ thống.</small></div>'+
         '<div class="journal-page-actions"><button type="button" id="previousChapter" '+(newIndex<=0?'disabled':'')+'>← Trang trước</button><button type="button" id="markJournalRead" '+(seen?'disabled':'')+'>'+(seen?'Đã ghi dấu':'Đánh dấu đã đọc')+'</button><button type="button" id="nextChapter" '+(newIndex>=state.events.length-1?'disabled':'')+'>Trang sau →</button></div><div class="journal-page-number">— '+(newIndex+1)+' —</div>';
 
       renderJournalList();$("journalProgress").textContent=String(state.progress.visited.length);$("journalPageCounter").textContent="TRANG "+(newIndex+1)+" / "+state.events.length;$("journalReadCounter").textContent=state.progress.visited.length+" dấu mốc đã đọc";
@@ -341,6 +341,7 @@ document.addEventListener("DOMContentLoaded", () => {
     page.querySelectorAll(".journal-graph-connections").forEach(item => item.remove());
     const marker = document.createElement("section");
     marker.className = "journal-graph-connections";
+    marker.hidden = true;
     marker.innerHTML = '<p class="discovery-loading">Đang lần theo nhân vật và tư liệu liên quan...</p>';
     page.appendChild(marker);
 
@@ -529,6 +530,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (button) selectJournalEvent(button.dataset.journalEvent, true);
   });
 
+  $("journalDetail").addEventListener("click", event => { if (event.target.closest("#journalEvidenceToggle")) { const panel = $("journalDetail").querySelector(".journal-graph-connections"); if (panel) { panel.hidden = !panel.hidden; event.target.closest("#journalEvidenceToggle").textContent = panel.hidden ? "Soi chiếu sử liệu" : "Ẩn phần đối chiếu"; } } });
   $("journalSearch").addEventListener("input", renderJournalList);
   $("journalYearLimit")?.addEventListener("change",()=>{const v=Math.max(1771,Math.min(1802,Number($("journalYearLimit").value)||1802));$("journalYearLimit").value=String(v);renderJournalList();});
   $("journalTypeFilter")?.addEventListener("change", renderJournalList);
