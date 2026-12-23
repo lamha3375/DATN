@@ -335,6 +335,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function appendJournalConnections(eventIdValue) {
     const page = $("journalDetail");
     if (!page || !window.ApiClient) return;
+    page.querySelectorAll(".journal-graph-connections").forEach(item => item.remove());
     const marker = document.createElement("section");
     marker.className = "journal-graph-connections";
     marker.innerHTML = '<p class="discovery-loading">Đang lần theo nhân vật và tư liệu liên quan...</p>';
@@ -342,6 +343,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const response = await window.ApiClient.get(`/api/events/${encodeURIComponent(eventIdValue)}`);
+      if (state.selectedEventId !== eventIdValue || !marker.isConnected) return;
       const detail = response?.data || response || {};
       const people = Array.isArray(detail.people) ? detail.people : [];
       const sources = Array.isArray(detail.sources) ? detail.sources : [];
