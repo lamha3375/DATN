@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
         time.className = "message-time";
         time.textContent = formatTime(message.createdAt);
 
-        content.append(name, bubble, time);
+        content.append(name, bubble);
 
         if (!isUser) {
 
@@ -258,6 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        content.appendChild(time);
         wrapper.append(avatar, content);
         chatMessages.appendChild(wrapper);
     }
