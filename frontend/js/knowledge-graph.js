@@ -845,19 +845,24 @@ document.addEventListener("DOMContentLoaded", () => {
         state.network.on("click", params => {
             if (!params.nodes.length) return;
             const nodeId = normalizeId(params.nodes[0]);
-            const node = state.nodeMap.get(nodeId);
+            if (!state.nodeMap.has(nodeId)) return;
+            focusNode(nodeId);
+            showDetails(nodeId);
+        });
+
+        // Nhấp đúp mới rời bản đồ để mở hồ sơ chuyên sâu.
+        state.network.on("doubleClick", params => {
+            if (!params.nodes.length) return;
+            const node = state.nodeMap.get(normalizeId(params.nodes[0]));
             if (!node) return;
             const type = getNodeType(node);
-            const businessId = node.business_id || node.properties?.id || node.properties?.person_id || node.properties?.event_id;
+            const businessId = node.business_id || node.properties?.id ||
+                node.properties?.person_id || node.properties?.event_id;
             if (type === "Person" && businessId) {
                 window.location.href = `characters.html?id=${encodeURIComponent(businessId)}`;
-                return;
-            }
-            if (type === "Event" && businessId) {
+            } else if (type === "Event" && businessId) {
                 window.location.href = `timeline.html?eventId=${encodeURIComponent(businessId)}`;
-                return;
             }
-            focusNode(nodeId);
         });
 
         // Mở rộng/thu gọn được thực hiện bằng nút +/- nổi trên từng nút.
@@ -1234,9 +1239,31 @@ document.addEventListener("DOMContentLoaded", () => {
             const params = new URLSearchParams(window.location.search);
             const requestedNodeType = params.get("nodeType") || "Person";
             const requestedName = params.get("personName") || params.get("character") ||
-                params.get("person") || params.get("name") || "Nguyễn Huệ";
+                params.get("person") || params.get("name") || "";
             const requestedNodeId = params.get("nodeId") || params.get("personId") ||
                 params.get("characterId");
+
+            // Mặc định là bản đồ tổng quan nhiều loại thực thể, không neo vào Nguyễn Huệ.
+            if (!requestedNodeId && !requestedName) {
+                const overview = await API.get("/api/graph/", { limit: 80 });
+                if (!Array.isArray(overview?.nodes) || !Array.isArray(overview?.edges)) {
+                    throw new Error("Dữ liệu tổng quan đồ thị không hợp lệ.");
+                }
+                if (!state.network) initializeNetwork();
+                state.nodeMap.clear(); state.edgeMap.clear();
+                state.nodes.clear(); state.edges.clear();
+                state.expandedIds.clear(); state.expansionHistory.clear();
+                state.selectedId = null; state.rootId = null;
+                mergeData({ nodes: overview.nodes, edges: overview.edges });
+                el.placeholder.hidden = true;
+                el.content.hidden = true;
+                state.network.unselectAll();
+                state.network.fit({ animation: { duration: 500, easingFunction: "easeInOutQuad" } });
+                updateCounters();
+                updateStatus(`Bản đồ tổng quan · ${overview.returned_nodes || overview.nodes.length} nút · chọn + để mở rộng`);
+                scheduleNodeControls();
+                return;
+            }
 
             let response;
             if (requestedNodeId) {
