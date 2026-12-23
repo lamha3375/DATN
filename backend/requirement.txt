@@ -12,5 +12,3 @@ numpy
 torch
 transformers
 sentence-transformers
-langchain-core
-langchain-google-genai
