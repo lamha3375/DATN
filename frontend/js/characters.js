@@ -1225,6 +1225,9 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
       await resolveRelatedEventNames(character);
       document.title = `${getCharacterName(character)} | Hồ sơ nhân vật`;
       elements.profileContent.innerHTML = renderCharacterProfile(character);
+      document.dispatchEvent(new CustomEvent("character:profile-loaded", {
+        detail: { id: characterId, name: getCharacterName(character) }
+      }));
       elements.profileContent.querySelectorAll(".profile-local-nav a").forEach(link => {
         link.addEventListener("click", event => {
           const id = link.getAttribute("href")?.slice(1);
