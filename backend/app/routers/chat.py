@@ -1,4 +1,3 @@
-
 import logging
 
 from fastapi import APIRouter, HTTPException
@@ -25,20 +24,7 @@ logger = logging.getLogger(__name__)
     )
 )
 def chat(request: ChatRequest):
-    """
-    Tiếp nhận câu hỏi và thực hiện RAG Pipeline.
-
-    Quy trình:
-    1. Validate câu hỏi.
-    2. Hybrid Retrieval.
-    3. Context Building.
-    4. Answer Generation.
-    5. Trả về ChatResponse.
-    """
-
-    # -------------------------------------------------
-    # 1. VALIDATE QUERY
-    # -------------------------------------------------
+    """Tiếp nhận câu hỏi và thực hiện Hybrid RAG/GraphRAG."""
 
     query = (request.query or "").strip()
 
@@ -49,10 +35,6 @@ def chat(request: ChatRequest):
         )
 
     try:
-        # -------------------------------------------------
-        # 2. EXECUTE RAG PIPELINE
-        # -------------------------------------------------
-
         result = rag_pipeline_service.run(
             query=query,
             vector_top_k=request.vector_top_k,
@@ -64,57 +46,40 @@ def chat(request: ChatRequest):
                 "RAG Pipeline trả về dữ liệu không hợp lệ."
             )
 
-        # -------------------------------------------------
-        # 3. EXTRACT ANSWER
-        # -------------------------------------------------
-
         answer = result.get("answer")
-
         if not isinstance(answer, dict):
             raise RuntimeError(
                 "Kết quả Answer Generation không hợp lệ."
             )
 
-        answer_text = answer.get("answer", "")
+        answer_text = answer.get("answer")
+        if not isinstance(answer_text, str) or not answer_text.strip():
+            raise RuntimeError(
+                "Answer Generation không trả về nội dung câu trả lời."
+            )
 
-        if not isinstance(answer_text, str):
-            answer_text = str(answer_text or "")
-
-        sources = answer.get("sources") or []
+        # ContextBuilderService tổng hợp nguồn ở cấp pipeline.
+        # AnswerGenerationService có thể không lặp lại trường sources;
+        # ưu tiên nguồn của answer nếu có, sau đó dùng nguồn pipeline.
+        sources = answer.get("sources") or result.get("sources") or []
 
         metadata = result.get("metadata") or {}
 
-        # -------------------------------------------------
-        # 4. BUILD RESPONSE
-        # -------------------------------------------------
-
         return ChatResponse(
             query=query,
-
-            answer=answer_text,
-
+            answer=answer_text.strip(),
             sources=sources,
-
             has_sufficient_context=bool(
                 answer.get(
                     "has_sufficient_context",
-                    False
+                    metadata.get("has_sufficient_context", False)
                 )
             ),
-
             is_history_related=bool(
-                answer.get(
-                    "is_history_related",
-                    True
-                )
+                answer.get("is_history_related", True)
             ),
-
             metadata=metadata
         )
-
-    # -----------------------------------------------------
-    # 5. ERROR HANDLING
-    # -----------------------------------------------------
 
     except ValueError as exc:
         raise HTTPException(
@@ -126,14 +91,11 @@ def chat(request: ChatRequest):
         raise
 
     except Exception:
-        logger.exception(
-            "Lỗi khi xử lý yêu cầu Chat"
-        )
-
+        logger.exception("Lỗi khi xử lý yêu cầu Chat")
         raise HTTPException(
             status_code=502,
             detail=(
                 "Không thể xử lý câu hỏi hiện tại. "
                 "Vui lòng thử lại."
             )
-        )
+        ) from None
