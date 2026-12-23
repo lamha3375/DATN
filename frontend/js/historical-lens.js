@@ -32,7 +32,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $("currentYear").textContent=event;
     $("futureYear").textContent=Math.min(maxYear,event+1);
     $("lensSwatch").style.background=colors[state.lens].ink;
-    $("lensSwatchLive").style.background=colors[state.lens].ink;
     $("lensName").textContent=colors[state.lens].label;
     render();
   }
@@ -47,7 +46,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $("pastEvents").innerHTML=selected.filter(e=>eventYear(e)<state.eventYear).sort((a,b)=>eventYear(b)-eventYear(a)).slice(0,5).map(e=>card(e,"past",lens)).join("")||'<p class="lens-empty">Chưa có dấu mốc trước thời điểm này.</p>';
     $("currentEvents").innerHTML=current.map(e=>card(e,"current",lens)).join("")||'<p class="lens-empty">Không có sự kiện được ghi nhận đúng năm này. Thử dịch chuyển trục thời gian.</p>';
     $("futureEvents").innerHTML=future.sort((a,b)=>eventYear(a)-eventYear(b)).slice(0,5).map(e=>card(e,"future",lens)).join("")||'<p class="lens-empty">Không còn sự kiện phía trước trong phạm vi dữ liệu.</p>';
-    $("lensPerspectiveNote").textContent="Lăng kính "+lens.label+" chỉ đổi cách nhấn màu và nhóm trình bày. Nội dung sự kiện và dữ kiện nguồn không bị viết lại theo phe phái.";
   }
   function card(e,status,lens){
     const name=eventName(e),year=eventYear(e),p=people(e);
