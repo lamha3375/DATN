@@ -150,7 +150,8 @@
             source_url: selected.source_url,
             title: selected.title,
             author: selected.author,
-            license: selected.license
+            license: selected.license,
+            license_url: selected.license_url
           })
         }
       );
