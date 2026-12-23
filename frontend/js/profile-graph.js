@@ -170,6 +170,7 @@
 
     expansionHistory.set(nodeId, { nodeIds, edgeIds });
     expandedIds.add(nodeId);
+    network.once("stabilizationIterationsDone", renderProfileNodeControls);
     network.stabilize(80);
     setStatus(`Đang hiển thị ${nodeDataSet.getIds().length} nút; có thể tiếp tục mở rộng từng nhánh.`);
   }
@@ -326,7 +327,6 @@
         network.fit({ animation: { duration: 350, easingFunction: "easeInOutQuad" } });
         renderProfileNodeControls();
       });
-      network.on("afterDrawing", renderProfileNodeControls);
       network.on("zoom", renderProfileNodeControls);
       network.on("dragEnd", renderProfileNodeControls);
 
