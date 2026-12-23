@@ -319,6 +319,10 @@ class GraphService:
                 labels=labels
             ).single()["total"]
 
+            # Sample the overview across entity labels so the map is not
+            # accidentally filled with only the first imported label.
+            per_type_limit = max(1, (limit + len(labels) - 1) // len(labels))
+
             node_query = """
             MATCH (n)
             WHERE any(label IN labels(n)
@@ -332,6 +336,10 @@ class GraphService:
                           CONTAINS toLower($keyword)
                   )
               )
+            WITH n, head([label IN labels(n) WHERE label IN $labels]) AS primary_label
+            ORDER BY primary_label, elementId(n)
+            WITH primary_label, collect(n)[0..$per_type_limit] AS bucket
+            UNWIND bucket AS n
             RETURN n
             ORDER BY elementId(n)
             LIMIT $limit
@@ -343,6 +351,7 @@ class GraphService:
                     node_query,
                     labels=labels,
                     keyword=keyword,
+                    per_type_limit=per_type_limit,
                     limit=limit
                 )
             ]
