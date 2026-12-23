@@ -1,7 +1,7 @@
 
 import json
 import re
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 
 class ContextBuilderService:
@@ -9,10 +9,14 @@ class ContextBuilderService:
     Xây dựng ngữ cảnh từ kết quả Hybrid Retrieval.
 
     Bao gồm:
-    - Vector Context
-    - Graph Context
-    - Combined Context
-    - Danh sách Source đã được ánh xạ từ DocumentFile
+    - Vector Context từ ChromaDB.
+    - Graph Context từ Neo4j.
+    - Combined Context cho LLM.
+    - Tổng hợp Source duy nhất từ metadata của các PDF chunks.
+
+    Schema Source mới:
+    source_id, title, author, publication_year,
+    source_type, edition_type, link, relevance_note, note_page.
     """
 
     MAX_VECTOR_RESULTS = 10
@@ -28,7 +32,6 @@ class ContextBuilderService:
 
     @staticmethod
     def _normalize_text(text: Any) -> str:
-
         if text is None:
             return ""
 
@@ -39,7 +42,6 @@ class ContextBuilderService:
 
     @staticmethod
     def _safe_string(value: Any) -> str:
-
         if value is None:
             return ""
 
@@ -52,31 +54,72 @@ class ContextBuilderService:
 
         return str(value)
 
+    @staticmethod
+    def _normalize_id_list(value: Any) -> List[str]:
+        """
+        Chuẩn hóa source_id/source_ids về danh sách ID.
+
+        Hỗ trợ:
+        - SRC_001
+        - ["SRC_001", "SRC_002"]
+        - "SRC_001;SRC_002"
+        """
+
+        if value is None:
+            return []
+
+        if isinstance(value, (list, tuple, set)):
+            values = value
+
+        elif isinstance(value, str):
+            values = re.split(r"[;,]", value)
+
+        else:
+            values = [value]
+
+        results = []
+        seen = set()
+
+        for item in values:
+            if item is None:
+                continue
+
+            source_id = str(item).strip()
+
+            if not source_id or source_id in seen:
+                continue
+
+            seen.add(source_id)
+            results.append(source_id)
+
+        return results
+
     # =====================================================
     # 2. SOURCE HELPERS
     # =====================================================
 
     @staticmethod
     def _get_source_id(source: Dict[str, Any]) -> str:
-
         source_id = (
-            source.get("id")
-            or source.get("source_id")
+            source.get("source_id")
+            or source.get("id")
         )
 
         return str(source_id).strip() if source_id else ""
 
     @staticmethod
     def _get_source_name(source: Dict[str, Any]) -> str:
+        """
+        Ưu tiên title theo schema Sources_Catalog mới.
+        """
 
         for field in (
-            "name",
             "title",
-            "file",
-            "filename",
+            "name",
             "document_name",
+            "filename",
+            "file",
         ):
-
             value = source.get(field)
 
             if value:
@@ -84,22 +127,60 @@ class ContextBuilderService:
 
         return "Không rõ tên nguồn"
 
+    @staticmethod
+    def _merge_unique_values(
+        current: List[Any],
+        new_values: List[Any]
+    ) -> List[Any]:
+
+        for value in new_values:
+            if value is None or value == "":
+                continue
+
+            if value not in current:
+                current.append(value)
+
+        return current
+
     def _collect_unique_sources(
         self,
         vector_context: List[Dict[str, Any]]
     ) -> List[Dict[str, Any]]:
         """
-        Tổng hợp Source từ các vector chunk.
+        Tổng hợp Source từ các vector chunks.
 
-        Một PDF có thể liên kết nhiều Source.
-        Một Source xuất hiện ở nhiều chunk chỉ được trả một lần.
+        - Một Source xuất hiện ở nhiều chunk chỉ trả một lần.
+        - Một PDF có thể liên kết nhiều Source.
+        - Hỗ trợ cả source_id, source_ids và sources.
+        - Giữ lại document_names và pages của từng Source.
         """
 
         unique_sources = {}
 
         for item in vector_context:
 
-            for source in item.get("sources") or []:
+            item_sources = item.get("sources") or []
+
+            if not isinstance(item_sources, list):
+                item_sources = []
+
+            # Lấy danh sách source ID từ metadata.
+            source_ids = self._normalize_id_list(
+                item.get("source_ids")
+            )
+
+            source_ids.extend(
+                source_id
+                for source_id in self._normalize_id_list(
+                    item.get("source_id")
+                )
+                if source_id not in source_ids
+            )
+
+            # Lấy thông tin Source đã được ánh xạ.
+            normalized_sources = []
+
+            for source in item_sources:
 
                 if not isinstance(source, dict):
                     continue
@@ -109,37 +190,57 @@ class ContextBuilderService:
                 if not source_id:
                     continue
 
+                normalized_sources.append(source)
+
+                if source_id not in source_ids:
+                    source_ids.append(source_id)
+
+            document_name = item.get("document_name")
+            page_number = item.get("page_number")
+
+            for source_id in source_ids:
+
                 if source_id not in unique_sources:
 
+                    source_info = next(
+                        (
+                            source
+                            for source in normalized_sources
+                            if self._get_source_id(source) == source_id
+                        ),
+                        {}
+                    )
+
                     unique_sources[source_id] = {
-                        **source,
-                        "id": source_id,
-                        "name": self._get_source_name(source),
+                        **source_info,
+                        "source_id": source_id,
+                        "title": self._get_source_name(source_info)
+                        if source_info
+                        else "Chưa đối chiếu được nguồn",
                         "document_names": [],
                         "pages": [],
                     }
 
                 current = unique_sources[source_id]
 
-                document_name = item.get("document_name")
-                page_number = item.get("page_number")
+                if document_name:
+                    self._merge_unique_values(
+                        current["document_names"],
+                        [document_name]
+                    )
 
-                if (
-                    document_name
-                    and document_name not in current["document_names"]
-                ):
-                    current["document_names"].append(document_name)
-
-                if (
-                    page_number is not None
-                    and page_number not in current["pages"]
-                ):
-                    current["pages"].append(page_number)
+                if page_number is not None:
+                    self._merge_unique_values(
+                        current["pages"],
+                        [page_number]
+                    )
 
         results = list(unique_sources.values())
 
         for source in results:
-            source["pages"].sort()
+            source["pages"].sort(
+                key=lambda value: str(value)
+            )
 
         return results
 
@@ -158,7 +259,9 @@ class ContextBuilderService:
         sorted_results = sorted(
             vector_results,
             key=lambda item: float(
-                item.get("distance", float("inf"))
+                item.get("distance")
+                if item.get("distance") is not None
+                else float("inf")
             ),
         )
 
@@ -167,7 +270,9 @@ class ContextBuilderService:
 
         for item in sorted_results:
 
-            content = str(item.get("content") or "").strip()
+            content = str(
+                item.get("content") or ""
+            ).strip()
 
             if not content:
                 continue
@@ -181,18 +286,32 @@ class ContextBuilderService:
 
             sources = item.get("sources") or []
 
-            # Chuẩn hóa source để tránh dữ liệu không phải dict.
+            if not isinstance(sources, list):
+                sources = []
+
             sources = [
                 source
                 for source in sources
                 if isinstance(source, dict)
             ]
 
+            source_ids = self._normalize_id_list(
+                item.get("source_ids")
+            )
+
+            source_id = item.get("source_id")
+
+            if source_id:
+                for value in self._normalize_id_list(source_id):
+                    if value not in source_ids:
+                        source_ids.append(value)
+
             results.append({
                 "chunk_id": item.get("chunk_id"),
                 "document_id": item.get("document_id"),
                 "document_name": item.get("document_name"),
-                "source_id": item.get("source_id"),
+                "source_id": source_id,
+                "source_ids": source_ids,
                 "sources": sources,
                 "content_hash": item.get("content_hash"),
                 "token_count": item.get("token_count"),
@@ -222,7 +341,9 @@ class ContextBuilderService:
 
         sorted_results = sorted(
             graph_results,
-            key=lambda item: float(item.get("score", 0)),
+            key=lambda item: float(
+                item.get("score") or 0
+            ),
             reverse=True,
         )
 
@@ -236,15 +357,40 @@ class ContextBuilderService:
             properties = item.get("properties") or {}
             labels = item.get("labels") or []
 
+            if not isinstance(properties, dict):
+                properties = {}
+
+            if not isinstance(labels, list):
+                labels = [str(labels)]
+
             if node_id is not None:
                 node_key = str(node_id)
+
             else:
+                business_id = (
+                    properties.get("id")
+                    or properties.get("event_id")
+                    or properties.get("source_id")
+                    or properties.get("battle_id")
+                    or properties.get("campaign_id")
+                    or properties.get("location_id")
+                    or properties.get("faction_id")
+                    or properties.get("policy_id")
+                    or properties.get("document_id")
+                    or properties.get("unit_id")
+                    or properties.get("tactic_id")
+                )
+
                 node_key = (
-                    str(labels)
-                    + self._normalize_text(
-                        properties.get("name")
-                        or properties.get("ten")
-                        or properties.get("title")
+                    f"{labels}:{business_id}"
+                    if business_id
+                    else (
+                        str(labels)
+                        + self._normalize_text(
+                            properties.get("name")
+                            or properties.get("event_name")
+                            or properties.get("title")
+                        )
                     )
                 )
 
@@ -257,7 +403,20 @@ class ContextBuilderService:
 
             for relationship in item.get("relationships") or []:
 
+                if not isinstance(relationship, dict):
+                    continue
+
                 target = relationship.get("target") or {}
+
+                if not isinstance(target, dict):
+                    target = {}
+
+                target_properties = (
+                    target.get("properties") or {}
+                )
+
+                if not isinstance(target_properties, dict):
+                    target_properties = {}
 
                 relationships.append({
                     "type": relationship.get("type"),
@@ -265,8 +424,13 @@ class ContextBuilderService:
                     "target": {
                         "id": target.get("id"),
                         "labels": target.get("labels") or [],
-                        "name": target.get("name"),
-                        "properties": target.get("properties") or {},
+                        "name": (
+                            target.get("name")
+                            or target_properties.get("name")
+                            or target_properties.get("event_name")
+                            or target_properties.get("title")
+                        ),
+                        "properties": target_properties,
                     },
                 })
 
@@ -295,22 +459,45 @@ class ContextBuilderService:
 
         sections = []
 
-        for index, item in enumerate(vector_context, start=1):
+        for index, item in enumerate(
+            vector_context,
+            start=1
+        ):
 
-            document_name = item.get("document_name") or "Không rõ"
+            document_name = (
+                item.get("document_name") or "Không rõ"
+            )
+
             page_number = item.get("page_number")
             chunk_index = item.get("chunk_index")
 
             source_lines = []
 
+            known_source_ids = set()
+
             for source in item.get("sources") or []:
 
                 source_id = self._get_source_id(source)
+
                 source_name = self._get_source_name(source)
 
                 if source_id:
+                    known_source_ids.add(source_id)
+
                     source_lines.append(
                         f"- {source_id}: {source_name}"
+                    )
+
+            # Bổ sung ID nguồn chưa có thông tin chi tiết.
+            source_ids = self._normalize_id_list(
+                item.get("source_ids")
+            )
+
+            for source_id in source_ids:
+
+                if source_id not in known_source_ids:
+                    source_lines.append(
+                        f"- {source_id}: Chưa đối chiếu được thông tin nguồn"
                     )
 
             source_text = (
@@ -342,7 +529,10 @@ class ContextBuilderService:
 
         sections = []
 
-        for index, node in enumerate(graph_context, start=1):
+        for index, node in enumerate(
+            graph_context,
+            start=1
+        ):
 
             properties = node.get("properties") or {}
 
@@ -356,12 +546,16 @@ class ContextBuilderService:
             if node.get("matched_terms"):
                 lines.append(
                     "Matched terms: "
-                    + ", ".join(node["matched_terms"])
+                    + ", ".join(
+                        str(term)
+                        for term in node["matched_terms"]
+                    )
                 )
 
             lines.append("Thuộc tính:")
 
             for key, value in properties.items():
+
                 lines.append(
                     f"- {key}: {self._safe_string(value)}"
                 )
@@ -377,7 +571,9 @@ class ContextBuilderService:
                     target = relationship.get("target") or {}
 
                     direction = relationship.get("direction")
+
                     relation_type = relationship.get("type")
+
                     target_name = (
                         target.get("name")
                         or target.get("id")
@@ -385,21 +581,34 @@ class ContextBuilderService:
                     )
 
                     if direction == "outgoing":
+
                         relation_text = (
                             f"Node hiện tại --{relation_type}--> "
                             f"{target_name}"
                         )
-                    else:
+
+                    elif direction == "incoming":
+
                         relation_text = (
                             f"{target_name} --{relation_type}--> "
                             "Node hiện tại"
                         )
 
+                    else:
+
+                        relation_text = (
+                            f"Node hiện tại --{relation_type}-- "
+                            f"{target_name}"
+                        )
+
                     lines.append(f"- {relation_text}")
 
-                    target_properties = target.get("properties") or {}
+                    target_properties = (
+                        target.get("properties") or {}
+                    )
 
                     for key, value in target_properties.items():
+
                         lines.append(
                             f"  {key}: {self._safe_string(value)}"
                         )
@@ -455,12 +664,15 @@ class ContextBuilderService:
 
         retrieval = retrieval_result.get("retrieval") or {}
 
+        vector_data = retrieval.get("vector") or {}
+        graph_data = retrieval.get("graph") or {}
+
         vector_results = (
-            retrieval.get("vector", {}).get("results") or []
+            vector_data.get("results") or []
         )
 
         graph_results = (
-            retrieval.get("graph", {}).get("results") or []
+            graph_data.get("results") or []
         )
 
         # 1. Vector Context
@@ -478,7 +690,7 @@ class ContextBuilderService:
             vector_context
         )
 
-        # 4. Format
+        # 4. Format Vector và Graph
         formatted_vector = self.format_vector_context(
             vector_context
         )
@@ -492,6 +704,13 @@ class ContextBuilderService:
             formatted_vector,
             formatted_graph,
         )
+
+        # 6. Metadata
+        document_ids = {
+            item.get("document_id")
+            for item in vector_context
+            if item.get("document_id")
+        }
 
         return {
             "query": query,
@@ -509,11 +728,7 @@ class ContextBuilderService:
                 "vector_count": len(vector_context),
                 "graph_count": len(graph_context),
                 "source_count": len(sources),
-                "unique_document_count": len({
-                    item.get("document_id")
-                    for item in vector_context
-                    if item.get("document_id")
-                }),
+                "unique_document_count": len(document_ids),
                 "combined_context_length": len(combined_context),
             },
         }

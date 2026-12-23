@@ -44,7 +44,7 @@ def get_events(
         return service.get_all_events(
             skip=skip,
             limit=limit,
-            keyword=keyword
+            keyword=keyword.strip() if keyword else None
         )
 
     except Exception:
@@ -72,6 +72,14 @@ def get_event_detail(
     request: Request
 ):
 
+    event_id = event_id.strip()
+
+    if not event_id or len(event_id) > 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Mã sự kiện không hợp lệ."
+        )
+
     driver = request.app.state.neo4j_driver
 
     try:
@@ -81,7 +89,6 @@ def get_event_detail(
         event = service.get_event_by_id(event_id)
 
         if event is None:
-
             raise HTTPException(
                 status_code=404,
                 detail="Không tìm thấy sự kiện."

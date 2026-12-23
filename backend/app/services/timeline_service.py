@@ -1,22 +1,35 @@
+
 from typing import Any, Dict, List, Optional
 
 from app.core.config import settings
 
 
 class TimelineService:
-    """Truy xuất sự kiện theo thời gian và các thực thể liên quan trong Knowledge Graph."""
+    """Truy xuất sự kiện theo thời gian và thực thể liên quan trong Knowledge Graph."""
 
     def __init__(self, driver):
         self.driver = driver
 
+    # =====================================================
+    # EXTRACT YEAR
+    # =====================================================
+
     @staticmethod
     def extract_year(start_date: Any) -> Optional[int]:
+
         if start_date is None:
             return None
+
         date_text = str(start_date).strip()
+
         if len(date_text) >= 4 and date_text[:4].isdigit():
             return int(date_text[:4])
+
         return None
+
+    # =====================================================
+    # GET TIMELINE
+    # =====================================================
 
     def get_timeline(
         self,
@@ -25,63 +38,158 @@ class TimelineService:
         keyword: Optional[str] = None,
         limit: int = 500
     ) -> Dict[str, Any]:
-        if start_year is not None and end_year is not None and start_year > end_year:
-            raise ValueError("Năm bắt đầu không được lớn hơn năm kết thúc.")
+
+        if (
+            start_year is not None
+            and end_year is not None
+            and start_year > end_year
+        ):
+            raise ValueError(
+                "Năm bắt đầu không được lớn hơn năm kết thúc."
+            )
+
         if limit < 1:
             raise ValueError("Limit phải lớn hơn 0.")
+
+        limit = min(int(limit), 2000)
 
         keyword = keyword.strip() if keyword else None
 
         query = """
         MATCH (e:Event)
+
         WITH e,
              properties(e) AS props,
-             coalesce(e.startDate, e.start_date, e.year) AS raw_start,
-             toInteger(substring(toString(coalesce(e.startDate, e.start_date, e.year)), 0, 4)) AS event_year
+             e.start_date AS raw_start,
+             toInteger(
+                 substring(toString(e.start_date), 0, 4)
+             ) AS event_year
+
         WHERE event_year IS NOT NULL
-          AND ($start_year IS NULL OR event_year >= $start_year)
-          AND ($end_year IS NULL OR event_year <= $end_year)
+
           AND (
-              $keyword IS NULL
-              OR any(value IN [
-                  e.name, e.period, e.eventType, e.description,
-                  e.result, e.significance, e.tags
-              ] WHERE value IS NOT NULL
-                AND toLower(toString(value)) CONTAINS toLower($keyword))
+              $start_year IS NULL
+              OR event_year >= $start_year
           )
 
-        OPTIONAL MATCH (e)-[rp]-(p)
-        WHERE any(label IN labels(p) WHERE label IN ['Person', 'NhanVat'])
-        WITH e, props, raw_start, event_year,
-             collect(DISTINCT CASE WHEN p IS NULL THEN null ELSE {
-                 id: elementId(p),
-                 business_id: coalesce(p.person_id, p.id),
-                 name: coalesce(p.name, p.fullName, p.full_name),
-                 role: p.role,
-                 relation: type(rp)
-             } END) AS related_people
+          AND (
+              $end_year IS NULL
+              OR event_year <= $end_year
+          )
 
-        OPTIONAL MATCH (e)-[rl]-(l)
-        WHERE any(label IN labels(l) WHERE label IN ['Location', 'DiaDiem'])
-        WITH e, props, raw_start, event_year, related_people,
-             collect(DISTINCT CASE WHEN l IS NULL THEN null ELSE {
-                 id: elementId(l),
-                 business_id: coalesce(l.location_id, l.id),
-                 name: coalesce(l.name, l.historicalName, l.modernName),
-                 relation: type(rl)
-             } END) AS related_locations
+          AND (
+              $keyword IS NULL
 
-        RETURN props AS event,
-               event_year AS year,
-               toString(raw_start) AS start_date,
-               elementId(e) AS graph_node_id,
-               [person IN related_people WHERE person IS NOT NULL AND person.name IS NOT NULL] AS people,
-               [place IN related_locations WHERE place IS NOT NULL AND place.name IS NOT NULL] AS locations
-        ORDER BY event_year ASC, start_date ASC
+              OR toLower(coalesce(e.event_id, ''))
+                    CONTAINS toLower($keyword)
+
+              OR toLower(coalesce(e.event_name, ''))
+                    CONTAINS toLower($keyword)
+
+              OR toLower(coalesce(e.event_type, ''))
+                    CONTAINS toLower($keyword)
+
+              OR toLower(coalesce(e.sub_event_type, ''))
+                    CONTAINS toLower($keyword)
+
+              OR toLower(coalesce(e.period_group, ''))
+                    CONTAINS toLower($keyword)
+
+              OR toLower(coalesce(e.description, ''))
+                    CONTAINS toLower($keyword)
+
+              OR toLower(coalesce(e.result, ''))
+                    CONTAINS toLower($keyword)
+
+              OR toLower(coalesce(e.significance, ''))
+                    CONTAINS toLower($keyword)
+
+              OR toLower(coalesce(e.location, ''))
+                    CONTAINS toLower($keyword)
+
+              OR toLower(coalesce(e.now_location, ''))
+                    CONTAINS toLower($keyword)
+
+              OR toLower(coalesce(e.rag_text, ''))
+                    CONTAINS toLower($keyword)
+          )
+
+        // Lấy nhân vật liên quan
+        CALL {
+            WITH e
+
+            OPTIONAL MATCH (e)-[rp]-(p:Person)
+
+            RETURN collect(
+                DISTINCT CASE
+                    WHEN p IS NULL THEN null
+                    ELSE {
+                        id: elementId(p),
+                        business_id: p.id,
+                        name: coalesce(
+                            p.name,
+                            p.full_name,
+                            p.fullName
+                        ),
+                        role: p.role,
+                        relation: type(rp)
+                    }
+                END
+            ) AS related_people
+        }
+
+        // Lấy địa điểm liên quan
+        CALL {
+            WITH e
+
+            OPTIONAL MATCH (e)-[rl]-(l:Location)
+
+            RETURN collect(
+                DISTINCT CASE
+                    WHEN l IS NULL THEN null
+                    ELSE {
+                        id: elementId(l),
+                        business_id: l.location_id,
+                        name: coalesce(
+                            l.name,
+                            l.historical_name,
+                            l.modern_name
+                        ),
+                        relation: type(rl)
+                    }
+                END
+            ) AS related_locations
+        }
+
+        RETURN
+            props AS event,
+            event_year AS year,
+            toString(raw_start) AS start_date,
+            elementId(e) AS graph_node_id,
+
+            [
+                person IN related_people
+                WHERE person IS NOT NULL
+                  AND person.name IS NOT NULL
+            ] AS people,
+
+            [
+                place IN related_locations
+                WHERE place IS NOT NULL
+                  AND place.name IS NOT NULL
+            ] AS locations
+
+        ORDER BY
+            year ASC,
+            start_date ASC
+
         LIMIT $limit
         """
 
-        with self.driver.session(database=settings.NEO4J_DATABASE) as session:
+        with self.driver.session(
+            database=settings.NEO4J_DATABASE
+        ) as session:
+
             result = session.run(
                 query,
                 start_year=start_year,
@@ -89,22 +197,42 @@ class TimelineService:
                 keyword=keyword,
                 limit=limit
             )
+
             events = []
+
             for record in result:
+
                 event = dict(record["event"] or {})
+
                 event["year"] = record["year"]
-                event["startDate"] = event.get("startDate") or record["start_date"]
+                event["start_date"] = record["start_date"]
                 event["graph_node_id"] = record["graph_node_id"]
+
                 event["people"] = record["people"] or []
                 event["locations"] = record["locations"] or []
+
                 events.append(event)
 
+        # =================================================
+        # GROUP EVENTS BY YEAR
+        # =================================================
+
         timeline: Dict[int, List[Dict[str, Any]]] = {}
+
         for event in events:
-            timeline.setdefault(event["year"], []).append(event)
+
+            year = event.get("year")
+
+            if year is None:
+                continue
+
+            timeline.setdefault(year, []).append(event)
 
         timeline_data = [
-            {"year": year, "events": timeline[year]}
+            {
+                "year": year,
+                "events": timeline[year]
+            }
             for year in sorted(timeline.keys())
         ]
 

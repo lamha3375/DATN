@@ -1,5 +1,6 @@
+
 import json
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from google import genai
 from google.genai import types
@@ -14,6 +15,10 @@ from app.schemas.answer import (
 
 
 class AnswerGenerationService:
+    """
+    Sinh câu trả lời lịch sử bằng Gemini dựa trên ngữ cảnh
+    được truy xuất từ ChromaDB và Neo4j.
+    """
 
     def __init__(self):
         self.client = genai.Client(
@@ -24,71 +29,308 @@ class AnswerGenerationService:
         )
         self.model = settings.GEMINI_MODEL
 
+    # =====================================================
+    # SOURCE HANDLING
+    # =====================================================
+
+    @staticmethod
+    def _normalize_source_ids(value: Any) -> List[str]:
+        """Chuẩn hóa source_id hoặc source_ids thành danh sách."""
+
+        if value is None:
+            return []
+
+        if isinstance(value, (list, tuple, set)):
+            values = value
+        else:
+            values = str(value).split(";")
+
+        result = []
+
+        for item in values:
+            item = str(item).strip()
+
+            if item and item not in result:
+                result.append(item)
+
+        return result
+
     def _build_sources(
         self,
         vector_context: List[Dict[str, Any]]
     ) -> List[AnswerSource]:
-        sources = []
+        """
+        Tổng hợp nguồn từ vector context.
+
+        Hỗ trợ:
+        - document_id
+        - document_name
+        - page_number
+        - source_id
+        - source_ids
+        - sources
+        """
+
+        result = []
         seen = set()
 
-        for item in vector_context:
-            document_name = item.get("document_name")
-            if not document_name:
-                continue
+        def add_source(
+            document_name: Optional[str],
+            page_number: Any,
+            chunk_id: Any,
+            source_id: Optional[str]
+        ):
+            document_name = (
+                str(document_name).strip()
+                if document_name else ""
+            )
 
-            document_id = item.get("document_id")
-            page_number = item.get("page_number")
-            source_key = (document_id or document_name, page_number)
+            source_id = (
+                str(source_id).strip()
+                if source_id else None
+            )
 
-            if source_key in seen:
-                continue
+            if not document_name and not source_id:
+                return
 
-            seen.add(source_key)
-            sources.append(
+            key = (
+                source_id,
+                document_name,
+                str(page_number),
+                str(chunk_id)
+            )
+
+            if key in seen:
+                return
+
+            seen.add(key)
+
+            result.append(
                 AnswerSource(
-                    document_name=document_name,
+                    document_name=(
+                        document_name or source_id
+                    ),
                     page_number=page_number,
-                    chunk_id=item.get("chunk_id"),
-                    source_id=item.get("source_id")
+                    chunk_id=chunk_id,
+                    source_id=source_id
                 )
             )
 
-        return sources
+        for item in vector_context:
+            if not isinstance(item, dict):
+                continue
+
+            document_name = (
+                item.get("document_name")
+                or item.get("filename")
+                or item.get("title")
+            )
+
+            document_id = item.get("document_id")
+            page_number = item.get("page_number")
+            chunk_id = (
+                item.get("chunk_id")
+                or item.get("chunk_index")
+            )
+
+            source_ids = self._normalize_source_ids(
+                item.get("source_ids")
+            )
+
+            source_id = item.get("source_id")
+
+            if source_id:
+                source_ids.extend(
+                    self._normalize_source_ids(source_id)
+                )
+
+            # Nguồn đã được ánh xạ từ RetrievalService.
+            mapped_sources = item.get("sources", [])
+
+            if isinstance(mapped_sources, dict):
+                mapped_sources = [mapped_sources]
+
+            if isinstance(mapped_sources, list) and mapped_sources:
+                for source in mapped_sources:
+                    if not isinstance(source, dict):
+                        continue
+
+                    mapped_id = (
+                        source.get("source_id")
+                        or source.get("id")
+                    )
+
+                    mapped_name = (
+                        source.get("title")
+                        or source.get("name")
+                        or source.get("document_name")
+                        or document_name
+                    )
+
+                    mapped_ids = self._normalize_source_ids(
+                        mapped_id
+                    )
+
+                    if mapped_ids:
+                        for sid in mapped_ids:
+                            add_source(
+                                mapped_name,
+                                source.get(
+                                    "page_number",
+                                    page_number
+                                ),
+                                chunk_id,
+                                sid
+                            )
+                    else:
+                        add_source(
+                            mapped_name,
+                            source.get(
+                                "page_number",
+                                page_number
+                            ),
+                            chunk_id,
+                            None
+                        )
+
+            elif source_ids:
+                for sid in source_ids:
+                    add_source(
+                        document_name,
+                        page_number,
+                        chunk_id,
+                        sid
+                    )
+
+            else:
+                add_source(
+                    document_name,
+                    page_number,
+                    chunk_id,
+                    None
+                )
+
+        return result
+
+    # =====================================================
+    # GEMINI RESPONSE PARSING
+    # =====================================================
+
+    @staticmethod
+    def _parse_generated_answer(response: Any) -> GeneratedAnswer:
+        """
+        Chuyển kết quả Gemini thành GeneratedAnswer.
+
+        Ưu tiên response.parsed nếu SDK đã parse theo schema.
+        Nếu không có thì parse JSON từ response.text.
+        """
+
+        parsed = getattr(response, "parsed", None)
+
+        if isinstance(parsed, GeneratedAnswer):
+            return parsed
+
+        if parsed is not None:
+            if hasattr(parsed, "model_dump"):
+                parsed = parsed.model_dump()
+
+            if isinstance(parsed, dict):
+                return GeneratedAnswer.model_validate(parsed)
+
+        response_text = getattr(response, "text", None)
+
+        if not response_text:
+            raise RuntimeError(
+                "Gemini không trả về nội dung."
+            )
+
+        try:
+            data = json.loads(response_text)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(
+                "Không thể phân tích JSON trả về từ Gemini."
+            ) from exc
+
+        return GeneratedAnswer.model_validate(data)
+
+    # =====================================================
+    # ANSWER GENERATION
+    # =====================================================
 
     def generate(
         self,
         query: str,
         context: Dict[str, Any]
     ) -> AnswerResponse:
-        query = query.strip() if query else ""
-        if not query:
-            raise ValueError("Câu hỏi không được để trống.")
-        if not isinstance(context, dict):
-            raise ValueError("Context phải có kiểu dữ liệu dict.")
 
-        combined_context = context.get("combined_context", "")
-        vector_context = context.get("vector_context", [])
+        # -------------------------------------------------
+        # 1. VALIDATE INPUT
+        # -------------------------------------------------
+
+        query = str(query or "").strip()
+
+        if not query:
+            raise ValueError(
+                "Câu hỏi không được để trống."
+            )
+
+        if not isinstance(context, dict):
+            raise ValueError(
+                "Context phải có kiểu dữ liệu dict."
+            )
+
+        combined_context = context.get(
+            "combined_context", ""
+        )
+
+        if not isinstance(combined_context, str):
+            combined_context = str(
+                combined_context or ""
+            )
+
+        vector_context = context.get(
+            "vector_context", []
+        )
+
         if not isinstance(vector_context, list):
             vector_context = []
 
-        sources = self._build_sources(vector_context)
+        # -------------------------------------------------
+        # 2. BUILD SOURCES
+        # -------------------------------------------------
+
+        sources = self._build_sources(
+            vector_context
+        )
+
+        # -------------------------------------------------
+        # 3. CHECK CONTEXT
+        # -------------------------------------------------
 
         if not combined_context.strip():
             return AnswerResponse(
                 query=query,
                 answer=(
-                    "Hiện tại hệ thống chưa tìm thấy dữ liệu lịch sử "
-                    "phù hợp để trả lời câu hỏi."
+                    "Hiện tại hệ thống chưa tìm thấy dữ liệu "
+                    "lịch sử phù hợp để trả lời câu hỏi."
                 ),
                 sources=[],
                 has_sufficient_context=False,
                 is_history_related=True
             )
 
+        # -------------------------------------------------
+        # 4. BUILD PROMPT
+        # -------------------------------------------------
+
         prompt = AnswerPrompt.build_prompt(
             query=query,
             context=combined_context
         )
+
+        # -------------------------------------------------
+        # 5. CALL GEMINI
+        # -------------------------------------------------
 
         try:
             response = self.client.models.generate_content(
@@ -101,16 +343,16 @@ class AnswerGenerationService:
                 )
             )
 
-            if not response.text:
-                raise RuntimeError("Gemini không trả về nội dung.")
-
-            generated_data = GeneratedAnswer.model_validate(
-                json.loads(response.text)
+            generated_data = self._parse_generated_answer(
+                response
             )
 
-            is_history_related = generated_data.is_history_related
+            is_history_related = bool(
+                generated_data.is_history_related
+            )
 
-            # Không hiển thị nguồn lịch sử truy xuất tình cờ cho câu hỏi ngoài phạm vi.
+            # Không gắn nguồn lịch sử nếu câu hỏi nằm ngoài
+            # phạm vi lịch sử Việt Nam / Tây Sơn.
             if not is_history_related:
                 sources = []
 
@@ -119,8 +361,11 @@ class AnswerGenerationService:
                 answer=generated_data.answer,
                 sources=sources,
                 has_sufficient_context=(
-                    generated_data.has_sufficient_context
-                    if is_history_related else False
+                    bool(
+                        generated_data.has_sufficient_context
+                    )
+                    if is_history_related
+                    else False
                 ),
                 is_history_related=is_history_related
             )
@@ -130,5 +375,9 @@ class AnswerGenerationService:
                 f"Lỗi khi tạo câu trả lời bằng Gemini: {exc}"
             ) from exc
 
+
+# =========================================================
+# SINGLETON
+# =========================================================
 
 answer_generation_service = AnswerGenerationService()

@@ -10,41 +10,114 @@ from app.services.query_analysis_service import query_analysis_service
 
 class RetrievalService:
     """
-    Hybrid Retrieval:
-    - Query Analysis
-    - Vector Retrieval
-    - Graph Retrieval
-    - Relationship Expansion
-    - Source Mapping: DocumentFile -> Source
+    Hybrid Retrieval cho Tay Son GraphRAG.
+
+    Bao gồm:
+    1. Query Analysis.
+    2. Vector Retrieval từ ChromaDB.
+    3. Source Mapping:
+       ChromaDB document_id
+       -> Neo4j DocumentFile
+       -> Source thông qua USES_FILE.
+    4. Graph Retrieval từ Neo4j.
+    5. Relationship Expansion.
+
+    Schema Neo4j mới:
+    Person, Event, Battle, Campaign, Location,
+    Faction, Policy, Document, Unit, Tactics, Source.
+
+    DocumentFile được sử dụng để liên kết PDF với Source.
     """
 
     MAX_VECTOR_TOP_K = 10
     MAX_GRAPH_TOP_K = 10
     MAX_NEIGHBORS = 3
 
+    # Các thuộc tính nhận diện thực thể.
     IDENTITY_KEYS = [
-        "name", "ten", "title", "entity", "entity_name",
-        "canonical_name", "event_name", "person_name",
-        "location_name", "aliases", "alias",
-        "ten_nhan_vat", "ten_su_kien", "ten_dia_diem",
+        "name",
+        "alias",
+        "aliases",
+        "title",
+        "event_name",
+        "person_name",
+        "location_name",
+        "canonical_name",
+        "entity",
+        "entity_name",
+        "ten",
+        "ten_nhan_vat",
+        "ten_su_kien",
+        "ten_dia_diem",
     ]
 
+    # Không đưa các trường dữ liệu lớn hoặc dữ liệu kỹ thuật
+    # vào Graph Context.
     EXCLUDED_KEYS = {
-        "embedding", "vector", "raw_text",
-        "raw_content", "content",
+        "embedding",
+        "vector",
+        "raw_text",
+        "raw_content",
+        "content",
     }
 
+    # Các trường quan trọng được ưu tiên khi rút gọn properties.
     PRIORITY_PROPERTIES = [
-        "id", "entity_id", "event_id", "person_id",
-        "name", "ten", "title", "entity",
-        "event_name", "person_name", "type",
-        "entity_type", "year", "date",
-        "start_date", "end_date", "start_year",
-        "end_year", "description", "aliases", "source",
+        # Định danh
+        "id",
+        "event_id",
+        "battle_id",
+        "campaign_id",
+        "location_id",
+        "faction_id",
+        "policy_id",
+        "document_id",
+        "unit_id",
+        "tactic_id",
+        "source_id",
+
+        # Tên
+        "name",
+        "event_name",
+        "title",
+        "alias",
+        "aliases",
+
+        # Thông tin thời gian
+        "birth_year",
+        "death_year",
+        "start_date",
+        "end_date",
+        "time",
+        "year",
+        "period",
+        "period_group",
+
+        # Thông tin mô tả
+        "role",
+        "type",
+        "event_type",
+        "sub_event_type",
+        "description",
+        "result",
+        "significance",
+
+        # Thông tin địa điểm và nguồn
+        "location",
+        "now_location",
+        "source_id",
+        "source_ids",
+        "source_type",
     ]
 
     GENERIC_TERMS = [
-        "quân", "đại", "phá", "trận", "vua", "năm", "nhà",
+        "quân",
+        "đại",
+        "phá",
+        "trận",
+        "vua",
+        "năm",
+        "nhà",
     ]
 
     def __init__(self):
@@ -60,8 +133,14 @@ class RetrievalService:
         query: str,
         top_k: int = 5,
     ) -> List[Dict[str, Any]]:
+        """
+        Truy xuất các chunks liên quan từ ChromaDB.
+        """
 
-        top_k = max(1, min(top_k, self.MAX_VECTOR_TOP_K))
+        top_k = max(
+            1,
+            min(top_k, self.MAX_VECTOR_TOP_K),
+        )
 
         request = SearchRequest(
             query=query,
@@ -70,10 +149,17 @@ class RetrievalService:
 
         response = self.search_service.search(request)
 
-        return [
-            item.model_dump()
-            for item in response.results
-        ]
+        results = []
+
+        for item in response.results:
+
+            if hasattr(item, "model_dump"):
+                results.append(item.model_dump())
+
+            elif isinstance(item, dict):
+                results.append(item)
+
+        return results
 
     # =====================================================
     # 2. SOURCE MAPPING
@@ -81,30 +167,36 @@ class RetrievalService:
 
     def attach_sources_to_vectors(
         self,
-        vector_results: List[Dict[str, Any]]
+        vector_results: List[Dict[str, Any]],
     ) -> List[Dict[str, Any]]:
         """
-        Ánh xạ:
+        Ánh xạ nguồn tài liệu:
+
         ChromaDB document_id
-            -> Neo4j DocumentFile
+            -> DocumentFile.document_id
             -> Source thông qua USES_FILE.
 
         Một DocumentFile có thể liên kết nhiều Source.
-        Không gán tùy tiện một source_id duy nhất cho chunk.
+
+        Không tự gán một Source duy nhất cho PDF nếu có
+        nhiều nguồn liên kết.
         """
 
         if not vector_results:
             return vector_results
 
         document_ids = list(dict.fromkeys(
-            item.get("document_id")
+            str(item["document_id"]).strip()
             for item in vector_results
-            if item.get("document_id")
+            if item.get("document_id") is not None
+            and str(item["document_id"]).strip()
         ))
 
         if not document_ids:
+
             for item in vector_results:
                 item["sources"] = []
+
             return vector_results
 
         query = """
@@ -128,16 +220,21 @@ class RetrievalService:
 
         driver = neo4j_connection.get_driver()
 
+        if driver is None:
+            raise RuntimeError(
+                "Neo4j chưa được kết nối, không thể ánh xạ Source."
+            )
+
+        source_mapping = {}
+
         with driver.session(
             database=settings.NEO4J_DATABASE
         ) as session:
 
             records = session.run(
                 query,
-                document_ids=document_ids
+                document_ids=document_ids,
             )
-
-            source_mapping = {}
 
             for record in records:
 
@@ -147,15 +244,19 @@ class RetrievalService:
                     if source is not None
                 ]
 
-                source_mapping[record["document_id"]] = sources
+                source_mapping[str(record["document_id"])] = sources
 
         for item in vector_results:
 
             document_id = item.get("document_id")
 
+            if document_id is None:
+                item["sources"] = []
+                continue
+
             item["sources"] = source_mapping.get(
-                document_id,
-                []
+                str(document_id).strip(),
+                [],
             )
 
         return vector_results
@@ -164,7 +265,13 @@ class RetrievalService:
     # 3. DATA NORMALIZATION
     # =====================================================
 
-    def _to_json_safe(self, value: Any) -> Any:
+    def _to_json_safe(
+        self,
+        value: Any,
+    ) -> Any:
+        """
+        Chuyển dữ liệu Neo4j về kiểu dữ liệu JSON-compatible.
+        """
 
         if value is None:
             return None
@@ -173,6 +280,12 @@ class RetrievalService:
             return value
 
         if isinstance(value, list):
+            return [
+                self._to_json_safe(item)
+                for item in value
+            ]
+
+        if isinstance(value, tuple):
             return [
                 self._to_json_safe(item)
                 for item in value
@@ -191,6 +304,13 @@ class RetrievalService:
         properties: Dict[str, Any],
         max_properties: int = 15,
     ) -> Dict[str, Any]:
+        """
+        Rút gọn properties để tránh đưa quá nhiều dữ liệu
+        vào Graph Context.
+
+        Các trường định danh, tên, thời gian và mô tả
+        được ưu tiên.
+        """
 
         if not properties:
             return {}
@@ -198,10 +318,12 @@ class RetrievalService:
         ordered_keys = []
 
         for key in self.PRIORITY_PROPERTIES:
-            if key in properties:
+
+            if key in properties and key not in ordered_keys:
                 ordered_keys.append(key)
 
         for key in properties:
+
             if key not in ordered_keys:
                 ordered_keys.append(key)
 
@@ -236,11 +358,36 @@ class RetrievalService:
         retrieval_strategy: Optional[Dict[str, bool]] = None,
         intent: str = "general_query",
     ) -> List[Dict[str, Any]]:
+        """
+        Tìm kiếm các node liên quan trong Neo4j.
+
+        Tìm kiếm trên các thuộc tính của 11 loại node
+        thuộc schema mới.
+
+        Chấm điểm:
+        - Identity match: trọng số cao.
+        - Context match: trọng số thấp hơn.
+        - Cụm từ nhiều từ: được ưu tiên hơn từ đơn.
+
+        Relationship Expansion được bật theo retrieval_strategy.
+        """
 
         if not keywords:
             return []
 
-        top_k = max(1, min(top_k, self.MAX_GRAPH_TOP_K))
+        keywords = [
+            str(keyword).strip().lower()
+            for keyword in keywords
+            if keyword and str(keyword).strip()
+        ]
+
+        if not keywords:
+            return []
+
+        top_k = max(
+            1,
+            min(top_k, self.MAX_GRAPH_TOP_K),
+        )
 
         if retrieval_strategy is None:
             retrieval_strategy = {
@@ -253,12 +400,18 @@ class RetrievalService:
         )
 
         if expand_relationships:
+
             max_neighbors = max(
                 0,
                 min(max_neighbors, self.MAX_NEIGHBORS),
             )
+
         else:
             max_neighbors = 0
+
+        # -------------------------------------------------
+        # BASE QUERY
+        # -------------------------------------------------
 
         base_query = """
         MATCH (n)
@@ -314,6 +467,7 @@ class RetrievalService:
             reduce(
                 score = 0.0,
                 term IN identity_effective |
+
                 score +
                 CASE
                     WHEN term = 'quân thanh' THEN 12.0
@@ -329,6 +483,7 @@ class RetrievalService:
             reduce(
                 score = 0.0,
                 term IN context_effective |
+
                 score +
                 CASE
                     WHEN term = 'quân thanh' THEN 3.0
@@ -347,12 +502,18 @@ class RetrievalService:
         WHERE relevance_score > 0
 
         ORDER BY relevance_score DESC
+
         LIMIT $top_k
         """
+
+        # -------------------------------------------------
+        # RELATIONSHIP EXPANSION
+        # -------------------------------------------------
 
         if expand_relationships and max_neighbors > 0:
 
             relationship_query = """
+
             OPTIONAL MATCH (n)-[r]-(m)
 
             WITH n,
@@ -363,6 +524,7 @@ class RetrievalService:
                 collect(
                     DISTINCT CASE
                         WHEN r IS NULL THEN null
+
                         ELSE {
                             type: type(r),
 
@@ -376,7 +538,16 @@ class RetrievalService:
                             target: {
                                 id: coalesce(
                                     properties(m)['id'],
-                                    properties(m)['entity_id'],
+                                    properties(m)['event_id'],
+                                    properties(m)['battle_id'],
+                                    properties(m)['campaign_id'],
+                                    properties(m)['location_id'],
+                                    properties(m)['faction_id'],
+                                    properties(m)['policy_id'],
+                                    properties(m)['document_id'],
+                                    properties(m)['unit_id'],
+                                    properties(m)['tactic_id'],
+                                    properties(m)['source_id'],
                                     elementId(m)
                                 ),
 
@@ -384,11 +555,11 @@ class RetrievalService:
 
                                 name: coalesce(
                                     properties(m)['name'],
-                                    properties(m)['ten'],
+                                    properties(m)['event_name'],
                                     properties(m)['title'],
                                     properties(m)['entity'],
-                                    properties(m)['event_name'],
-                                    properties(m)['person_name']
+                                    properties(m)['person_name'],
+                                    properties(m)['location_name']
                                 ),
 
                                 properties: properties(m)
@@ -416,6 +587,7 @@ class RetrievalService:
         else:
 
             relationship_query = """
+
             RETURN
                 elementId(n) AS node_id,
                 labels(n) AS labels,
@@ -431,6 +603,11 @@ class RetrievalService:
         cypher_query = base_query + relationship_query
 
         driver = neo4j_connection.get_driver()
+
+        if driver is None:
+            raise RuntimeError(
+                "Neo4j chưa được kết nối."
+            )
 
         with driver.session(
             database=settings.NEO4J_DATABASE
@@ -451,34 +628,48 @@ class RetrievalService:
 
                 relationships = []
 
-                for relationship in record["relationships"]:
+                for relationship in record["relationships"] or []:
 
-                    target = relationship["target"]
+                    target = relationship.get("target") or {}
+
+                    target_properties = (
+                        target.get("properties") or {}
+                    )
 
                     relationships.append({
-                        "type": relationship["type"],
-                        "direction": relationship["direction"],
+                        "type": relationship.get("type"),
+                        "direction": relationship.get("direction"),
+
                         "target": {
-                            "id": target["id"],
-                            "labels": target["labels"],
-                            "name": target["name"],
+                            "id": target.get("id"),
+                            "labels": target.get("labels") or [],
+                            "name": target.get("name"),
+
                             "properties": self._compact_properties(
-                                target["properties"]
+                                target_properties
                             ),
                         },
                     })
 
+                matched_terms = (
+                    (record["matched_identity_terms"] or [])
+                    + (record["matched_context_terms"] or [])
+                )
+
                 results.append({
                     "node_id": record["node_id"],
                     "labels": record["labels"],
+
                     "properties": self._compact_properties(
                         record["properties"]
                     ),
-                    "score": round(float(record["score"]), 3),
-                    "matched_terms": (
-                        record["matched_identity_terms"]
-                        + record["matched_context_terms"]
+
+                    "score": round(
+                        float(record["score"]),
+                        3,
                     ),
+
+                    "matched_terms": matched_terms,
                     "relationships": relationships,
                 })
 
@@ -494,13 +685,42 @@ class RetrievalService:
         vector_top_k: int = 5,
         graph_top_k: int = 5,
     ) -> Dict[str, Any]:
+        """
+        Thực hiện Hybrid Retrieval.
 
+        Đầu vào:
+            query: câu hỏi người dùng.
+
+        Đầu ra:
+            - analysis
+            - vector retrieval
+            - graph retrieval
+            - source mapping
+        """
+
+        query = str(query or "").strip()
+
+        if not query:
+            raise ValueError(
+                "Câu truy vấn không được để trống."
+            )
+
+        # 1. Query Analysis
         analysis = self.query_analysis_service.analyze(query)
 
-        normalized_query = analysis["normalized_query"]
-        keywords = analysis["keywords"]
-        intent = analysis["intent"]
-        retrieval_strategy = analysis["retrieval_strategy"]
+        normalized_query = (
+            analysis.get("normalized_query") or query
+        )
+
+        keywords = analysis.get("keywords") or []
+
+        intent = (
+            analysis.get("intent") or "general_query"
+        )
+
+        retrieval_strategy = (
+            analysis.get("retrieval_strategy") or {}
+        )
 
         vector_top_k = max(
             1,
@@ -512,7 +732,7 @@ class RetrievalService:
             min(graph_top_k, self.MAX_GRAPH_TOP_K),
         )
 
-        # Vector Retrieval
+        # 2. Vector Retrieval
         vector_results = []
 
         if retrieval_strategy.get("vector_search", True):
@@ -522,12 +742,12 @@ class RetrievalService:
                 top_k=vector_top_k,
             )
 
-            # Gắn danh sách Source vào từng kết quả vector.
+            # Ánh xạ DocumentFile -> Source.
             vector_results = self.attach_sources_to_vectors(
                 vector_results
             )
 
-        # Graph Retrieval
+        # 3. Graph Retrieval
         graph_results = []
 
         if retrieval_strategy.get("graph_search", True):
@@ -540,8 +760,9 @@ class RetrievalService:
                 intent=intent,
             )
 
+        # 4. Kết quả
         return {
-            "query": query.strip(),
+            "query": query,
 
             "analysis": {
                 "normalized_query": normalized_query,
@@ -568,5 +789,8 @@ class RetrievalService:
         }
 
 
-# Singleton
+# =========================================================
+# SINGLETON
+# =========================================================
+
 retrieval_service = RetrievalService()

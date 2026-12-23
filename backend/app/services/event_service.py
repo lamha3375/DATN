@@ -10,6 +10,29 @@ class EventService:
         self.driver = driver
 
     # =====================================================
+    # EVENT FIELDS - MATCH CSV SCHEMA
+    # =====================================================
+
+    EVENT_FIELDS = """
+        e.event_id AS event_id,
+        e.event_name AS event_name,
+        e.start_date AS start_date,
+        e.end_date AS end_date,
+        e.event_type AS event_type,
+        e.sub_event_type AS sub_event_type,
+        e.period_group AS period_group,
+        e.location AS location,
+        e.now_location AS now_location,
+        e.description AS description,
+        e.result AS result,
+        e.significance AS significance,
+        e.rag_text AS rag_text,
+        e.source_id AS source_id,
+        e.verification_status AS verification_status,
+        e.scope_status AS scope_status
+    """
+
+    # =====================================================
     # GET ALL EVENTS
     # =====================================================
 
@@ -20,13 +43,18 @@ class EventService:
         keyword: Optional[str] = None
     ):
 
+        skip = max(0, int(skip))
+        limit = max(1, min(int(limit), 200))
+
         keyword = keyword.strip() if keyword else None
 
-        query = """
+        query = f"""
         MATCH (e:Event)
 
         WHERE $keyword IS NULL
-           OR toLower(coalesce(e.name, ''))
+           OR toLower(coalesce(e.event_id, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.event_name, ''))
                 CONTAINS toLower($keyword)
            OR toLower(coalesce(e.description, ''))
                 CONTAINS toLower($keyword)
@@ -34,24 +62,26 @@ class EventService:
                 CONTAINS toLower($keyword)
            OR toLower(coalesce(e.result, ''))
                 CONTAINS toLower($keyword)
-           OR toLower(coalesce(e.eventType, ''))
+           OR toLower(coalesce(e.event_type, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.sub_event_type, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.period_group, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.location, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.now_location, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.rag_text, ''))
                 CONTAINS toLower($keyword)
 
         RETURN
-            e.id AS event_id,
-            e.name AS event_name,
-            e.startDate AS start_date,
-            e.endDate AS end_date,
-            e.period AS period,
-            e.module AS module,
-            e.description AS description,
-            e.significance AS significance,
-            e.result AS result,
-            e.eventType AS event_type,
-            e.tags AS tags,
-            e.rag_text AS rag_text
+            {self.EVENT_FIELDS}
 
-        ORDER BY e.startDate ASC
+        ORDER BY
+            e.start_date IS NULL ASC,
+            e.start_date ASC,
+            e.event_id ASC
 
         SKIP $skip
         LIMIT $limit
@@ -61,7 +91,9 @@ class EventService:
         MATCH (e:Event)
 
         WHERE $keyword IS NULL
-           OR toLower(coalesce(e.name, ''))
+           OR toLower(coalesce(e.event_id, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.event_name, ''))
                 CONTAINS toLower($keyword)
            OR toLower(coalesce(e.description, ''))
                 CONTAINS toLower($keyword)
@@ -69,7 +101,17 @@ class EventService:
                 CONTAINS toLower($keyword)
            OR toLower(coalesce(e.result, ''))
                 CONTAINS toLower($keyword)
-           OR toLower(coalesce(e.eventType, ''))
+           OR toLower(coalesce(e.event_type, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.sub_event_type, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.period_group, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.location, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.now_location, ''))
+                CONTAINS toLower($keyword)
+           OR toLower(coalesce(e.rag_text, ''))
                 CONTAINS toLower($keyword)
 
         RETURN count(e) AS total
@@ -84,7 +126,8 @@ class EventService:
                 keyword=keyword
             )
 
-            total = total_result.single()["total"]
+            total_record = total_result.single()
+            total = total_record["total"] if total_record else 0
 
             result = session.run(
                 query,
@@ -111,22 +154,14 @@ class EventService:
 
     def get_event_by_id(self, event_id: str):
 
-        query = """
-        MATCH (e:Event {id: $event_id})
+        if not event_id:
+            return None
+
+        query = f"""
+        MATCH (e:Event {{event_id: $event_id}})
 
         RETURN
-            e.id AS event_id,
-            e.name AS event_name,
-            e.startDate AS start_date,
-            e.endDate AS end_date,
-            e.period AS period,
-            e.module AS module,
-            e.description AS description,
-            e.significance AS significance,
-            e.result AS result,
-            e.eventType AS event_type,
-            e.tags AS tags,
-            e.rag_text AS rag_text
+            {self.EVENT_FIELDS}
 
         LIMIT 1
         """
@@ -137,7 +172,7 @@ class EventService:
 
             result = session.run(
                 query,
-                event_id=event_id
+                event_id=event_id.strip()
             )
 
             record = result.single()

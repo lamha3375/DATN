@@ -1,4 +1,8 @@
+
+from typing import Optional
+
 from fastapi import APIRouter, HTTPException, Query, Request
+
 from app.services.source_services import SourceService
 
 
@@ -13,9 +17,15 @@ def get_sources(
     request: Request,
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
-    keyword: str = Query(default=None)
+    keyword: Optional[str] = Query(default=None)
 ):
     driver = request.app.state.neo4j_driver
+
+    if driver is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Neo4j chưa được kết nối."
+        )
 
     service = SourceService(driver)
 
@@ -32,6 +42,12 @@ def get_source_detail(
     request: Request
 ):
     driver = request.app.state.neo4j_driver
+
+    if driver is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Neo4j chưa được kết nối."
+        )
 
     service = SourceService(driver)
 

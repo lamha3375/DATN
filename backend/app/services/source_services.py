@@ -17,30 +17,44 @@ class SourceService:
 
         query = """
         MATCH (s:Source)
-        WITH s, properties(s) AS props
         WHERE $keyword IS NULL
            OR any(
-               key IN keys(props)
-               WHERE toLower(toString(props[key]))
+               value IN [
+                   s.source_id,
+                   s.title,
+                   s.author,
+                   s.publication_year,
+                   s.source_type,
+                   s.edition_type,
+                   s.relevance_note,
+                   s.note_page
+               ]
+               WHERE value IS NOT NULL
+                 AND toLower(toString(value))
                      CONTAINS toLower($keyword)
            )
-        RETURN props AS source
-        ORDER BY coalesce(
-            s.name,
-            s.id,
-            s.file
-        ) ASC
+        RETURN properties(s) AS source
+        ORDER BY toLower(coalesce(s.title, s.source_id, '')) ASC
         SKIP $skip
         LIMIT $limit
         """
 
         count_query = """
         MATCH (s:Source)
-        WITH s, properties(s) AS props
         WHERE $keyword IS NULL
            OR any(
-               key IN keys(props)
-               WHERE toLower(toString(props[key]))
+               value IN [
+                   s.source_id,
+                   s.title,
+                   s.author,
+                   s.publication_year,
+                   s.source_type,
+                   s.edition_type,
+                   s.relevance_note,
+                   s.note_page
+               ]
+               WHERE value IS NOT NULL
+                 AND toLower(toString(value))
                      CONTAINS toLower($keyword)
            )
         RETURN count(s) AS total
@@ -79,8 +93,7 @@ class SourceService:
     def get_source_by_id(self, source_id: str):
 
         query = """
-        MATCH (s:Source)
-        WHERE toString(s.id) = $source_id
+        MATCH (s:Source {source_id: $source_id})
         RETURN properties(s) AS source
         LIMIT 1
         """

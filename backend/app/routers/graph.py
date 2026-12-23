@@ -1,8 +1,10 @@
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from app.services.graph_service import GraphService
-
+from app.services.graph_service import (
+    GraphService,
+    NODE_LABELS,
+)
 
 router = APIRouter(
     prefix="/api/graph",
@@ -10,7 +12,9 @@ router = APIRouter(
 )
 
 
+# =========================================================
 # GET FULL GRAPH
+# =========================================================
 
 @router.get("/")
 def get_graph(
@@ -19,10 +23,13 @@ def get_graph(
         default=None,
         description="Từ khóa tìm kiếm trong Knowledge Graph"
     ),
-    limit: int = Query(500, ge=1, le=500)
+    limit: int = Query(
+        default=500,
+        ge=1,
+        le=500
+    )
 ):
     driver = request.app.state.neo4j_driver
-
     service = GraphService(driver)
 
     try:
@@ -35,6 +42,30 @@ def get_graph(
         raise HTTPException(
             status_code=500,
             detail=f"Lỗi khi lấy Knowledge Graph: {str(error)}"
+        )
+
+
+# =========================================================
+# GET GRAPH STATISTICS
+# =========================================================
+
+@router.get("/statistics")
+def get_graph_statistics(request: Request):
+    """
+    Thống kê số lượng node và relationship trong Neo4j.
+    Bao gồm thống kê theo từng nhãn và loại quan hệ.
+    """
+
+    driver = request.app.state.neo4j_driver
+    service = GraphService(driver)
+
+    try:
+        return service.get_database_statistics()
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Lỗi thống kê Knowledge Graph: {str(error)}"
         )
 
 
@@ -54,9 +85,9 @@ def search_entities(
     entity_type: str = Query(
         default=None,
         description=(
-            "Loại thực thể: Person, Event, Location, "
-            "Faction, Policy, Document, Unit, Tactics, Source. "
-            "Có thể truyền tên tiếng Việt tương ứng."
+            "Loại thực thể: Person, Event, Battle, Campaign, "
+            "Location, Faction, Policy, Document, Unit, "
+            "Tactics, Source. Có thể truyền tên tiếng Việt."
         )
     ),
     limit: int = Query(
@@ -66,11 +97,12 @@ def search_entities(
     )
 ):
     """
-    Tìm kiếm thực thể trong Knowledge Graph.
+    Tìm kiếm 11 loại thực thể trong Knowledge Graph.
 
-    Hỗ trợ:
     - Person: Nhân vật
     - Event: Sự kiện
+    - Battle: Trận đánh
+    - Campaign: Chiến dịch
     - Location: Địa điểm
     - Faction: Phe phái
     - Policy: Chính sách
@@ -81,7 +113,6 @@ def search_entities(
     """
 
     driver = request.app.state.neo4j_driver
-
     service = GraphService(driver)
 
     try:
@@ -115,15 +146,15 @@ def get_node_neighbors(
     limit: int = Query(
         default=50,
         ge=1,
-        le=200
+        le=100
     )
 ):
     """
     Lấy node trung tâm và các node có quan hệ trực tiếp.
+    node_id ở đây là Neo4j elementId, không phải ID nghiệp vụ.
     """
 
     driver = request.app.state.neo4j_driver
-
     service = GraphService(driver)
 
     try:
@@ -132,7 +163,6 @@ def get_node_neighbors(
             limit=limit
         )
 
-        # GraphService trả graph rỗng nếu không tìm thấy node.
         if not result or not result.get("center"):
             raise HTTPException(
                 status_code=404,
@@ -149,3 +179,26 @@ def get_node_neighbors(
             status_code=500,
             detail=f"Lỗi khi lấy node lân cận: {str(error)}"
         )
+
+
+# =========================================================
+# GET SUPPORTED ENTITY TYPES
+# =========================================================
+
+@router.get("/types")
+def get_graph_entity_types():
+    """
+    Trả về danh sách loại node được hệ thống hỗ trợ.
+    Frontend có thể sử dụng để tạo bộ lọc.
+    """
+
+    return {
+        "total": len(NODE_LABELS),
+        "types": [
+            {
+                "label": label,
+                "display_name": display_name
+            }
+            for label, display_name in NODE_LABELS.items()
+        ]
+    }

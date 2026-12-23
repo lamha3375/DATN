@@ -1,5 +1,7 @@
 
-from typing import Dict, List, Any, Optional
+import re
+import unicodedata
+from typing import Dict, List, Any, Optional, Tuple
 
 from app.services.graph_service import GraphService
 
@@ -10,13 +12,38 @@ class GraphSearchService:
     MAX_RELATIONSHIPS = 30
     MAX_NEIGHBORS = 50
 
-    # Các thuộc tính thường dùng để lưu tên node
+    # Các trường tên theo schema mới
     NAME_FIELDS = (
         "name",
-        "entity",
-        "ten",
+        "event_name",
         "title",
         "fullName",
+        "full_name",
+        "entity",
+        "ten",
+        "alias",
+        "filename",
+    )
+
+    # Các trường bổ trợ khi tìm kiếm
+    SEARCH_FIELDS = (
+        "name",
+        "event_name",
+        "title",
+        "alias",
+        "role",
+        "description",
+        "bio",
+        "rag_text",
+        "historical_context",
+        "historical_assessment",
+        "location",
+        "result",
+        "significance",
+        "source_ids",
+        "related_event_ids",
+        "commander_ids",
+        "tags",
     )
 
     def __init__(self, graph_service: GraphService):
@@ -32,61 +59,69 @@ class GraphSearchService:
         limit: int = MAX_ENTITY_RESULTS
     ) -> List[Dict[str, Any]]:
 
+        keywords = [
+            str(keyword).strip()
+            for keyword in (keywords or [])
+            if keyword and str(keyword).strip()
+        ]
+
         if not keywords:
             return []
 
-        limit = max(
-            1,
-            min(int(limit), self.MAX_ENTITY_RESULTS)
-        )
+        limit = max(1, min(int(limit), self.MAX_ENTITY_RESULTS))
 
-        # Lấy graph để tìm kiếm thực thể
+        # Lấy dữ liệu graph hiện có từ GraphService.
+        # Lưu ý: kết quả tìm kiếm bị giới hạn bởi số node
+        # mà get_graph() trả về.
         graph = self.graph_service.get_graph(limit=500)
 
         candidates = []
+        seen_ids = set()
 
         for node in graph.get("nodes", []):
 
-            properties = node.get("properties", {})
+            properties = node.get("properties") or {}
 
             name = self._get_node_name(properties)
 
             if not name:
                 continue
 
+            node_id = node.get("id")
+
+            if node_id is None or node_id in seen_ids:
+                continue
+
             score, matched_terms = self._calculate_match_score(
-                name,
-                properties,
-                keywords
+                name=name,
+                properties=properties,
+                keywords=keywords,
             )
 
             if score <= 0:
                 continue
 
+            seen_ids.add(node_id)
+
             candidates.append({
-                "id": node["id"],
+                "id": node_id,
                 "business_id": node.get("business_id"),
-
                 "name": name,
-
-                # Label gốc
                 "labels": node.get("labels", []),
-
-                # Label tiếng Việt
                 "display_labels": node.get(
                     "display_labels",
                     node.get("labels", [])
                 ),
-
                 "properties": properties,
-
                 "score": score,
                 "matched_terms": matched_terms,
             })
 
         candidates.sort(
-            key=lambda item: item["score"],
-            reverse=True
+            key=lambda item: (
+                -item["score"],
+                item["name"].lower()
+            )
         )
 
         return candidates[:limit]
@@ -112,7 +147,6 @@ class GraphSearchService:
         )
 
         if not graph or not graph.get("center"):
-
             return {
                 "center": None,
                 "nodes": [],
@@ -123,24 +157,20 @@ class GraphSearchService:
 
         for edge in graph.get("edges", []):
 
+            edge_type = edge.get("type", "UNKNOWN")
+
             relationships.append({
                 "id": edge.get("id"),
                 "business_id": edge.get("business_id"),
-
-                "source": edge["source"],
-                "target": edge["target"],
-
-                # Relationship gốc
-                "type": edge["type"],
-
-                # Relationship tiếng Việt
+                "source": edge.get("source"),
+                "target": edge.get("target"),
+                "type": edge_type,
                 "display_type": edge.get(
                     "display_type",
                     self.graph_service.display_relationship_type(
-                        edge["type"]
+                        edge_type
                     )
                 ),
-
                 "properties": edge.get("properties", {}),
             })
 
@@ -161,7 +191,6 @@ class GraphSearchService:
     ) -> Dict[str, Any]:
 
         if not entity_ids:
-
             return {
                 "nodes": [],
                 "relationships": [],
@@ -182,23 +211,24 @@ class GraphSearchService:
                 limit=limit
             )
 
-            # Gộp node, tránh trùng ID
             for node in result["nodes"]:
 
-                all_nodes[node["id"]] = node
+                node_id = node.get("id")
 
-            # Gộp relationship, ưu tiên ID thực tế
+                if node_id is not None:
+                    all_nodes[node_id] = node
+
             for edge in result["relationships"]:
 
                 edge_id = edge.get("id")
 
-                if edge_id:
-                    key = edge_id
+                if edge_id is not None:
+                    key = ("relationship", edge_id)
                 else:
                     key = (
-                        edge["source"],
-                        edge["target"],
-                        edge["type"],
+                        edge.get("source"),
+                        edge.get("target"),
+                        edge.get("type"),
                     )
 
                 all_relationships[key] = edge
@@ -248,13 +278,11 @@ class GraphSearchService:
                 limit=relationship_limit
             )
 
-        # ---------------------------------------------
-        # Gộp entity tìm được và entity mở rộng
-        # ---------------------------------------------
-
+        # Gộp node, tránh trùng ID
         all_nodes = {
             node["id"]: node
             for node in relationships["nodes"]
+            if node.get("id") is not None
         }
 
         for entity in entities:
@@ -262,32 +290,23 @@ class GraphSearchService:
             all_nodes[entity["id"]] = {
                 "id": entity["id"],
                 "business_id": entity.get("business_id"),
-
                 "name": entity["name"],
-
                 "labels": entity["labels"],
                 "display_labels": entity.get(
                     "display_labels",
                     entity["labels"]
                 ),
-
                 "properties": entity["properties"],
             }
 
         return {
             "query_entities": entities,
-
             "related_entities": list(all_nodes.values()),
-
             "relationships": relationships["relationships"],
-
             "metadata": {
                 "intent": intent,
-
                 "entity_count": len(entities),
-
                 "related_entity_count": len(all_nodes),
-
                 "relationship_count": len(
                     relationships["relationships"]
                 ),
@@ -295,7 +314,7 @@ class GraphSearchService:
         }
 
     # =====================================================
-    # 5. NODE NAME
+    # 5. GET NODE NAME
     # =====================================================
 
     def _get_node_name(
@@ -303,9 +322,24 @@ class GraphSearchService:
         properties: Dict[str, Any]
     ) -> Optional[str]:
 
+        if not properties:
+            return None
+
         for field in self.NAME_FIELDS:
 
             value = properties.get(field)
+
+            if value is None:
+                continue
+
+            if isinstance(value, list):
+                value = next(
+                    (
+                        item for item in value
+                        if item is not None and str(item).strip()
+                    ),
+                    None
+                )
 
             if value is not None:
 
@@ -325,7 +359,7 @@ class GraphSearchService:
         name: str,
         properties: Dict[str, Any],
         keywords: List[str]
-    ):
+    ) -> Tuple[int, List[str]]:
 
         normalized_name = self._normalize(name)
 
@@ -339,41 +373,69 @@ class GraphSearchService:
             if not normalized_keyword:
                 continue
 
+            # Ưu tiên khớp chính xác tên node
             if normalized_keyword == normalized_name:
-
                 score += 10
                 matched_terms.append(keyword)
+                continue
 
-            elif normalized_keyword in normalized_name:
-
+            # Khớp một phần tên node
+            if normalized_keyword in normalized_name:
                 score += 5
                 matched_terms.append(keyword)
+                continue
 
-            else:
+            # Tìm trong các thuộc tính quan trọng
+            for field in self.SEARCH_FIELDS:
 
-                for value in properties.values():
+                value = properties.get(field)
 
-                    if isinstance(value, (str, int, float)):
+                if value is None:
+                    continue
 
-                        normalized_value = self._normalize(
-                            str(value)
-                        )
+                values = value if isinstance(value, list) else [value]
 
-                        if normalized_keyword in normalized_value:
+                found = False
 
-                            score += 1
-                            matched_terms.append(keyword)
-                            break
+                for item in values:
+
+                    if not isinstance(item, (str, int, float)):
+                        continue
+
+                    normalized_value = self._normalize(str(item))
+
+                    if normalized_keyword in normalized_value:
+                        score += 2
+                        matched_terms.append(keyword)
+                        found = True
+                        break
+
+                if found:
+                    break
 
         return score, list(dict.fromkeys(matched_terms))
 
     # =====================================================
-    # 7. NORMALIZE TEXT
+    # 7. NORMALIZE VIETNAMESE TEXT
     # =====================================================
 
     @staticmethod
     def _normalize(text: str) -> str:
 
-        return " ".join(
-            str(text).lower().strip().split()
+        text = str(text).lower().strip()
+
+        # Chuẩn hóa Unicode và bỏ dấu tiếng Việt
+        text = unicodedata.normalize("NFD", text)
+
+        text = "".join(
+            char for char in text
+            if unicodedata.category(char) != "Mn"
         )
+
+        # Xử lý riêng chữ đ
+        text = text.replace("đ", "d")
+
+        # Chuẩn hóa khoảng trắng và ký tự phân cách
+        text = re.sub(r"[^\w\s]", " ", text)
+
+        return " ".join(text.split())

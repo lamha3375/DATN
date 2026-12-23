@@ -1,9 +1,10 @@
 
-import logging
+from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query
 
 from app.services.timeline_service import TimelineService
+from app.core.neo4j_connection import neo4j_connection
 
 
 router = APIRouter(
@@ -11,58 +12,72 @@ router = APIRouter(
     tags=["Timeline"]
 )
 
-logger = logging.getLogger(__name__)
+
+def get_timeline_service() -> TimelineService:
+    """
+    Khởi tạo TimelineService từ Neo4j driver.
+    """
+    return TimelineService(neo4j_connection.driver)
 
 
 @router.get("/")
 def get_timeline(
-    request: Request,
-    start_year: int = Query(default=None, ge=1771, le=1802),
-    end_year: int = Query(default=None, ge=1771, le=1802),
-    keyword: str = Query(default=None, max_length=200)
+    start_year: Optional[int] = Query(
+        default=None,
+        description="Năm bắt đầu"
+    ),
+    end_year: Optional[int] = Query(
+        default=None,
+        description="Năm kết thúc"
+    ),
+    keyword: Optional[str] = Query(
+        default=None,
+        description="Từ khóa tìm kiếm sự kiện"
+    ),
+    limit: int = Query(
+        default=500,
+        ge=1,
+        le=1000,
+        description="Số lượng sự kiện tối đa"
+    )
 ):
-    # Kiểm tra khoảng thời gian
-    if (
-        start_year is not None
-        and end_year is not None
-        and start_year > end_year
-    ):
-        raise HTTPException(
-            status_code=400,
-            detail="Năm bắt đầu không được lớn hơn năm kết thúc."
-        )
+    """
+    Lấy danh sách sự kiện theo dòng thời gian.
 
-    # Chuẩn hóa keyword
-    if keyword is not None:
-        keyword = keyword.strip()
-        if not keyword:
-            keyword = None
-
-    # Lấy Neo4j driver
-    driver = getattr(request.app.state, "neo4j_driver", None)
-
-    if driver is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Neo4j chưa được khởi tạo."
-        )
+    Hỗ trợ:
+    - Lọc theo khoảng năm.
+    - Tìm kiếm theo từ khóa.
+    - Lấy nhân vật liên quan.
+    - Lấy địa điểm liên quan.
+    - Nhóm sự kiện theo năm.
+    """
 
     try:
-        service = TimelineService(driver)
+        service = get_timeline_service()
 
-        return service.get_timeline(
+        result = service.get_timeline(
             start_year=start_year,
             end_year=end_year,
-            keyword=keyword
+            keyword=keyword,
+            limit=limit
         )
 
-    except HTTPException:
-        raise
+        return {
+            "success": True,
+            "total": result["total"],
+            "start_year": result["start_year"],
+            "end_year": result["end_year"],
+            "data": result["data"]
+        }
 
-    except Exception:
-        logger.exception("Lỗi khi truy xuất Timeline")
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
+        )
 
+    except Exception as exc:
         raise HTTPException(
             status_code=500,
-            detail="Không thể truy xuất dòng thời gian lịch sử."
+            detail=f"Lỗi khi truy xuất dòng thời gian: {str(exc)}"
         )

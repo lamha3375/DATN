@@ -1,14 +1,18 @@
 
-from typing import Any, Dict, List, Optional
+from typing import Dict, Optional
+
 from app.core.config import settings
 
+
 # =========================================================
-# NODE LABELS
+# NODE LABELS - 11 LOẠI NODE THEO CSV MỚI
 # =========================================================
 
 NODE_LABELS = {
     "Person": "Nhân vật",
     "Event": "Sự kiện",
+    "Battle": "Trận đánh",
+    "Campaign": "Chiến dịch",
     "Location": "Địa điểm",
     "Faction": "Phe phái",
     "Policy": "Chính sách",
@@ -18,48 +22,56 @@ NODE_LABELS = {
     "Source": "Nguồn tư liệu",
 }
 
-
 ENTITY_TYPE_MAP = {
-    "Nhân vật": "Person",
-    "Sự kiện": "Event",
-    "Địa điểm": "Location",
-    "Phe phái": "Faction",
-    "Chính sách": "Policy",
-    "Văn kiện": "Document",
-    "Đơn vị": "Unit",
-    "Chiến thuật": "Tactics",
-    "Nguồn tư liệu": "Source",
+    value: key for key, value in NODE_LABELS.items()
 }
 
 
 # =========================================================
-# RELATIONSHIP LABELS
+# ID FIELD MAPPING
+# =========================================================
+
+NODE_ID_FIELDS = {
+    "Person": ("id", "person_id"),
+    "Event": ("event_id", "id"),
+    "Battle": ("battle_id", "id"),
+    "Campaign": ("campaign_id", "id"),
+    "Location": ("location_id", "id"),
+    "Faction": ("faction_id", "id"),
+    "Policy": ("policy_id", "id"),
+    "Document": ("document_id", "id"),
+    "Unit": ("unit_id", "id"),
+    "Tactics": ("tactic_id", "id"),
+    "Source": ("source_id", "id"),
+}
+
+
+# =========================================================
+# RELATIONSHIP LABELS - 21 LOẠI THEO CSV MỚI
 # =========================================================
 
 RELATIONSHIP_LABELS = {
-    "DIEN_RA_TAI": "Diễn ra tại",
-    "THAM_GIA_SU_KIEN": "Tham gia sự kiện",
-    "CHI_HUY_SU_KIEN": "Chỉ huy sự kiện",
-    "TRICH_DAN_TU_NGUON": "Trích dẫn từ nguồn",
-    "THUOC_VE_PHE_PHAI": "Thuộc về phe phái",
-    "ANH_EM_CUA": "Anh em của",
-    "CHA_ME_CUA": "Cha mẹ của",
-    "VO_CHONG_CUA": "Vợ chồng của",
-    "PHUNG_SU_TRIEU_INH": "Phụng sự triều đình",
-    "LIEN_MINH_VOI": "Liên minh với",
-    "THAY_HOC_CUA": "Thầy học của",
-    "BAN_HANH": "Ban hành",
-    "SOAN_THAO": "Soạn thảo",
-    "CHU_TRI_THUC_HIEN": "Chủ trì thực hiện",
-    "CHI_HUY_ON_VI": "Chỉ huy đơn vị",
-    "SANG_TAO_CHIEN_THUAT": "Sáng tạo chiến thuật",
-    "AP_DUNG_TRONG": "Áp dụng trong",
-    "BAN_HANH_TRONG_SU_KIEN": "Ban hành trong sự kiện",
-    "SU_DUNG_TRONG_SU_KIEN": "Sử dụng trong sự kiện",
-    "SU_DUNG_TRONG": "Sử dụng trong",
-    "TIEN_E_CUA": "Tiền đề của",
-    "DAN_EN": "Dẫn đến",
-    "CHU_TRI_SU_KIEN": "Chủ trì sự kiện",
+    "SOURCED_FROM": "Trích dẫn nguồn",
+    "PARTICIPATED_IN": "Tham gia",
+    "BELONGS_TO": "Thuộc về",
+    "OCCURRED_AT": "Diễn ra tại",
+    "COMMANDS": "Chỉ huy",
+    "PARENT_OF": "Cha/mẹ của",
+    "DEFEATED": "Đánh bại",
+    "SIBLING_OF": "Anh chị em của",
+    "PART_OF_CAMPAIGN": "Thuộc chiến dịch",
+    "SERVES": "Phụng sự",
+    "SPOUSE_OF": "Vợ/chồng của",
+    "UNCLE_OF": "Chú/bác/cậu của",
+    "FATHER_IN_LAW_OF": "Cha vợ/cha chồng của",
+    "ALLIED_WITH": "Liên minh với",
+    "ISSUED": "Ban hành",
+    "KILLED": "Tiêu diệt",
+    "HALF_SIBLING_OF": "Anh chị em cùng cha/mẹ",
+    "GRANDPARENT_OF": "Ông/bà của",
+    "SON_IN_LAW_OF": "Con rể của",
+    "ADVISED": "Tham mưu",
+    "APPOINTED_TO": "Bổ nhiệm",
 }
 
 
@@ -73,17 +85,7 @@ class GraphService:
     MAX_SEARCH_LIMIT = 100
     MAX_NEIGHBOR_LIMIT = 100
 
-    ALLOWED_TYPES = {
-        "Person",
-        "Event",
-        "Location",
-        "Faction",
-        "Policy",
-        "Document",
-        "Unit",
-        "Tactics",
-        "Source",
-    }
+    ALLOWED_TYPES = set(NODE_LABELS.keys())
 
     def __init__(self, driver):
         self.driver = driver
@@ -102,26 +104,38 @@ class GraphService:
         }
 
     @staticmethod
-    def _normalize_keyword(keyword: Optional[str]) -> Optional[str]:
+    def _normalize_keyword(keyword: Optional[str]):
         if keyword is None:
             return None
 
         keyword = str(keyword).strip()
-
-        return keyword if keyword else None
-
-    @staticmethod
-    def _get_business_id(properties: Dict) -> Optional[str]:
-        return (
-            properties.get("person_id")
-            or properties.get("event_id")
-            or properties.get("location_id")
-            or properties.get("source_id")
-            or properties.get("id")
-        )
+        return keyword or None
 
     @staticmethod
-    def display_relationship_type(rel_type: str) -> str:
+    def _get_business_id(properties: Dict):
+        for field in (
+            "id",
+            "person_id",
+            "event_id",
+            "battle_id",
+            "campaign_id",
+            "location_id",
+            "faction_id",
+            "policy_id",
+            "document_id",
+            "unit_id",
+            "tactic_id",
+            "source_id",
+        ):
+            value = properties.get(field)
+
+            if value is not None and str(value).strip():
+                return str(value).strip()
+
+        return None
+
+    @staticmethod
+    def display_relationship_type(rel_type: str):
         if not rel_type:
             return "Quan hệ"
 
@@ -130,13 +144,8 @@ class GraphService:
             rel_type.replace("_", " ").capitalize()
         )
 
-    # =====================================================
-    # SERIALIZE NODE
-    # =====================================================
-
     @staticmethod
     def _serialize_node(node):
-
         if node is None:
             return None
 
@@ -158,13 +167,8 @@ class GraphService:
             "properties": properties,
         }
 
-    # =====================================================
-    # SERIALIZE RELATIONSHIP
-    # =====================================================
-
     @staticmethod
     def _serialize_relationship(relationship):
-
         if relationship is None:
             return None
 
@@ -184,14 +188,72 @@ class GraphService:
         }
 
     # =====================================================
-    # 1. GET FULL GRAPH
+    # DATABASE COUNTS
+    # =====================================================
+
+    def get_database_statistics(self):
+        query = """
+        MATCH (n)
+        UNWIND labels(n) AS label
+        WITH label, count(*) AS total
+        RETURN collect({
+            label: label,
+            total: total
+        }) AS node_counts
+        """
+
+        relationship_query = """
+        MATCH ()-[r]->()
+        RETURN type(r) AS relationship_type,
+               count(r) AS total
+        ORDER BY relationship_type
+        """
+
+        with self.driver.session(
+            database=settings.NEO4J_DATABASE
+        ) as session:
+
+            node_record = session.run(query).single()
+
+            relationship_records = list(
+                session.run(relationship_query)
+            )
+
+            total_nodes = session.run(
+                "MATCH (n) RETURN count(n) AS total"
+            ).single()["total"]
+
+            total_edges = session.run(
+                "MATCH ()-[r]->() RETURN count(r) AS total"
+            ).single()["total"]
+
+        return {
+            "total_nodes": total_nodes,
+            "total_edges": total_edges,
+            "node_counts": (
+                node_record["node_counts"] if node_record else []
+            ),
+            "relationship_counts": [
+                {
+                    "type": record["relationship_type"],
+                    "display_type": self.display_relationship_type(
+                        record["relationship_type"]
+                    ),
+                    "total": record["total"],
+                }
+                for record in relationship_records
+            ],
+        }
+
+    # =====================================================
+    # GET GRAPH
     # =====================================================
 
     def get_graph(
         self,
         keyword: Optional[str] = None,
         limit: int = 500
-    ) -> Dict:
+    ):
 
         keyword = self._normalize_keyword(keyword)
 
@@ -206,153 +268,69 @@ class GraphService:
             database=settings.NEO4J_DATABASE
         ) as session:
 
-            # ---------------------------------------------
-            # A. DATABASE DIAGNOSTICS
-            # ---------------------------------------------
-
-            try:
-                db_record = session.run(
-                    """
-                    CALL db.info()
-                    YIELD name
-                    RETURN name
-                    """
-                ).single()
-
-                database_name = (
-                    db_record["name"]
-                    if db_record else "UNKNOWN"
-                )
-
-                print(
-                    "[GRAPH] DATABASE:",
-                    database_name
-                )
-
-            except Exception as error:
-                print(
-                    "[GRAPH] DATABASE INFO ERROR:",
-                    error
-                )
-
-            # ---------------------------------------------
-            # B. COUNT NODES BY LABEL
-            # ---------------------------------------------
-
-            label_count_query = """
-            MATCH (n)
-            UNWIND labels(n) AS label
-            RETURN label, count(*) AS total
-            ORDER BY label
-            """
-
-            label_records = list(
-                session.run(label_count_query)
-            )
-
-            print("[GRAPH] NODE COUNTS BY LABEL:")
-
-            for record in label_records:
-                print(
-                    f"  {record['label']}: {record['total']}"
-                )
-
-            # ---------------------------------------------
-            # C. COUNT ALLOWED NODES
-            # ---------------------------------------------
-
-            count_nodes_query = """
-            MATCH (n)
-            WHERE any(
-                label IN labels(n)
-                WHERE label IN $labels
-            )
-            RETURN count(n) AS total
-            """
-
-            allowed_node_count = session.run(
-                count_nodes_query,
+            total_nodes = session.run(
+                """
+                MATCH (n)
+                WHERE any(label IN labels(n)
+                          WHERE label IN $labels)
+                RETURN count(n) AS total
+                """,
                 labels=labels
             ).single()["total"]
 
-            print(
-                "[GRAPH] TOTAL ALLOWED NODES:",
-                allowed_node_count
-            )
-
-            # ---------------------------------------------
-            # D. COUNT ALL RELATIONSHIPS
-            # ---------------------------------------------
-
-            count_edges_query = """
-            MATCH ()-[r]->()
-            RETURN count(r) AS total
-            """
-
-            all_edge_count = session.run(
-                count_edges_query
+            total_edges = session.run(
+                """
+                MATCH (a)-[r]->(b)
+                WHERE any(label IN labels(a)
+                          WHERE label IN $labels)
+                  AND any(label IN labels(b)
+                          WHERE label IN $labels)
+                RETURN count(r) AS total
+                """,
+                labels=labels
             ).single()["total"]
-
-            print(
-                "[GRAPH] TOTAL DATABASE RELATIONSHIPS:",
-                all_edge_count
-            )
-
-            # ---------------------------------------------
-            # E. GET NODES
-            # ---------------------------------------------
 
             node_query = """
             MATCH (n)
-            WHERE any(
-                label IN labels(n)
-                WHERE label IN $labels
-            )
-            AND (
-                $keyword IS NULL
-                OR any(
-                    key IN keys(n)
-                    WHERE n[key] IS NOT NULL
-                    AND toLower(toString(n[key]))
-                        CONTAINS toLower($keyword)
-                )
-            )
+            WHERE any(label IN labels(n)
+                      WHERE label IN $labels)
+              AND (
+                  $keyword IS NULL
+                  OR any(
+                      key IN keys(n)
+                      WHERE n[key] IS NOT NULL
+                      AND toLower(toString(n[key]))
+                          CONTAINS toLower($keyword)
+                  )
+              )
             RETURN n
             ORDER BY elementId(n)
             LIMIT $limit
             """
 
-            node_records = list(
-                session.run(
+            raw_nodes = [
+                record["n"]
+                for record in session.run(
                     node_query,
                     labels=labels,
                     keyword=keyword,
                     limit=limit
                 )
-            )
-
-            raw_nodes = [
-                record["n"]
-                for record in node_records
-                if record["n"] is not None
             ]
-
-            node_ids = [
-                node.element_id
-                for node in raw_nodes
-            ]
-
-            print(
-                "[GRAPH] FETCHED NODES:",
-                len(raw_nodes)
-            )
 
             if not raw_nodes:
-                return self._empty_graph()
+                return {
+                    "total_nodes": total_nodes,
+                    "total_edges": total_edges,
+                    "returned_nodes": 0,
+                    "returned_edges": 0,
+                    "nodes": [],
+                    "edges": [],
+                }
 
-            # ---------------------------------------------
-            # F. GET ALL RELATIONSHIPS BETWEEN THESE NODES
-            # ---------------------------------------------
+            node_ids = [
+                node.element_id for node in raw_nodes
+            ]
 
             relationship_query = """
             MATCH (a)-[r]-(b)
@@ -362,55 +340,13 @@ class GraphService:
             ORDER BY elementId(r)
             """
 
-            relationship_records = list(
-                session.run(
+            raw_relationships = [
+                record["r"]
+                for record in session.run(
                     relationship_query,
                     node_ids=node_ids
                 )
-            )
-
-            raw_relationships = [
-                record["r"]
-                for record in relationship_records
-                if record["r"] is not None
             ]
-
-            print(
-                "[GRAPH] FETCHED RELATIONSHIPS:",
-                len(raw_relationships)
-            )
-
-            # ---------------------------------------------
-            # G. CHECK RELATIONSHIP TYPES
-            # ---------------------------------------------
-
-            type_count_query = """
-            MATCH (a)-[r]->(b)
-            WHERE elementId(a) IN $node_ids
-              AND elementId(b) IN $node_ids
-            RETURN type(r) AS relationship_type,
-                   count(r) AS total
-            ORDER BY relationship_type
-            """
-
-            type_records = list(
-                session.run(
-                    type_count_query,
-                    node_ids=node_ids
-                )
-            )
-
-            print("[GRAPH] RELATIONSHIP COUNTS BY TYPE:")
-
-            for record in type_records:
-                print(
-                    f"  {record['relationship_type']}: "
-                    f"{record['total']}"
-                )
-
-        # ---------------------------------------------
-        # H. SERIALIZE
-        # ---------------------------------------------
 
         nodes = [
             self._serialize_node(node)
@@ -422,25 +358,17 @@ class GraphService:
             for rel in raw_relationships
         ]
 
-        result = {
-            "total_nodes": len(nodes),
-            "total_edges": len(edges),
+        return {
+            "total_nodes": total_nodes,
+            "total_edges": total_edges,
+            "returned_nodes": len(nodes),
+            "returned_edges": len(edges),
             "nodes": nodes,
             "edges": edges,
         }
 
-        print(
-            "[GRAPH] FINAL RESULT:",
-            result["total_nodes"],
-            "nodes /",
-            result["total_edges"],
-            "relationships"
-        )
-
-        return result
-
     # =====================================================
-    # 2. SEARCH ENTITIES
+    # SEARCH ENTITIES
     # =====================================================
 
     def search_entities(
@@ -448,7 +376,7 @@ class GraphService:
         keyword: str,
         entity_type: Optional[str] = None,
         limit: int = 20
-    ) -> Dict:
+    ):
 
         keyword = self._normalize_keyword(keyword)
 
@@ -466,7 +394,6 @@ class GraphService:
             }
 
         if entity_type:
-
             entity_type = ENTITY_TYPE_MAP.get(
                 entity_type,
                 entity_type
@@ -487,24 +414,25 @@ class GraphService:
 
         query = """
         MATCH (n)
-        WHERE any(
-            label IN labels(n)
-            WHERE label IN $labels
-        )
-        AND any(
-            key IN keys(n)
-            WHERE n[key] IS NOT NULL
-            AND toLower(toString(n[key]))
-                CONTAINS toLower($keyword)
-        )
+        WHERE any(label IN labels(n)
+                  WHERE label IN $labels)
+          AND any(
+              key IN keys(n)
+              WHERE n[key] IS NOT NULL
+              AND toLower(toString(n[key]))
+                  CONTAINS toLower($keyword)
+          )
         WITH n
         ORDER BY toLower(
             coalesce(
                 n.name,
                 n.event_name,
+                n.title,
                 n.location_name,
-                n.fullName,
                 n.id,
+                n.event_id,
+                n.battle_id,
+                n.campaign_id,
                 ''
             )
         )
@@ -531,7 +459,6 @@ class GraphService:
         results = []
 
         for record in records:
-
             labels = record["labels"] or []
             properties = dict(record["properties"] or {})
 
@@ -554,14 +481,14 @@ class GraphService:
         }
 
     # =====================================================
-    # 3. GET NODE NEIGHBORS
+    # GET NODE NEIGHBORS
     # =====================================================
 
     def get_node_neighbors(
         self,
         node_id: str,
         limit: int = 50
-    ) -> Dict:
+    ):
 
         if not node_id:
             return self._empty_graph()
@@ -575,21 +502,16 @@ class GraphService:
         MATCH (center)
         WHERE elementId(center) = $node_id
 
-        CALL {
-            WITH center
+        OPTIONAL MATCH (center)-[r]-(neighbor)
 
-            OPTIONAL MATCH (center)-[r]-(neighbor)
+        WITH center, neighbor, collect(r) AS relationships
+        ORDER BY elementId(neighbor)
 
-            WITH neighbor, collect(r) AS relationships
-
-            ORDER BY elementId(neighbor)
-            LIMIT $limit
-
-            RETURN collect({
-                node: neighbor,
-                relationships: relationships
-            }) AS items
-        }
+        WITH center,
+             collect({
+                 node: neighbor,
+                 relationships: relationships
+             })[0..$limit] AS items
 
         RETURN center, items
         """
@@ -604,29 +526,19 @@ class GraphService:
                 limit=limit
             ).single()
 
-        if not record:
+        if not record or record["center"] is None:
             return self._empty_graph()
 
         center = record["center"]
-
-        if center is None:
-            return self._empty_graph()
-
         center_data = self._serialize_node(center)
-
-        items = record["items"] or []
 
         nodes = [center_data]
         edges = []
 
-        seen_node_ids = {
-            center.element_id
-        }
-
+        seen_node_ids = {center.element_id}
         seen_edge_ids = set()
 
-        for item in items:
-
+        for item in record["items"] or []:
             if not item:
                 continue
 
@@ -636,40 +548,25 @@ class GraphService:
                 continue
 
             if neighbor.element_id not in seen_node_ids:
+                nodes.append(self._serialize_node(neighbor))
+                seen_node_ids.add(neighbor.element_id)
 
-                nodes.append(
-                    self._serialize_node(neighbor)
-                )
-
-                seen_node_ids.add(
-                    neighbor.element_id
-                )
-
-            relationships = item.get("relationships") or []
-
-            for relationship in relationships:
-
+            for relationship in item.get("relationships") or []:
                 if relationship is None:
                     continue
 
-                relationship_id = relationship.element_id
-
-                if relationship_id in seen_edge_ids:
+                if relationship.element_id in seen_edge_ids:
                     continue
 
                 edges.append(
                     self._serialize_relationship(relationship)
                 )
 
-                seen_edge_ids.add(relationship_id)
-
-        center_properties = dict(center)
+                seen_edge_ids.add(relationship.element_id)
 
         return {
             "center": center_data,
-            "center_business_id": self._get_business_id(
-                center_properties
-            ),
+            "center_business_id": center_data["business_id"],
             "total_nodes": len(nodes),
             "total_edges": len(edges),
             "nodes": nodes,
