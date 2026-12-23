@@ -1,5 +1,6 @@
 
 from typing import Dict, Optional
+import random
 
 from app.core.config import settings
 
@@ -611,4 +612,174 @@ class GraphService:
             "total_edges": len(edges),
             "nodes": nodes,
             "edges": edges,
+        }
+
+
+    # =====================================================
+    # RELATIONSHIP CHALLENGE
+    # =====================================================
+
+    def get_relationship_challenge(
+        self,
+        count: int = 10,
+        anchor_id: Optional[str] = None,
+    ):
+        """Build a shuffled quiz from verified graph edges plus a safe
+        two-hop inference: parent -> child -> grandchild.
+        """
+        count = max(1, min(int(count), 30))
+        allowed_labels = [
+            "Person", "Event", "Location", "Faction", "Battle",
+            "Campaign", "Policy", "Document", "Unit", "Tactics",
+        ]
+        id_fields = [
+            "id", "person_id", "event_id", "location_id",
+            "faction_id", "battle_id", "campaign_id", "policy_id",
+            "document_id", "unit_id", "tactic_id",
+        ]
+
+        direct_query = """
+        MATCH (source)-[r]->(target)
+        WHERE any(label IN labels(source) WHERE label IN $labels)
+          AND any(label IN labels(target) WHERE label IN $labels)
+          AND type(r) <> 'SOURCED_FROM'
+          AND (
+              $anchor_id IS NULL
+              OR any(key IN keys(source)
+                     WHERE key IN $id_fields
+                       AND toString(source[key]) = $anchor_id)
+              OR any(key IN keys(target)
+                     WHERE key IN $id_fields
+                       AND toString(target[key]) = $anchor_id)
+          )
+        RETURN source, target, r
+        ORDER BY rand()
+        LIMIT $candidate_limit
+        """
+
+        inference_query = """
+        MATCH (grandparent:Person)-[r1:PARENT_OF]->(parent:Person)
+              -[r2:PARENT_OF]->(grandchild:Person)
+        WHERE grandparent <> grandchild
+          AND (
+              $anchor_id IS NULL
+              OR any(key IN keys(grandparent)
+                     WHERE key IN $id_fields
+                       AND toString(grandparent[key]) = $anchor_id)
+              OR any(key IN keys(grandchild)
+                     WHERE key IN $id_fields
+                       AND toString(grandchild[key]) = $anchor_id)
+          )
+        RETURN grandparent, parent, grandchild, r1, r2
+        ORDER BY rand()
+        LIMIT $candidate_limit
+        """
+
+        with self.driver.session(database=settings.NEO4J_DATABASE) as session:
+            direct_records = list(session.run(
+                direct_query,
+                labels=allowed_labels,
+                id_fields=id_fields,
+                anchor_id=anchor_id,
+                candidate_limit=max(count * 5, 30),
+            ))
+            inference_records = list(session.run(
+                inference_query,
+                id_fields=id_fields,
+                anchor_id=anchor_id,
+                candidate_limit=max(count * 2, 10),
+            ))
+            relation_types = [
+                row["relationship_type"]
+                for row in session.run(
+                    """
+                    MATCH ()-[r]->()
+                    WHERE type(r) <> 'SOURCED_FROM'
+                    RETURN DISTINCT type(r) AS relationship_type
+                    ORDER BY relationship_type
+                    """
+                )
+            ]
+
+        direct = []
+        for record in direct_records:
+            relation = record["r"]
+            direct.append({
+                "kind": "direct",
+                "question_id": "direct-" + str(relation.element_id),
+                "source": self._serialize_node(record["source"]),
+                "target": self._serialize_node(record["target"]),
+                "answer": relation.type,
+                "clues": [],
+            })
+
+        inferred = []
+        for index, record in enumerate(inference_records):
+            inferred.append({
+                "kind": "inference",
+                "question_id": "inference-" + str(index) + "-" + str(record["grandparent"].element_id),
+                "source": self._serialize_node(record["grandparent"]),
+                "target": self._serialize_node(record["grandchild"]),
+                "answer": "GRANDPARENT_OF",
+                "clues": [
+                    {
+                        "source": self._serialize_node(record["grandparent"]),
+                        "relationship": "PARENT_OF",
+                        "target": self._serialize_node(record["parent"]),
+                    },
+                    {
+                        "source": self._serialize_node(record["parent"]),
+                        "relationship": "PARENT_OF",
+                        "target": self._serialize_node(record["grandchild"]),
+                    },
+                ],
+            })
+
+        random.shuffle(direct)
+        random.shuffle(inferred)
+        questions = []
+
+        # Include one inference item when the database contains a valid
+        # two-hop parent chain and the requested set has room for it.
+        if inferred and count >= 3:
+            questions.append(inferred.pop())
+
+        pool = direct + inferred
+        random.shuffle(pool)
+        seen = set()
+        for item in pool:
+            signature = (
+                item["source"]["id"],
+                item["target"]["id"],
+                item["answer"],
+            )
+            if signature in seen:
+                continue
+            seen.add(signature)
+            questions.append(item)
+            if len(questions) >= count:
+                break
+
+        random.shuffle(questions)
+        all_types = list(dict.fromkeys(relation_types + ["GRANDPARENT_OF"]))
+        for question in questions:
+            correct = question["answer"]
+            distractors = [value for value in all_types if value != correct]
+            random.shuffle(distractors)
+            options = [correct] + distractors[:3]
+            random.shuffle(options)
+            question["options"] = [
+                {
+                    "value": value,
+                    "label": self.display_relationship_type(value),
+                }
+                for value in options
+            ]
+            question["answer_label"] = self.display_relationship_type(correct)
+
+        return {
+            "requested_count": count,
+            "available_count": len(questions),
+            "anchor_id": anchor_id,
+            "questions": questions,
         }
