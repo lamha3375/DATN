@@ -425,7 +425,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const requestedTabMap = {
     mission: "missionPanel",
     journal: "journalPanel",
-    record: "recordPanel"
+    record: "recordPanel",
+    relationship: "relationshipPanel"
   };
   const requestedPanel = requestedTabMap[requestedTab];
   if (requestedPanel) {
