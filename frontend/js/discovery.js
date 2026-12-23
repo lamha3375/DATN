@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function eventYear(event) {
     const value = String(event?.startDate ?? event?.start_date ?? event?.year ?? "");
-    const match = value.match(/^(17|18)\d{2}/);
+    const match = value.match(/^\d{3,4}/);
     return match ? match[0] : "Chưa rõ năm";
   }
 
