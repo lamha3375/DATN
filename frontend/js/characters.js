@@ -1198,6 +1198,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
 
           <div class="profile-hero-image-wrap">
             ${imageHTML}
+            ${window.HistoryImageManager?.buttonMarkup("person", getCharacterId(character), name) || ""}
           </div>
         </div>
 
