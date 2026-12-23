@@ -334,8 +334,13 @@ async function fetchTimeline() {
         return await window.ApiClient.get(TIMELINE_API_URL);
     }
 
+    const apiBaseUrl = (
+        window.APP_CONFIG?.API_BASE_URL ||
+        "http://127.0.0.1:8000"
+    ).replace(/\\/+$/, "");
+
     const response = await fetch(
-        `http://127.0.0.1:8000${TIMELINE_API_URL}`,
+        `${apiBaseUrl}${TIMELINE_API_URL}`,
         {
             method: "GET",
             headers: {
