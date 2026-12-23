@@ -1940,3 +1940,43 @@ html, body,
     .graph-canvas-legend { max-width: 170px; }
     .canvas-legend-item { font-size: 11px; }
 }
+
+
+/* =========================================================
+   Map-first layout: the graph is the primary content.
+   Detailed entity information is handled by character/event pages.
+========================================================= */
+.graph-workspace {
+    display: block !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+.graph-main-card {
+    width: 100%;
+    min-width: 0;
+}
+.graph-detail-panel,
+.graph-search,
+.kg-filter-menu,
+.graph-stats {
+    display: none !important;
+}
+.graph-card-tools {
+    display: none !important;
+}
+.graph-canvas-wrapper {
+    width: 100%;
+    min-height: 680px;
+}
+#knowledge-network {
+    width: 100%;
+    min-height: 680px;
+}
+.graph-canvas-legend {
+    z-index: 5;
+}
+@media (max-width: 768px) {
+    .graph-canvas-wrapper,
+    #knowledge-network {
+        min-height: 560px;
+    }
+}
