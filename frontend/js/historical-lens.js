@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("eventYearValue").textContent=state.eventYear;
     $("recordYearValue").textContent=state.recordYear?state.recordYear:"Tất cả niên đại ghi chép";
     $("lensSwatch").style.background=colors[state.lens].ink;
+    $("lensSwatchLive").style.background=colors[state.lens].ink;
     $("lensName").textContent=colors[state.lens].label;
     render();
   }
@@ -35,9 +36,9 @@ document.addEventListener("DOMContentLoaded", () => {
     $("pastCount").textContent=selected.length+" sự kiện";
     $("currentCount").textContent=current.length+" sự kiện";
     $("futureCount").textContent=future.length+" sự kiện";
-    $("pastEvents").innerHTML=selected.filter(e=>eventYear(e)<state.eventYear).slice(-5).reverse().map(e=>card(e,"past",lens)).join("")||'<p class="lens-empty">Chưa có dấu mốc trước thời điểm này.</p>';
+    $("pastEvents").innerHTML=selected.filter(e=>eventYear(e)<state.eventYear).sort((a,b)=>eventYear(b)-eventYear(a)).slice(0,5).map(e=>card(e,"past",lens)).join("")||'<p class="lens-empty">Chưa có dấu mốc trước thời điểm này.</p>';
     $("currentEvents").innerHTML=current.map(e=>card(e,"current",lens)).join("")||'<p class="lens-empty">Không có sự kiện được ghi nhận đúng năm này. Thử dịch chuyển trục thời gian.</p>';
-    $("futureEvents").innerHTML=future.slice(0,5).map(e=>card(e,"future",lens)).join("")||'<p class="lens-empty">Không còn sự kiện phía trước trong phạm vi dữ liệu.</p>';
+    $("futureEvents").innerHTML=future.sort((a,b)=>eventYear(a)-eventYear(b)).slice(0,5).map(e=>card(e,"future",lens)).join("")||'<p class="lens-empty">Không còn sự kiện phía trước trong phạm vi dữ liệu.</p>';
     $("recordCount").textContent=visibleRecords.length+" liên kết tư liệu";
     $("recordList").innerHTML=visibleRecords.slice(0,18).map(r=>'<article class="lens-record"><time>'+r.year+'</time><div><strong>'+esc(sourceName(r.source))+'</strong><p>Ghi chép về: '+esc(eventName(r.event))+'</p><small>'+esc(r.source.author??r.source.creator??"Chưa rõ tác giả")+'</small></div></article>').join("")||'<p class="lens-empty">Dữ liệu hiện tại chưa có niên đại xuất bản/ghi chép đủ rõ để đặt lên trục thứ hai. Không suy đoán năm biên soạn từ năm xảy ra sự kiện.</p>';
     $("recordAxisNote").textContent=state.recordYear?"Đang xem những tư liệu có niên đại ghi chép không muộn hơn "+state.recordYear+".":"Đang hiển thị mọi tư liệu có niên đại ghi chép xác định.";
@@ -45,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function card(e,status,lens){
     const name=eventName(e),year=eventYear(e),p=people(e);
-    return '<article class="lens-event lens-'+status+'" style="--lens-ink:'+lens.ink+';--lens-paper:'+lens.paper+'"><time>'+year+'</time><div><strong>'+esc(name)+'</strong><p>'+esc(e.description??e.result??"Chưa có mô tả chi tiết trong dữ liệu sự kiện.")+'</p><small>'+esc(p.join(" · ")||"Chưa liên kết nhân vật")+'</small></div></article>';
+    return '<article class="lens-event lens-'+status+'" style="--lens-ink:'+lens.ink+';--lens-paper:'+lens.paper+'"><time>'+year+'</time><div><strong>'+esc(name)+'</strong><p>'+esc(e.description??e.result??"Chưa có mô tả chi tiết trong dữ liệu sự kiện.")+'</p><small class="lens-people">'+(p.length?p.map(person=>"<span>"+esc(person)+"</span>").join(""):"Chưa liên kết nhân vật")+'</small></div></article>';
   }
   ["eventYear","recordYear","lensPerspective"].forEach(id=>$(id).addEventListener("input",sync));
   $("eventYear").addEventListener("change",sync);
@@ -57,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const years=state.events.map(eventYear);
     if(years.length){$("eventYear").min=Math.min(...years);$("eventYear").max=Math.max(...years);$("eventYear").value=Math.min(1785,Math.max(...years));}
     const recordYears=state.events.flatMap(e=>sources(e).map(sourceYear).filter(y=>y!==null));
-    if(recordYears.length){$("recordYear").min=Math.min(...recordYears);$("recordYear").max=Math.max(...recordYears);$("recordYear").value=Math.max(...recordYears);}
+    if(recordYears.length){$("recordYear").min=0;$("recordYear").max=Math.max(...recordYears);$("recordYear").value=0;}
     sync();
   }).catch(()=>{$("pastEvents").innerHTML='<p class="lens-empty">Không thể tải dữ liệu dòng thời gian. Hãy kiểm tra kết nối máy chủ.</p>';});
 });
