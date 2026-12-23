@@ -167,6 +167,14 @@
       if (portrait && target.type === "person") {
         portrait.classList.remove("portrait-unavailable");
         portrait.innerHTML = `<img src="${escapeHTML(result.image_url)}" alt="${escapeHTML(target.name)}"><span class="profile-portrait-caption">TƯ LIỆU HÌNH ẢNH</span>`;
+        const wrap = trigger.closest(".profile-hero-image-wrap");
+        let credit = wrap.querySelector(".history-image-credit");
+        if (!credit) {
+          credit = document.createElement("small");
+          credit.className = "history-image-credit";
+          wrap.appendChild(credit);
+        }
+        credit.innerHTML = `Ảnh: ${escapeHTML(result.image_author || "Chưa rõ tác giả")} · ${escapeHTML(result.image_license || "Chưa rõ giấy phép")} · <a href="${escapeHTML(result.image_source_url)}" target="_blank" rel="noopener noreferrer">Nguồn ảnh</a>`;
       }
       window.setTimeout(closeModal, 650);
     } catch (error) {
