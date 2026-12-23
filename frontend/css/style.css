@@ -145,3 +145,136 @@ h1, h2, h3 { font-family: 'Be Vietnam Pro', sans-serif; }
   .timeline-preview { grid-template-columns: 1fr; }
   .person-portrait { height: 190px; }
 }
+
+/* Live homepage content: less static, more inviting and data-led. */
+.home-story-section {
+  padding: 26px 0 10px;
+  background: #f7f4ed;
+}
+.home-story-card {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 28px;
+  border: 1px solid #e5dccd;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #fffdf8, #f0e8da);
+  box-shadow: 0 10px 28px rgba(52, 42, 28, .05);
+}
+.home-story-mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9dfcc;
+  color: #8f3d30;
+  font-size: 22px;
+}
+.home-story-copy { min-width: 0; flex: 1; }
+.home-story-copy h2 { margin: 5px 0 6px; color: #30291f; font-size: 20px; }
+.home-story-copy p { margin: 0; color: #62594d; font-size: 12px; line-height: 1.75; }
+.home-story-card .btn { flex: 0 0 auto; }
+.home-loading, .home-empty {
+  width: 100%;
+  padding: 20px;
+  color: #62594d;
+  font-size: 13px;
+  text-align: center;
+}
+.home-milestone {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  transition: transform .2s ease;
+}
+.home-milestone:hover { color: inherit; transform: translateY(-4px); }
+.home-milestone h3 { color: #30291f; }
+.home-milestone p { color: #62594d; }
+.home-card-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: #8f3d30;
+  font-size: 11px;
+  font-weight: 700;
+}
+.home-person-card { height: 100%; }
+.home-person-card .person-info { display: flex; flex-direction: column; align-items: flex-start; }
+.home-person-card .person-info p { min-height: 0; flex: 1; }
+.home-person-card .home-alias {
+  display: block;
+  margin: 0 0 12px;
+  color: #756b5e;
+  font-size: 10px;
+  line-height: 1.6;
+}
+@media (max-width: 767.98px) {
+  .home-story-card { align-items: flex-start; flex-wrap: wrap; padding: 20px; }
+  .home-story-copy { flex-basis: calc(100% - 74px); }
+  .home-story-card .btn { width: 100%; }
+}
+
+
+
+/* Homepage entity search */
+.home-search-type,.home-search-query{display:flex;flex-direction:column;gap:6px;min-width:0}
+.home-search-type span,.home-search-query span{color:#8b7658;font-size:10px;font-weight:700;letter-spacing:.06em}
+.home-search-type select,.home-search-query input{min-height:44px;border:1px solid #ded4c4;background:#fffefa;color:#342b20;padding:10px 12px;font:500 12px 'Be Vietnam Pro',sans-serif}
+.home-search-query{flex:1}
+.home-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.home-search-result{display:flex;align-items:center;gap:11px;min-width:0;padding:11px 13px;border:1px solid #e7dfd2;background:#fffefa;text-align:left;color:#382f23}
+.home-search-result:hover{border-color:#b39468;background:#f8f2e8}
+.home-search-result-type{flex:0 0 auto;min-width:70px;color:#9a7548;font-size:10px;font-weight:700}
+.home-search-result-copy{display:flex;flex:1;flex-direction:column;min-width:0;gap:3px}
+.home-search-result-copy strong{overflow:hidden;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.home-search-result-copy small{overflow:hidden;color:#8a8174;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.home-search-result>i{color:#a17c4e}
+.home-search-empty{grid-column:1/-1;margin:0;padding:12px 14px;background:#fffefa;color:#817564;font-size:11px}
+.home-milestone-image{display:block;width:100%;max-height:145px;object-fit:cover;margin:0 0 12px;border-radius:3px}
+.home-person-card .person-portrait img{width:100%;height:100%;object-fit:cover}
+@media(max-width:700px){.home-search-results{grid-template-columns:1fr}.home-search-form{align-items:stretch;flex-direction:column}}
+
+
+
+/* Homepage search layout */
+.search-form{display:grid;grid-template-columns:minmax(150px,.32fr) minmax(220px,1fr) auto;align-items:end;gap:12px}
+.search-form>i{display:none}
+@media(max-width:700px){.search-form{grid-template-columns:1fr}.search-form button{width:100%}}
+
+
+/* Homepage search results: one result per full-width row. */
+#homeSearchResults.home-search-results {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 7px !important;
+  width: 100% !important;
+  margin-top: 14px !important;
+}
+#homeSearchResults.home-search-results[hidden] { display: none !important; }
+#homeSearchResults .home-search-result {
+  display: grid !important;
+  grid-template-columns: 110px minmax(0, 1fr) 18px !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 58px !important;
+  padding: 11px 15px !important;
+}
+#homeSearchResults .home-search-result-copy { min-width: 0; }
+#homeSearchResults .home-search-result-copy strong,
+#homeSearchResults .home-search-result-copy small {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+#homeSearchResults .home-search-empty {
+  width: 100%;
+  grid-column: auto !important;
+}
+@media (max-width: 560px) {
+  #homeSearchResults .home-search-result {
+    grid-template-columns: 78px minmax(0, 1fr) 16px !important;
+    padding: 10px 11px !important;
+  }
+}

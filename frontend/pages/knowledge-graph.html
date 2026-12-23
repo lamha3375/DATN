@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="Khám phá mạng lưới nhân vật, sự kiện, địa điểm và tư liệu lịch sử Tây Sơn qua đồ thị tri thức.">
+    <meta name="description" content="Bản đồ tri thức kết nối các nhân vật, sự kiện, địa điểm và tư liệu lịch sử Việt Nam trước, trong và sau thời kỳ Tây Sơn.">
 
     <meta name="theme-color" content="#f8f5ee">
 
@@ -23,7 +23,8 @@
     <link rel="stylesheet" href="../css/chat-widget.css">
 
     <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
-  <link rel="stylesheet" href="../css/ui-overrides.css">\n</head>
+  <link rel="stylesheet" href="../css/ui-overrides.css">
+</head>
 
 <body>
 
@@ -86,15 +87,14 @@
                 <h1>Bản đồ <span>tri thức</span></h1>
 
                 <p>
-                    Mỗi nhân vật, sự kiện và địa danh đều có những mối liên hệ
-                    riêng. Hãy bắt đầu từ một thực thể và lần theo những kết nối
-                    để khám phá lịch sử Tây Sơn.
+                    Bản đồ trực quan hóa các mối liên hệ giữa nhân vật, sự kiện,
+                    địa danh và tư liệu trong phạm vi lịch sử Việt Nam
+                    tiền kỳ, thời kỳ Tây Sơn và hậu Tây Sơn.
                 </p>
 
                 <div class="graph-hero-note">
                     <i class="bi bi-lightbulb"></i>
-                    Chọn một thực thể để bắt đầu. Bạn có thể mở rộng sơ đồ
-                    theo từng bước thay vì phải xem toàn bộ dữ liệu cùng lúc.
+                    Bắt đầu từ bản đồ tổng quan, tìm bất kỳ nhân vật, sự kiện, địa điểm hay nguồn tư liệu nào; sau đó lần theo từng nhánh kết nối.
                 </div>
 
             </div>
@@ -108,7 +108,7 @@
             <div class="graph-heading">
                 <div>
                     <span class="section-eyebrow">KHÔNG GIAN KHÁM PHÁ</span>
-                    <h2>Mạng lưới lịch sử Tây Sơn</h2>
+                    <h2>Toàn cảnh mạng lưới lịch sử Việt Nam</h2>
                     <p>Khám phá các thực thể và những mối quan hệ xung quanh chúng.</p>
                 </div>
 
@@ -135,26 +135,33 @@
                     <div class="graph-toolbar">
 
                         <div class="graph-search">
-                            <i class="bi bi-search"></i>
-
-                            <select id="graph-search-type" aria-label="Loại thực thể cần tìm">
+                            <div class="graph-search-filters">
+                              <label class="graph-search-field">
+                                <span>Loại thực thể</span>
+                                <select id="graph-search-type" aria-label="Lọc loại thực thể">
                                 <option value="">Tất cả</option>
                                 <option value="NhanVat">Nhân vật</option>
                                 <option value="SuKien">Sự kiện</option>
                                 <option value="DiaDiem">Địa điểm</option>
                                 <option value="TheLuc">Thế lực</option>
                                 <option value="NguonTaiLieu">Tư liệu</option>
-                            </select>
-
-                            <input
-                                type="search"
-                                id="graph-search-input"
-                                placeholder="Nhập tên, địa danh hoặc từ khóa (vd: Quang Trung, Bình Định, trận đánh...)"
-                                autocomplete="off"
-                                aria-label="Tìm kiếm nhân vật, sự kiện, địa điểm và tư liệu">
-
-                            <button type="button" id="graph-search-btn">Tìm kiếm</button>
-
+                                <option value="Battle">Trận đánh</option>
+                                <option value="Campaign">Chiến dịch</option>
+                                <option value="Policy">Chính sách</option>
+                                <option value="Document">Văn kiện</option>
+                                <option value="Unit">Đơn vị</option>
+                                <option value="Tactics">Chiến thuật</option>
+                                </select>
+                              </label>
+                              <label class="graph-search-field graph-search-name">
+                                <span>Nhập tên hoặc từ khóa</span>
+                                <input type="search" id="graph-search-input"
+                                  placeholder="Ví dụ: Nguyễn Huệ, Ngọc Hồi, Bình Định..."
+                                  autocomplete="off"
+                                  aria-label="Nhập tên nhân vật, sự kiện hoặc địa danh">
+                              </label>
+                              <button type="button" id="graph-search-btn">Tìm kiếm</button>
+                            </div>
                             <div id="search-results" class="search-results" hidden></div>
                         </div>
 
@@ -189,7 +196,7 @@
                         <div class="graph-card-title">
                             <span class="section-eyebrow">BẢN ĐỒ KẾT NỐI</span>
                             <h3>Mạng lưới quan hệ lịch sử</h3>
-                            <p class="graph-card-description">Bắt đầu từ một nhân vật. Chọn nút để xem thông tin; nhấn dấu + để mở rộng, dấu − để thu gọn nhánh quan hệ.</p>
+                            <p class="graph-card-description">Chọn nút để làm tâm sơ đồ · nhấn dấu + để tải các kết nối · nhấp đúp để mở hồ sơ.</p>
                         </div>
 
                         <div class="graph-card-actions">
@@ -226,7 +233,7 @@
                         </div>
 
                         <div id="knowledge-network"
-                             aria-label="Đồ thị tri thức lịch sử Tây Sơn"></div>
+                             aria-label="Đồ thị tri thức lịch sử Việt Nam"></div>
                         <div id="graph-node-controls" class="graph-node-controls" aria-label="Điều khiển mở rộng nhánh"></div>
 
                         <div class="graph-canvas-legend" id="graph-canvas-legend" aria-label="Chú giải loại nút"><span class="canvas-legend-title">CHÚ GIẢI</span><div id="graph-legend-items"><span class="legend-empty">Các loại nút sẽ hiển thị tại đây</span></div></div>
@@ -259,89 +266,11 @@
 
                 </section>
 
-                <!-- DETAIL -->
-                <aside class="graph-detail-panel">
-
-                    <div class="detail-panel-heading">
-                        <div>
-                            <span class="section-eyebrow">KHÁM PHÁ</span>
-                            <h3>Thông tin</h3>
-                        </div>
-
-                        <span class="detail-heading-icon">
-                            <i class="bi bi-journal-text"></i>
-                        </span>
-                    </div>
-
-                    <div id="detail-placeholder" class="detail-placeholder">
-                        <div class="placeholder-icon">
-                            <i class="bi bi-cursor"></i>
-                        </div>
-
-                        <h4>Bắt đầu khám phá</h4>
-
-                        <p>
-                            Đồ thị bắt đầu từ Nguyễn Huệ. Chọn một nút để xem thông tin,
-                            hoặc dùng tìm kiếm để chuyển sang nhân vật khác.
-                        </p>
-
-                        <div class="placeholder-tip">
-                            <i class="bi bi-lightbulb"></i>
-                            Bạn cũng có thể tìm kiếm thực thể bằng thanh tìm kiếm phía trên.
-                        </div>
-                    </div>
-
-                    <div id="detail-content" hidden>
-
-                        <div id="detail-type" class="detail-entity-type"></div>
-
-                        <h4 id="detail-name" class="detail-entity-name"></h4>
-
-                        <p id="detail-business-id" class="detail-business-id"></p>
-
-                        <div class="detail-divider"></div>
-
-                        <section class="detail-properties">
-                            <h5>
-                                <i class="bi bi-card-text"></i>
-                                Thông tin
-                            </h5>
-
-                            <div id="detail-properties-list"></div>
-                        </section>
-
-                        <div class="detail-divider"></div>
-
-                        <section class="detail-relations">
-                            <p class="relation-description">Các thực thể được kết nối trực tiếp với đối tượng đang chọn.</p>
-                            <div class="relation-heading">
-                                <h5>
-                                    <i class="bi bi-diagram-3"></i>
-                                    Mối quan hệ
-                                </h5>
-
-                                <span id="relation-count">0</span>
-                            </div>
-
-                            <div id="detail-relations-list"></div>
-
-                        </section>
-
-                        <button type="button" id="expand-node-btn" class="expand-node-btn">
-                            <i class="bi bi-plus-circle"></i>
-                            Khám phá các kết nối
-                        </button>
-
-                    </div>
-
-                </aside>
-
             </div>
 
             <p class="graph-disclaimer">
                 <i class="bi bi-info-circle"></i>
-                Sơ đồ được mở rộng theo từng bước để giúp việc khám phá
-                các mối liên hệ lịch sử trở nên trực quan và dễ theo dõi hơn.
+                Chọn một nút rồi nhấn dấu + để xem các thực thể có quan hệ trực tiếp trong dữ liệu.
             </p>
 
         </div>

@@ -127,8 +127,9 @@ class TimelineService:
                 DISTINCT CASE
                     WHEN p IS NULL THEN null
                     ELSE {
-                        id: elementId(p),
-                        business_id: p.id,
+                        id: coalesce(p.id, p.person_id),
+                        graph_node_id: elementId(p),
+                        business_id: coalesce(p.id, p.person_id),
                         name: coalesce(
                             p.name,
                             p.full_name,

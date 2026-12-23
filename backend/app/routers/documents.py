@@ -10,6 +10,7 @@ from fastapi import (
     APIRouter,
     UploadFile,
     File,
+    Form,
     HTTPException,
     status,
 )
@@ -17,6 +18,7 @@ from fastapi import (
 from starlette.concurrency import run_in_threadpool
 
 from app.core.neo4j_connection import neo4j_connection
+from app.core.config import settings
 
 from app.services.document_service import (
     DocumentService,
@@ -223,7 +225,7 @@ def _update_document_file(
     RETURN df.document_id AS document_id
     """
 
-    with driver.session() as session:
+    with driver.session(database=settings.NEO4J_DATABASE) as session:
         record = session.run(
             query,
             document_id=document_id,
@@ -350,6 +352,30 @@ def _save_manifest(manifest: dict[str, Any]) -> None:
         raise
 
 
+def _validate_source_id(source_id: Optional[str]) -> Optional[str]:
+    """Chỉ chấp nhận Source ID đã tồn tại trong Neo4j; không tự suy đoán mapping."""
+    normalized = source_id.strip() if source_id else None
+    if not normalized:
+        return None
+
+    driver = neo4j_connection.get_driver()
+    query = """
+    MATCH (source:Source)
+    WHERE source.source_id = $source_id
+       OR source.id = $source_id
+    RETURN count(source) AS matches
+    """
+    with driver.session(database=settings.NEO4J_DATABASE) as session:
+        record = session.run(query, source_id=normalized).single()
+
+    if not record or record["matches"] != 1:
+        raise ValueError(
+            f"source_id '{normalized}' không tồn tại hoặc không duy nhất trong Source catalog."
+        )
+
+    return normalized
+
+
 # ============================================================
 # PDF PROCESSING PIPELINE
 # ============================================================
@@ -358,6 +384,7 @@ def _process_pdf_in_batches(
     pdf_bytes: bytes,
     filename: str,
     relative_path: Optional[str] = None,
+    source_id: Optional[str] = None,
 ) -> dict:
     """
     Xử lý một PDF hoàn chỉnh.
@@ -413,6 +440,7 @@ def _process_pdf_in_batches(
             document,
             document_id=document_id,
             content_hash=content_hash,
+            source_id=source_id,
         )
 
         chunks = chunk_result.chunks
@@ -481,6 +509,7 @@ def _process_pdf_in_batches(
             "document_name": filename,
             "document_id": document_id,
             "content_hash": content_hash,
+            "source_id": source_id,
             "total_pages": total_pages,
             "extracted_pages": extracted_pages,
             "total_chunks": len(chunks),
@@ -927,16 +956,22 @@ def store_document_embeddings(
 )
 async def process_document(
     file: UploadFile = File(...),
+    source_id: Optional[str] = Form(default=None),
 ):
     try:
         filename = _validate_pdf_filename(file.filename)
 
         pdf_bytes = await _read_pdf_upload(file)
+        verified_source_id = await run_in_threadpool(
+            _validate_source_id,
+            source_id,
+        )
 
         return await run_in_threadpool(
             _process_pdf_in_batches,
             pdf_bytes,
             filename,
+            source_id=verified_source_id,
         )
 
     except HTTPException:

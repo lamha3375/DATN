@@ -31,15 +31,6 @@ document.addEventListener("DOMContentLoaded", () => {
         reset: $("reset-graph-btn"),
         retry: $("graph-retry-btn"),
         clearFocus: $("clear-focus-btn"),
-
-        placeholder: $("detail-placeholder"),
-        content: $("detail-content"),
-        type: $("detail-type"),
-        name: $("detail-name"),
-        businessId: $("detail-business-id"),
-        properties: $("detail-properties-list"),
-        relations: $("detail-relations-list"),
-        relationCount: $("relation-count"),
         expand: $("expand-node-btn")
     };
 
@@ -230,7 +221,34 @@ document.addEventListener("DOMContentLoaded", () => {
         TAC_DONG_QUYEN_LUC: "Tác động đến quyền lực",
         TAC_ONG_QUYEN_LUC: "Tác động đến quyền lực",
         DONG_CO_KHOI_NGHIA: "Khởi nghĩa",
-        ONG_CO_KHOI_NGHIA: "Khởi nghĩa"
+        ONG_CO_KHOI_NGHIA: "Khởi nghĩa",
+        PARENT_OF: "Cha/mẹ của",
+        CHILD_OF: "Con của",
+        SIBLING_OF: "Anh/chị/em ruột với",
+        SPOUSE_OF: "Vợ/chồng với",
+        MARRIED_TO: "Kết hôn với",
+        TEACHER_OF: "Dạy học cho",
+        STUDENT_OF: "Là học trò của",
+        COMMANDS: "Chỉ huy",
+        SERVES: "Phụng sự",
+        ALLIED_WITH: "Liên minh với",
+        OPPOSED_TO: "Đối địch với",
+        NEGOTIATES_WITH: "Đàm phán với",
+        SUCCESSOR_OF: "Kế tục",
+        PARTICIPATED_IN: "Tham gia sự kiện",
+        SOURCED_FROM: "Có dẫn nguồn từ",
+        BELONGS_TO: "Thuộc về",
+        DEFEATED: "Đánh bại",
+        PART_OF_CAMPAIGN: "Thuộc chiến dịch",
+        ISSUED: "Ban hành",
+        KILLED: "Giết",
+        UNCLE_OF: "Chú/bác/cậu của",
+        HALF_SIBLING_OF: "Anh/chị/em cùng cha hoặc mẹ",
+        GRANDPARENT_OF: "Ông/bà của",
+        FATHER_IN_LAW_OF: "Cha vợ/cha chồng của",
+        SON_IN_LAW_OF: "Con rể của",
+        ADVISED: "Cố vấn cho",
+        APPOINTED_TO: "Được bổ nhiệm vào"
     };
 
     const COLORS = {
@@ -368,26 +386,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function setLoading(value) {
-        el.loading.hidden = !value;
+        if (el.loading) el.loading.hidden = !value;
     }
 
     function showError(message) {
-        el.errorMessage.textContent = message;
-        el.error.hidden = false;
-        el.empty.hidden = true;
+        if (el.errorMessage) el.errorMessage.textContent = message;
+        if (el.error) el.error.hidden = false;
+        if (el.empty) el.empty.hidden = true;
     }
 
     function hideError() {
-        el.error.hidden = true;
+        if (el.error) el.error.hidden = true;
     }
 
+
     function updateStatus(message) {
-        el.status.textContent = message;
+        if (el.status) el.status.textContent = message;
     }
 
     function getEnabledRelationGroups() {
         if (!el.filter) return new Set();
-        return new Set(Array.from(el.filter.querySelectorAll('input[data-relation-type]:checked'))
+        return new Set(Array.from(el.filter?.querySelectorAll('input[data-relation-type]:checked'))
             .map(input => input.dataset.relationType));
     }
 
@@ -406,11 +425,11 @@ document.addEventListener("DOMContentLoaded", () => {
     function getRelationGroup(edge) {
         const type = normalizeRelationType(edge?.type || edge?.display_type);
 
-        if (/CHA_ME|CHA_CUA|ME_CUA|ANH_EM|VO_CHONG|VO_CUA|CHONG_CUA|CON_CUA|HUYET_THONG|GIA_DINH/.test(type)) return "family";
-        if (/DONG_MINH|LIEN_MINH|BAN_BE|THAN_CAN|UNG_HO|HO_TRO|CUU_MANG|CUU_GIUP|CUNG_CHI_HUONG|THAM_GIA|CHU_TRI|THAM_DU|THAM_CHIEN/.test(type)) return "allies";
-        if (/CHI_HUY|CHU_TUONG|CAP_TREN|CAP_DUOI|LANH_DAO|PHUC_VU|THUOC_QUYEN|THUOC_DUOI|TUONG_LINH/.test(type)) return "hierarchy";
-        if (/THAY_HOC|THAY_DAY|DAY_DO|TRUYEN_DAY|HOC_TRO|MON_DE|KE_THUA/.test(type)) return "teachers";
-        if (/DOI_THU|DOI_DAU|CHONG_DOI|KE_THU|PHAN_BOI|DANH_BAI|TIEU_DIET|HA_SAT|XU_TU|TRANH_GIANH/.test(type)) return "opponents";
+        if (/CHA_ME|CHA_CUA|ME_CUA|ANH_EM|VO_CHONG|VO_CUA|CHONG_CUA|CON_CUA|HUYET_THONG|GIA_DINH|PARENT_OF|CHILD_OF|SIBLING_OF|SPOUSE_OF|MARRIED_TO|UNCLE_OF|GRANDPARENT_OF|HALF_SIBLING/.test(type)) return "family";
+        if (/DONG_MINH|LIEN_MINH|BAN_BE|THAN_CAN|UNG_HO|HO_TRO|CUU_MANG|CUU_GIUP|CUNG_CHI_HUONG|THAM_GIA|CHU_TRI|THAM_DU|THAM_CHIEN|PARTICIPATED_IN|ALLIED_WITH/.test(type)) return "allies";
+        if (/CHI_HUY|CHU_TUONG|CAP_TREN|CAP_DUOI|LANH_DAO|PHUC_VU|THUOC_QUYEN|THUOC_DUOI|TUONG_LINH|COMMANDS|SERVES|APPOINTED_TO/.test(type)) return "hierarchy";
+        if (/THAY_HOC|THAY_DAY|DAY_DO|TRUYEN_DAY|HOC_TRO|MON_DE|KE_THUA|TEACHER_OF|STUDENT_OF/.test(type)) return "teachers";
+        if (/DOI_THU|DOI_DAU|CHONG_DOI|KE_THU|PHAN_BOI|DANH_BAI|TIEU_DIET|HA_SAT|XU_TU|TRANH_GIANH|OPPOSED_TO|DEFEATED|KILLED/.test(type)) return "opponents";
 
         return "other";
     }
@@ -441,7 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <input type="checkbox" data-relation-type="${escapeHTML(key)}" ${checked ? "checked" : ""}>
                 <span>${escapeHTML(item.label)}</span>
             </label>`;
-        el.filter.innerHTML = primary.length
+        if (el.filter) el.filter.innerHTML = primary.length
             ? primary.map(item => checkbox(item, true)).join("")
             : '<p class="kg-filter-empty">Nhân vật/nút này chưa có quan hệ thuộc nhóm chính.</p>';
         if (extended.length) {
@@ -667,11 +686,11 @@ document.addEventListener("DOMContentLoaded", () => {
                  normalizeId(edge.target) === state.rootId)) visibleEdges++;
         });
 
-        el.totalNodes.textContent = state.nodeMap.size;
-        el.totalEdges.textContent = state.edgeMap.size;
+        if (el.totalNodes) el.totalNodes.textContent = state.nodeMap.size;
+        if (el.totalEdges) el.totalEdges.textContent = state.edgeMap.size;
 
-        el.visibleNodes.textContent = visibleNodes;
-        el.visibleEdges.textContent = visibleEdges;
+        if (el.visibleNodes) el.visibleNodes.textContent = visibleNodes;
+        if (el.visibleEdges) el.visibleEdges.textContent = visibleEdges;
     }
 
     // ================================================
@@ -729,7 +748,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateZoomLevel() {
         if (!state.network || !el.zoomLevel) return;
-        el.zoomLevel.textContent = `${Math.round(state.network.getScale() * 100)}%`;
+        if (el.zoomLevel) el.zoomLevel.textContent = `${Math.round(state.network.getScale() * 100)}%`;
     }
 
     function changeZoom(factor) {
@@ -751,7 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const dom = state.network.canvasToDOM(pos);
             visible.push({ id, x: dom.x, y: dom.y, expanded: isExpanded });
         });
-        el.nodeControls.innerHTML = visible.map(item => `
+        if (el.nodeControls) el.nodeControls.innerHTML = visible.map(item => `
             <button type="button" class="kg-node-toggle ${item.expanded ? 'is-expanded' : ''}"
                 data-node-id="${escapeHTML(item.id)}"
                 style="left:${item.x + 15}px;top:${item.y - 25}px"
@@ -843,8 +862,25 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         state.network.on("click", params => {
-            if (params.nodes.length) {
-                focusNode(params.nodes[0]);
+            if (!params.nodes.length) return;
+            const nodeId = normalizeId(params.nodes[0]);
+            if (!state.nodeMap.has(nodeId)) return;
+            focusNode(nodeId);
+            showDetails(nodeId);
+        });
+
+        // Nhấp đúp mới rời bản đồ để mở hồ sơ chuyên sâu.
+        state.network.on("doubleClick", params => {
+            if (!params.nodes.length) return;
+            const node = state.nodeMap.get(normalizeId(params.nodes[0]));
+            if (!node) return;
+            const type = getNodeType(node);
+            const businessId = node.business_id || node.properties?.id ||
+                node.properties?.person_id || node.properties?.event_id;
+            if (type === "Person" && businessId) {
+                window.location.href = `characters.html?id=${encodeURIComponent(businessId)}`;
+            } else if (type === "Event" && businessId) {
+                window.location.href = `timeline.html?eventId=${encodeURIComponent(businessId)}`;
             }
         });
 
@@ -917,7 +953,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateCounters();
 
         const hasVisibleNodes = Array.from(state.nodeMap.values()).some(isNodeAllowed);
-        el.empty.hidden = hasVisibleNodes;
+        if (el.empty) el.empty.hidden = hasVisibleNodes;
         updateGraphLegend();
     }
 
@@ -927,8 +963,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function clearDetails() {
         state.selectedId = null;
-        el.placeholder.hidden = false;
-        el.content.hidden = true;
         if (el.clearFocus) el.clearFocus.hidden = true;
         refreshGraphAppearance();
     }
@@ -969,7 +1003,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!el.expand) return;
         const expanded = state.expandedIds.has(normalizeId(nodeId));
         el.expand.disabled = false;
-        el.expand.innerHTML = expanded
+        if (el.expand) el.expand.innerHTML = expanded
             ? '<i class="bi bi-dash-circle"></i> Thu gọn nhánh này'
             : '<i class="bi bi-plus-circle"></i> Mở rộng các mối quan hệ';
         el.expand.dataset.action = expanded ? "collapse" : "expand";
@@ -977,29 +1011,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showDetails(nodeId) {
         nodeId = normalizeId(nodeId);
-
         const node = state.nodeMap.get(nodeId);
         if (!node) return;
 
+        // Không mở popup/khung nổi khi người dùng chọn nút.
+        // Chỉ cập nhật trạng thái chọn và bộ lọc quan hệ của sơ đồ.
         state.selectedId = nodeId;
-
-        el.placeholder.hidden = true;
-        el.content.hidden = false;
-
-        const type = getNodeType(node);
-
-        el.type.textContent = LABELS[type] || "Thực thể";
-        el.name.textContent = getNodeName(node);
-
-        el.businessId.textContent = node.business_id
-            ? `Mã thực thể: ${node.business_id}`
-            : "";
-
-        renderProperties(node.properties || {});
         renderRelationFilters(nodeId);
-        renderRelations(nodeId);
-
         refreshGraphAppearance();
+        updateStatus(`Đang xem: ${getNodeName(node)}`);
         if (el.clearFocus) el.clearFocus.hidden = false;
         updateExpandButton(nodeId);
     }
@@ -1023,7 +1043,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .slice(0, 20);
 
         if (!entries.length) {
-            el.properties.innerHTML = `
+            if (el.properties) el.properties.innerHTML = `
                 <p class="detail-empty">
                     Chưa có thông tin chi tiết cho thực thể này.
                 </p>
@@ -1031,7 +1051,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        el.properties.innerHTML = entries.map(item => {
+        if (el.properties) el.properties.innerHTML = entries.map(item => {
             const isWide =
                 WIDE_PROPERTIES.has(item.key) ||
                 item.value.length > 150;
@@ -1057,10 +1077,10 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderRelations(nodeId) {
         const relations = getRelations(nodeId);
 
-        el.relationCount.textContent = relations.length;
+        if (el.relationCount) el.relationCount.textContent = relations.length;
 
         if (!relations.length) {
-            el.relations.innerHTML = `
+            if (el.relations) el.relations.innerHTML = `
                 <p class="detail-empty">
                     Chưa có kết nối được tải. Hãy chọn “Khám phá các kết nối”
                     để tìm hiểu thêm về thực thể này.
@@ -1069,7 +1089,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        el.relations.innerHTML = relations.map(relation => {
+        if (el.relations) el.relations.innerHTML = relations.map(relation => {
             const name = getNodeName(relation.relatedNode);
             const type = getRelationshipName(relation.edge);
 
@@ -1186,12 +1206,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (!selectedNodes.length) {
-            el.empty.hidden = false;
+            if (el.empty) el.empty.hidden = false;
             updateStatus("Chưa có dữ liệu");
             return;
         }
 
-        el.empty.hidden = true;
+        if (el.empty) el.empty.hidden = true;
 
         state.network.fit({
             animation: {
@@ -1210,7 +1230,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         setLoading(true);
         hideError();
-        el.empty.hidden = true;
+        if (el.empty) el.empty.hidden = true;
 
         updateStatus("Đang tải dữ liệu");
 
@@ -1222,9 +1242,47 @@ document.addEventListener("DOMContentLoaded", () => {
             const params = new URLSearchParams(window.location.search);
             const requestedNodeType = params.get("nodeType") || "Person";
             const requestedName = params.get("personName") || params.get("character") ||
-                params.get("person") || params.get("name") || "Nguyễn Huệ";
+                params.get("person") || params.get("name") || "";
             const requestedNodeId = params.get("nodeId") || params.get("personId") ||
                 params.get("characterId");
+
+            // Mặc định là bản đồ tổng quan nhiều loại thực thể, không neo vào Nguyễn Huệ.
+            if (!requestedNodeId && !requestedName) {
+                const overview = await API.get("/api/graph/", { limit: 80 });
+                if (!Array.isArray(overview?.nodes) || !Array.isArray(overview?.edges)) {
+                    throw new Error("Dữ liệu tổng quan đồ thị không hợp lệ.");
+                }
+                if (!state.network) initializeNetwork();
+                state.nodeMap.clear(); state.edgeMap.clear();
+                state.nodes.clear(); state.edges.clear();
+                state.expandedIds.clear(); state.expansionHistory.clear();
+                state.selectedId = null; state.rootId = null;
+                mergeData({ nodes: overview.nodes, edges: overview.edges });
+                state.network.unselectAll();
+                state.network.fit({ animation: { duration: 500, easingFunction: "easeInOutQuad" } });
+
+                // Mỗi lần mở bản đồ, chọn ngẫu nhiên một nhân vật hoặc sự kiện làm điểm bắt đầu.
+                const candidates = overview.nodes.filter(node => {
+                    const labels = Array.isArray(node.labels) ? node.labels : [node.labels];
+                    return labels.some(label => ["Person", "NhanVat", "Event", "SuKien"].includes(label));
+                });
+                const connected = candidates.filter(node =>
+                    overview.edges.some(edge => normalizeId(edge.source) === normalizeId(node.id) ||
+                                                normalizeId(edge.target) === normalizeId(node.id))
+                );
+                const pool = connected.length ? connected : candidates;
+                if (pool.length) {
+                    const starter = pool[Math.floor(Math.random() * pool.length)];
+                    focusNode(starter.id);
+                    await expandNode(starter.id);
+                    updateStatus(`Điểm bắt đầu ngẫu nhiên: ${getNodeName(starter)} · ${overview.returned_nodes || overview.nodes.length} nút tổng quan`);
+                } else {
+                    updateStatus("Chưa có nút nhân vật hoặc sự kiện để làm điểm bắt đầu.");
+                }
+                updateCounters();
+                scheduleNodeControls();
+                return;
+            }
 
             let response;
             if (requestedNodeId) {
@@ -1335,8 +1393,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!API) throw new Error("Không tìm thấy ApiClient.");
 
         state.expanding = true;
-        el.expand.disabled = true;
-        el.expand.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Đang tải...';
+        if (el.expand) {
+            el.expand.disabled = true;
+            if (el.expand) el.expand.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Đang tải...';
+        }
 
         // Nút được mở rộng trở thành tâm khám phá hiện tại.
         state.rootId = nodeId;
@@ -1373,7 +1433,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 scale: 1.05,
                 animation: { duration: 450, easingFunction: "easeInOutQuad" }
             });
-            updateStatus("Đã mở rộng các mối quan hệ");
+            const addedRelations = response.edges.length;
+            updateStatus(addedRelations
+                ? `Đã tải ${addedRelations} quan hệ trực tiếp`
+                : "Thực thể này chưa có quan hệ trực tiếp trong dữ liệu.");
             scheduleNodeControls();
         } finally {
             state.expanding = false;
@@ -1423,10 +1486,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // ================================================
 
     function renderSearchResults(results) {
-        el.searchResults.hidden = false;
+        if (el.searchResults) el.searchResults.hidden = false;
 
         if (!results.length) {
-            el.searchResults.innerHTML = `
+            if (el.searchResults) el.searchResults.innerHTML = `
                 <div class="search-no-result">
                     Không tìm thấy thực thể phù hợp.
                 </div>
@@ -1434,7 +1497,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        el.searchResults.innerHTML = results.map((item, index) => {
+        if (el.searchResults) el.searchResults.innerHTML = results.map((item, index) => {
             const labels = Array.isArray(item.labels)
                 ? item.labels
                 : [item.labels];
@@ -1450,7 +1513,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </button>`;
         }).join("");
 
-        el.searchResults.querySelectorAll(".search-result-item").forEach(button => {
+        el.searchResults?.querySelectorAll(".search-result-item").forEach(button => {
             button.addEventListener("click", () => {
                 selectSearchResult(results[Number(button.dataset.index)]);
             });
@@ -1459,8 +1522,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function matchesSearchType(item, selectedType) {
         if (!selectedType || selectedType === "all") return true;
-        const labels = Array.isArray(item.labels) ? item.labels : [item.labels || item.entity_type || item.node_type];
-        if (item.display_labels) labels.push(...(Array.isArray(item.display_labels) ? item.display_labels : [item.display_labels]));
+        const labels = Array.isArray(item.labels)
+            ? [...item.labels]
+            : [item.labels || item.entity_type || item.node_type];
+        if (item.display_labels) {
+            labels.push(...(Array.isArray(item.display_labels)
+                ? item.display_labels
+                : [item.display_labels]));
+        }
         const aliases = {
             NhanVat: ["NhanVat", "Person"], Person: ["NhanVat", "Person"],
             SuKien: ["SuKien", "Event"], Event: ["SuKien", "Event"],
@@ -1472,14 +1541,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function searchEntities() {
-        const keyword = el.searchInput.value.trim();
+        const keyword = el.searchInput?.value.trim();
         if (!keyword) { el.searchInput.focus(); return; }
         if (!API) { showError("Không tìm thấy ApiClient."); return; }
 
         const requestId = ++state.searchRequest;
         const selectedType = el.searchType?.value || "";
         el.searchButton.disabled = true;
-        el.searchButton.textContent = "Đang tìm...";
+        if (el.searchButton) el.searchButton.textContent = "Đang tìm...";
         try {
             // Ưu tiên lọc ở backend; nếu backend chưa hỗ trợ nhãn tiếng Việt thì fallback lọc phía client.
             let response = await API.get("/api/graph/search", {
@@ -1499,12 +1568,12 @@ document.addEventListener("DOMContentLoaded", () => {
             renderSearchResults(results);
         } catch (error) {
             console.error("Search error:", error);
-            el.searchResults.hidden = false;
-            el.searchResults.innerHTML = `<div class="search-no-result">${escapeHTML(error.message || "Không thể tìm kiếm.")}</div>`;
+            if (el.searchResults) el.searchResults.hidden = false;
+            if (el.searchResults) el.searchResults.innerHTML = `<div class="search-no-result">${escapeHTML(error.message || "Không thể tìm kiếm.")}</div>`;
         } finally {
             if (requestId === state.searchRequest) {
                 el.searchButton.disabled = false;
-                el.searchButton.textContent = "Tìm kiếm";
+                if (el.searchButton) el.searchButton.textContent = "Tìm kiếm";
             }
         }
     }
@@ -1512,7 +1581,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function selectSearchResult(result) {
         if (!result) return;
 
-        el.searchResults.hidden = true;
+        if (el.searchResults) el.searchResults.hidden = true;
 
         const nodeId = normalizeId(result.node_id || result.id);
 
@@ -1577,20 +1646,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    el.searchButton.addEventListener("click", searchEntities);
+    el.searchButton?.addEventListener("click", searchEntities);
 
-    el.searchInput.addEventListener("keydown", event => {
+    el.searchInput?.addEventListener("keydown", event => {
         if (event.key === "Enter") searchEntities();
 
         if (event.key === "Escape") {
-            el.searchResults.hidden = true;
+            if (el.searchResults) el.searchResults.hidden = true;
         }
     });
 
-    el.searchInput.addEventListener("input", () => {
-        const value = el.searchInput.value.trim();
+    el.searchInput?.addEventListener("input", () => {
+        const value = el.searchInput?.value.trim();
         if (!value) {
-            el.searchResults.hidden = true;
+            if (el.searchResults) el.searchResults.hidden = true;
             return;
         }
         if (value.length >= 2) {
@@ -1600,17 +1669,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (el.searchType) el.searchType.addEventListener("change", () => {
-        if (el.searchInput.value.trim().length >= 2) searchEntities();
+        if (el.searchInput?.value.trim().length >= 2) searchEntities();
     });
 
-    el.filter.addEventListener("change", () => {
+    el.filter?.addEventListener("change", () => {
         applyFilter();
-        if (state.selectedId) renderRelations(state.selectedId);
-        el.searchResults.hidden = true;
+        if (el.searchResults) el.searchResults.hidden = true;
         scheduleNodeControls();
     });
 
-    el.fit.addEventListener("click", () => {
+    el.fit?.addEventListener("click", () => {
         if (!state.network) return;
 
         state.network.fit({
@@ -1622,19 +1690,19 @@ document.addEventListener("DOMContentLoaded", () => {
         scheduleNodeControls();
     });
 
-    el.reset.addEventListener("click", () => {
-        el.filter.querySelectorAll('input[type="checkbox"]').forEach(input => input.checked = true);
+    el.reset?.addEventListener("click", () => {
+        el.filter?.querySelectorAll('input[type="checkbox"]').forEach(input => input.checked = true);
         state.rootId = null;
-        el.searchInput.value = "";
-        el.searchResults.hidden = true;
+        if (el.searchInput) el.searchInput.value = "";
+        if (el.searchResults) el.searchResults.hidden = true;
 
         state.searchRequest++;
         loadGraph();
     });
 
-    el.retry.addEventListener("click", loadGraph);
+    el.retry?.addEventListener("click", loadGraph);
 
-    el.expand.addEventListener("click", async () => {
+    if (el.expand) el.expand.addEventListener("click", async () => {
         if (!state.selectedId) return;
         const nodeId = state.selectedId;
         try {
@@ -1649,7 +1717,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("click", event => {
         if (!event.target.closest(".graph-search")) {
-            el.searchResults.hidden = true;
+            if (el.searchResults) el.searchResults.hidden = true;
         }
     });
 

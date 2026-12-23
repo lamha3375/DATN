@@ -1,5 +1,6 @@
 
 import json
+import logging
 from typing import Any, Dict, List, Optional
 
 from google import genai
@@ -12,6 +13,9 @@ from app.schemas.answer import (
     AnswerSource,
     GeneratedAnswer
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 class AnswerGenerationService:
@@ -90,7 +94,8 @@ class AnswerGenerationService:
                 if source_id else None
             )
 
-            if not document_name and not source_id:
+            # Do not expose a technical source_id as the visible title.
+            if not document_name:
                 return
 
             key = (
@@ -107,9 +112,7 @@ class AnswerGenerationService:
 
             result.append(
                 AnswerSource(
-                    document_name=(
-                        document_name or source_id
-                    ),
+                    document_name=document_name,
                     page_number=page_number,
                     chunk_id=chunk_id,
                     source_id=source_id
@@ -244,14 +247,51 @@ class AnswerGenerationService:
                 "Gemini không trả về nội dung."
             )
 
-        try:
-            data = json.loads(response_text)
-        except json.JSONDecodeError as exc:
-            raise RuntimeError(
-                "Không thể phân tích JSON trả về từ Gemini."
-            ) from exc
+        # Gemini đôi khi trả JSON nằm trong markdown fence hoặc có
+        # một đoạn dẫn ngắn trước object. Thử bóc tách trước khi báo lỗi.
+        candidate = response_text.strip()
+        if candidate.startswith("```"):
+            candidate = candidate.split("\n", 1)[-1]
+            if candidate.endswith("```"):
+                candidate = candidate[:-3].strip()
 
-        return GeneratedAnswer.model_validate(data)
+        try:
+            data = json.loads(candidate)
+        except json.JSONDecodeError:
+            start = candidate.find("{")
+            end = candidate.rfind("}")
+            if start >= 0 and end > start:
+                try:
+                    data = json.loads(candidate[start:end + 1])
+                except json.JSONDecodeError:
+                    data = None
+            else:
+                data = None
+
+        if isinstance(data, dict):
+            try:
+                return GeneratedAnswer.model_validate(data)
+            except Exception:
+                # Nếu Gemini chỉ sai kiểu/thiếu cờ metadata nhưng vẫn có
+                # câu trả lời đọc được, giữ nội dung thay vì biến thành 502.
+                answer_text = data.get("answer") or data.get("response")
+                if isinstance(answer_text, str) and answer_text.strip():
+                    return GeneratedAnswer(
+                        answer=answer_text.strip(),
+                        has_sufficient_context=False,
+                        is_history_related=True
+                    )
+
+        # Fallback văn bản thuần: không tự khẳng định đủ căn cứ.
+        plain_text = candidate.strip()
+        if plain_text and not plain_text.startswith("{"):
+            return GeneratedAnswer(
+                answer=plain_text,
+                has_sufficient_context=False,
+                is_history_related=True
+            )
+
+        raise RuntimeError("Gemini trả về định dạng câu trả lời không hợp lệ.")
 
     # =====================================================
     # ANSWER GENERATION
@@ -370,10 +410,28 @@ class AnswerGenerationService:
                 is_history_related=is_history_related
             )
 
-        except Exception as exc:
-            raise RuntimeError(
-                f"Lỗi khi tạo câu trả lời bằng Gemini: {exc}"
-            ) from exc
+        except Exception:
+            # Gemini có thể tạm thời timeout, giới hạn quota hoặc trả lỗi upstream.
+            # Không làm mất phần tư liệu đã truy xuất thành công: trả về bản trích
+            # ngữ cảnh có cảnh báo rõ ràng, kèm nguồn, thay vì đẩy toàn bộ chat thành 502.
+            logger.exception("Gemini generation failed; returning retrieved context fallback")
+            fallback_context = combined_context.strip()
+            if not fallback_context:
+                fallback_context = "Dữ liệu truy xuất hiện chưa có đoạn tư liệu đủ để hiển thị."
+
+            fallback_context = fallback_context[:5000]
+            return AnswerResponse(
+                query=query,
+                answer=(
+                    "Dịch vụ tổng hợp câu trả lời AI đang tạm thời gián đoạn. "
+                    "Hệ thống vẫn truy xuất được phần tư liệu dưới đây; "
+                    "đây là ngữ cảnh tham khảo, chưa phải câu trả lời đã được tổng hợp.\n\n"
+                    + fallback_context
+                ),
+                sources=sources,
+                has_sufficient_context=False,
+                is_history_related=True
+            )
 
 
 # =========================================================

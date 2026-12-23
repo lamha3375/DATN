@@ -446,3 +446,35 @@
         height: min(570px, calc(100dvh - 100px));
     }
 }
+
+
+.widget-message-sources {
+    margin: 8px 0 4px;
+    padding: 8px 10px;
+    border-left: 3px solid #b58b4c;
+    border-radius: 0 7px 7px 0;
+    background: rgba(181, 139, 76, 0.09);
+    color: #35291f;
+    font-size: 0.78rem;
+}
+.widget-message-sources > strong {
+    display: block;
+    margin-bottom: 5px;
+}
+.widget-message-sources ol {
+    margin: 0;
+    padding-left: 18px;
+}
+.widget-message-sources li + li {
+    margin-top: 5px;
+}
+.widget-message-sources a {
+    color: #70543b;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.widget-message-sources small {
+    display: block;
+    color: #8e8275;
+    margin-top: 2px;
+}

@@ -11,7 +11,7 @@ class AnswerSource(BaseModel):
         description="Tên tài liệu hoặc PDF chứa nội dung tham khảo."
     )
 
-    page_number: Optional[int] = Field(
+    page_number: Optional[Union[int, str]] = Field(
         default=None,
         description="Số trang chứa nội dung tham khảo."
     )
@@ -24,6 +24,36 @@ class AnswerSource(BaseModel):
     source_id: Optional[str] = Field(
         default=None,
         description="Mã nguồn tài liệu trong Neo4j."
+    )
+
+    title: Optional[str] = Field(
+        default=None,
+        description="Nhan đề nguồn trong danh mục tài liệu."
+    )
+
+    author: Optional[str] = Field(
+        default=None,
+        description="Tác giả nguồn tài liệu."
+    )
+
+    year: Optional[Union[str, int]] = Field(
+        default=None,
+        description="Năm xuất bản hoặc niên đại nguồn."
+    )
+
+    link: Optional[str] = Field(
+        default=None,
+        description="Liên kết tham khảo của nguồn nếu có."
+    )
+
+    document_names: List[str] = Field(
+        default_factory=list,
+        description="Tên các tệp PDF liên kết với nguồn."
+    )
+
+    pages: List[Union[int, str]] = Field(
+        default_factory=list,
+        description="Các trang đã được truy xuất từ nguồn."
     )
 
 

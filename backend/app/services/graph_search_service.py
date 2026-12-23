@@ -70,53 +70,54 @@ class GraphSearchService:
 
         limit = max(1, min(int(limit), self.MAX_ENTITY_RESULTS))
 
-        # Lấy dữ liệu graph hiện có từ GraphService.
-        # Lưu ý: kết quả tìm kiếm bị giới hạn bởi số node
-        # mà get_graph() trả về.
-        graph = self.graph_service.get_graph(limit=500)
+        # Search directly in Neo4j instead of searching a truncated
+        # visualization graph. get_graph(limit=500) only returns a
+        # subset of nodes and silently hides entities outside that subset.
+        candidates_by_id = {}
 
-        candidates = []
-        seen_ids = set()
-
-        for node in graph.get("nodes", []):
-
-            properties = node.get("properties") or {}
-
-            name = self._get_node_name(properties)
-
-            if not name:
-                continue
-
-            node_id = node.get("id")
-
-            if node_id is None or node_id in seen_ids:
-                continue
-
-            score, matched_terms = self._calculate_match_score(
-                name=name,
-                properties=properties,
-                keywords=keywords,
+        for keyword in keywords:
+            result = self.graph_service.search_entities(
+                keyword=keyword,
+                entity_type=None,
+                limit=max(limit * 5, limit)
             )
 
-            if score <= 0:
-                continue
+            for raw in result.get("results", []):
+                node_id = raw.get("node_id")
+                properties = raw.get("properties") or {}
+                name = self._get_node_name(properties)
 
-            seen_ids.add(node_id)
+                if node_id is None or not name:
+                    continue
 
-            candidates.append({
-                "id": node_id,
-                "business_id": node.get("business_id"),
-                "name": name,
-                "labels": node.get("labels", []),
-                "display_labels": node.get(
-                    "display_labels",
-                    node.get("labels", [])
-                ),
-                "properties": properties,
-                "score": score,
-                "matched_terms": matched_terms,
-            })
+                score, matched_terms = self._calculate_match_score(
+                    name=name,
+                    properties=properties,
+                    keywords=keywords,
+                )
 
+                if score <= 0:
+                    continue
+
+                current = candidates_by_id.get(node_id)
+                candidate = {
+                    "id": node_id,
+                    "business_id": raw.get("business_id"),
+                    "name": name,
+                    "labels": raw.get("labels", []),
+                    "display_labels": raw.get(
+                        "display_labels",
+                        raw.get("labels", [])
+                    ),
+                    "properties": properties,
+                    "score": score,
+                    "matched_terms": matched_terms,
+                }
+
+                if current is None or candidate["score"] > current["score"]:
+                    candidates_by_id[node_id] = candidate
+
+        candidates = list(candidates_by_id.values())
         candidates.sort(
             key=lambda item: (
                 -item["score"],

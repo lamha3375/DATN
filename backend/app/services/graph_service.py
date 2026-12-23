@@ -1,5 +1,6 @@
 
 from typing import Dict, Optional
+import random
 
 from app.core.config import settings
 
@@ -25,6 +26,35 @@ NODE_LABELS = {
 ENTITY_TYPE_MAP = {
     value: key for key, value in NODE_LABELS.items()
 }
+
+# Accept schema names used by the workbook and frontend filters,
+# then normalize them to the canonical Neo4j labels above.
+ENTITY_TYPE_MAP.update({
+    "NhanVat": "Person",
+    "Nhân vật": "Person",
+    "SuKien": "Event",
+    "Sự kiện": "Event",
+    "TranDanh": "Battle",
+    "Trận đánh": "Battle",
+    "ChienDich": "Campaign",
+    "Chiến dịch": "Campaign",
+    "DiaDiem": "Location",
+    "Địa điểm": "Location",
+    "TheLuc": "Faction",
+    "Thế lực": "Faction",
+    "Phe phái": "Faction",
+    "ChinhSach": "Policy",
+    "Chính sách": "Policy",
+    "VanKien": "Document",
+    "Văn kiện": "Document",
+    "DonVi": "Unit",
+    "Đơn vị": "Unit",
+    "ChienThuat": "Tactics",
+    "Chiến thuật": "Tactics",
+    "NguonTaiLieu": "Source",
+    "Tư liệu": "Source",
+    "Nguồn tư liệu": "Source",
+})
 
 
 # =========================================================
@@ -69,6 +99,7 @@ RELATIONSHIP_LABELS = {
     "KILLED": "Tiêu diệt",
     "HALF_SIBLING_OF": "Anh chị em cùng cha/mẹ",
     "GRANDPARENT_OF": "Ông/bà của",
+    "SIBLING_IN_LAW_OF": "Anh/chị/em bên vợ hoặc chồng của",
     "SON_IN_LAW_OF": "Con rể của",
     "ADVISED": "Tham mưu",
     "APPOINTED_TO": "Bổ nhiệm",
@@ -290,6 +321,10 @@ class GraphService:
                 labels=labels
             ).single()["total"]
 
+            # Sample the overview across entity labels so the map is not
+            # accidentally filled with only the first imported label.
+            per_type_limit = max(1, (limit + len(labels) - 1) // len(labels))
+
             node_query = """
             MATCH (n)
             WHERE any(label IN labels(n)
@@ -303,6 +338,10 @@ class GraphService:
                           CONTAINS toLower($keyword)
                   )
               )
+            WITH n, head([label IN labels(n) WHERE label IN $labels]) AS primary_label
+            ORDER BY primary_label, elementId(n)
+            WITH primary_label, collect(n)[0..$per_type_limit] AS bucket
+            UNWIND bucket AS n
             RETURN n
             ORDER BY elementId(n)
             LIMIT $limit
@@ -314,6 +353,7 @@ class GraphService:
                     node_query,
                     labels=labels,
                     keyword=keyword,
+                    per_type_limit=per_type_limit,
                     limit=limit
                 )
             ]
@@ -422,20 +462,22 @@ class GraphService:
               AND toLower(toString(n[key]))
                   CONTAINS toLower($keyword)
           )
-        WITH n
-        ORDER BY toLower(
-            coalesce(
-                n.name,
-                n.event_name,
-                n.title,
-                n.location_name,
-                n.id,
-                n.event_id,
-                n.battle_id,
-                n.campaign_id,
-                ''
-            )
-        )
+        WITH n,
+             toLower(trim(coalesce(
+                 n.name, n.event_name, n.title, n.full_name,
+                 n.fullName, n.location_name, ''
+             ))) AS canonical_name
+        WITH n, canonical_name,
+             CASE
+                 WHEN canonical_name = toLower($keyword)
+                   OR any(alias IN split(toLower(toString(coalesce(n.alias, ''))), ';')
+                          WHERE trim(alias) = toLower($keyword))
+                   THEN 0
+                 WHEN canonical_name STARTS WITH toLower($keyword) THEN 1
+                 WHEN canonical_name CONTAINS toLower($keyword) THEN 2
+                 ELSE 3
+             END AS relevance
+        ORDER BY relevance, canonical_name
         RETURN
             elementId(n) AS node_id,
             labels(n) AS labels,
@@ -571,4 +613,218 @@ class GraphService:
             "total_edges": len(edges),
             "nodes": nodes,
             "edges": edges,
+        }
+
+
+    # =====================================================
+    # RELATIONSHIP CHALLENGE
+    # =====================================================
+
+    def get_relationship_challenge(
+        self,
+        count: int = 10,
+        anchor_id: Optional[str] = None,
+    ):
+        """Build shuffled questions from direct edges and evidence-based kinship inferences."""
+
+        count = max(1, min(int(count), 30))
+        allowed_labels = [
+            "Person", "Event", "Location", "Faction", "Battle",
+            "Campaign", "Policy", "Document", "Unit", "Tactics",
+        ]
+        id_fields = [
+            "id", "person_id", "event_id", "location_id",
+            "faction_id", "battle_id", "campaign_id", "policy_id",
+            "document_id", "unit_id", "tactic_id",
+        ]
+
+        direct_query = """
+        MATCH (source)-[r]->(target)
+        WHERE any(label IN labels(source) WHERE label IN $labels)
+          AND any(label IN labels(target) WHERE label IN $labels)
+          AND type(r) <> 'SOURCED_FROM'
+          AND (
+              $anchor_id IS NULL
+              OR any(key IN keys(source)
+                     WHERE key IN $id_fields
+                       AND toString(source[key]) = $anchor_id)
+              OR any(key IN keys(target)
+                     WHERE key IN $id_fields
+                       AND toString(target[key]) = $anchor_id)
+          )
+        RETURN source, target, r
+        ORDER BY rand()
+        LIMIT $candidate_limit
+        """
+
+        inference_query = """
+        MATCH (grandparent:Person)-[r1:PARENT_OF]->(parent:Person)
+              -[r2:PARENT_OF]->(grandchild:Person)
+        WHERE grandparent <> grandchild
+          AND (
+              $anchor_id IS NULL
+              OR any(key IN keys(grandparent)
+                     WHERE key IN $id_fields
+                       AND toString(grandparent[key]) = $anchor_id)
+              OR any(key IN keys(grandchild)
+                     WHERE key IN $id_fields
+                       AND toString(grandchild[key]) = $anchor_id)
+          )
+        RETURN grandparent, parent, grandchild, r1, r2
+        ORDER BY rand()
+        LIMIT $candidate_limit
+        """
+
+        inlaw_query = """
+        MATCH (a:Person)-[:SPOUSE_OF]-(b:Person)-[:SIBLING_OF]-(c:Person)
+        WHERE a <> c
+          AND NOT (a)-[]-(c)
+          AND (
+              $anchor_id IS NULL
+              OR any(key IN keys(a)
+                     WHERE key IN $id_fields AND toString(a[key]) = $anchor_id)
+              OR any(key IN keys(b)
+                     WHERE key IN $id_fields AND toString(b[key]) = $anchor_id)
+              OR any(key IN keys(c)
+                     WHERE key IN $id_fields AND toString(c[key]) = $anchor_id)
+          )
+        RETURN DISTINCT a, b, c
+        ORDER BY rand()
+        LIMIT $candidate_limit
+        """
+
+        with self.driver.session(database=settings.NEO4J_DATABASE) as session:
+            direct_records = list(session.run(
+                direct_query,
+                labels=allowed_labels,
+                id_fields=id_fields,
+                anchor_id=anchor_id,
+                candidate_limit=max(count * 5, 30),
+            ))
+            inference_records = list(session.run(
+                inference_query,
+                id_fields=id_fields,
+                anchor_id=anchor_id,
+                candidate_limit=max(count * 2, 10),
+            ))
+            inlaw_records = list(session.run(
+                inlaw_query,
+                id_fields=id_fields,
+                anchor_id=anchor_id,
+                candidate_limit=max(count * 2, 10),
+            ))
+            relation_types = [
+                row["relationship_type"]
+                for row in session.run(
+                    """
+                    MATCH ()-[r]->()
+                    WHERE type(r) <> 'SOURCED_FROM'
+                    RETURN DISTINCT type(r) AS relationship_type
+                    ORDER BY relationship_type
+                    """
+                )
+            ]
+
+        direct = []
+        for record in direct_records:
+            relation = record["r"]
+            direct.append({
+                "kind": "direct",
+                "question_id": "direct-" + str(relation.element_id),
+                "source": self._serialize_node(record["source"]),
+                "target": self._serialize_node(record["target"]),
+                "answer": relation.type,
+                "clues": [],
+            })
+
+        inferred = []
+        for index, record in enumerate(inference_records):
+            inferred.append({
+                "kind": "inference",
+                "question_id": "inference-" + str(index) + "-" + str(record["grandparent"].element_id),
+                "source": self._serialize_node(record["grandparent"]),
+                "target": self._serialize_node(record["grandchild"]),
+                "answer": "GRANDPARENT_OF",
+                "clues": [
+                    {
+                        "source": self._serialize_node(record["grandparent"]),
+                        "relationship": "PARENT_OF",
+                        "target": self._serialize_node(record["parent"]),
+                    },
+                    {
+                        "source": self._serialize_node(record["parent"]),
+                        "relationship": "PARENT_OF",
+                        "target": self._serialize_node(record["grandchild"]),
+                    },
+                ],
+            })
+
+        for index, record in enumerate(inlaw_records):
+            inferred.append({
+                "kind": "inference",
+                "question_id": "inlaw-" + str(index) + "-" + str(record["a"].element_id),
+                "source": self._serialize_node(record["a"]),
+                "target": self._serialize_node(record["c"]),
+                "answer": "SIBLING_IN_LAW_OF",
+                "clues": [
+                    {
+                        "source": self._serialize_node(record["a"]),
+                        "relationship": "SPOUSE_OF",
+                        "target": self._serialize_node(record["b"]),
+                    },
+                    {
+                        "source": self._serialize_node(record["b"]),
+                        "relationship": "SIBLING_OF",
+                        "target": self._serialize_node(record["c"]),
+                    },
+                ],
+            })
+
+        random.shuffle(direct)
+        random.shuffle(inferred)
+        questions = []
+
+        # Include one inference item when the database contains a valid
+        # two-hop parent chain and the requested set has room for it.
+        if inferred and count >= 3:
+            questions.append(inferred.pop())
+
+        pool = direct + inferred
+        random.shuffle(pool)
+        seen = set()
+        for item in pool:
+            signature = (
+                item["source"]["id"],
+                item["target"]["id"],
+                item["answer"],
+            )
+            if signature in seen:
+                continue
+            seen.add(signature)
+            questions.append(item)
+            if len(questions) >= count:
+                break
+
+        random.shuffle(questions)
+        all_types = list(dict.fromkeys(relation_types + ["GRANDPARENT_OF", "SIBLING_IN_LAW_OF"]))
+        for question in questions:
+            correct = question["answer"]
+            distractors = [value for value in all_types if value != correct]
+            random.shuffle(distractors)
+            options = [correct] + distractors[:3]
+            random.shuffle(options)
+            question["options"] = [
+                {
+                    "value": value,
+                    "label": self.display_relationship_type(value),
+                }
+                for value in options
+            ]
+            question["answer_label"] = self.display_relationship_type(correct)
+
+        return {
+            "requested_count": count,
+            "available_count": len(questions),
+            "anchor_id": anchor_id,
+            "questions": questions,
         }

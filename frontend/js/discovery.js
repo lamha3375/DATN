@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function eventYear(event) {
     const value = String(event?.startDate ?? event?.start_date ?? event?.year ?? "");
-    const match = value.match(/^(17|18)\d{2}/);
+    const match = value.match(/^\d{3,4}/);
     return match ? match[0] : "Chưa rõ năm";
   }
 
@@ -87,17 +87,15 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadEvents() {
     const response = await window.ApiClient.get("/api/timeline/");
     state.events = flattenTimeline(response)
-      .filter(event => {
-        const year = Number(eventYear(event));
-        return year >= 1771 && year <= 1802;
-      })
       .sort((a, b) => {
-        const yearDiff = Number(eventYear(a)) - Number(eventYear(b));
-        if (yearDiff !== 0) return yearDiff;
-        return String(a.startDate ?? a.start_date ?? "").localeCompare(
-          String(b.startDate ?? b.start_date ?? "")
-        );
+        const dateA = String(a.startDate ?? a.start_date ?? a.year ?? "");
+        const dateB = String(b.startDate ?? b.start_date ?? b.year ?? "");
+        if (!dateA && dateB) return 1;
+        if (dateA && !dateB) return -1;
+        return dateA.localeCompare(dateB, "vi");
       });
+
+    populateJournalTypeFilter();
 
     const ids = new Set(state.events.map(eventId));
     state.availableMissions = (window.DOSSIER_CONTENT?.letters || []).filter(letter => ids.has(letter.eventId));
@@ -278,11 +276,29 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     return '<svg class="journal-doodle" viewBox="0 0 220 190" role="img" aria-label="Minh họa nét vẽ tay năm '+escapeHTML(year)+'"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+(art[profile]||art.recorder)+'</g><g fill="currentColor"><circle cx="28" cy="42" r="2"/><circle cx="188" cy="62" r="2"/><path d="M25 80l10 -5m-5 14l10 -3M175 165l10 -8"/></g><text x="110" y="183" text-anchor="middle" fill="currentColor" font-size="10">'+escapeHTML(year)+' · GHI CHÉP BÊN LỀ</text></svg>';
   }
+  function populateJournalTypeFilter() {
+    const select = $("journalTypeFilter");
+    if (!select) return;
+    const current = select.value;
+    const types = [...new Set(state.events
+      .map(event => String(event?.eventType ?? event?.event_type ?? event?.sub_event_type ?? "").trim())
+      .filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "vi"));
+    select.innerHTML = '<option value="">Tất cả loại sự kiện</option>' +
+      types.map(type => '<option value="' + escapeHTML(type) + '">' + escapeHTML(type) + '</option>').join("");
+    if (types.includes(current)) select.value = current;
+  }
+
   function renderJournalList(){
     const list=$("journalChapterList");if(!list||!journalProfile)return;
     if(!state.events.length){list.innerHTML='<div class="discovery-empty">Chưa có dữ liệu sự kiện từ Backend.</div>';return;}
     const term=$("journalSearch").value.trim().toLocaleLowerCase("vi");
-    const filtered=state.events.filter(e=>(eventName(e)+" "+eventYear(e)).toLocaleLowerCase("vi").includes(term));
+    const typeFilter=$("journalTypeFilter")?.value || "";
+    const filtered=state.events.filter(e=>{
+      const type=String(e?.eventType ?? e?.event_type ?? e?.sub_event_type ?? "");
+      return (eventName(e)+" "+eventYear(e)).toLocaleLowerCase("vi").includes(term) &&
+        (!typeFilter || type === typeFilter);
+    });
     if(!filtered.length){list.innerHTML='<div class="discovery-empty">Không tìm thấy dấu mốc phù hợp.</div>';return;}
     const groups=new Map();filtered.forEach(e=>{const y=eventYear(e);if(!groups.has(y))groups.set(y,[]);groups.get(y).push(e);});
     list.innerHTML=[...groups.entries()].map(([year,events])=>'<section class="journal-year-group"><div class="journal-year-heading"><strong>'+escapeHTML(year)+'</strong>'+(["1771","1785","1789","1802"].includes(year)?'<span>CHƯƠNG CHÍNH</span>':'')+'</div>'+events.map(e=>{const id=eventId(e),seen=state.progress.visited.includes(id);return '<button type="button" class="journal-chapter '+(id===state.selectedEventId?'active':'')+'" data-journal-event="'+escapeHTML(id)+'"><span class="journal-chapter-mark">'+(seen?'✓':'—')+'</span><span><strong>'+escapeHTML(eventName(e))+'</strong><small>'+(seen?'Đã đọc':'Mở trang nhật ký')+'</small></span></button>';}).join("")+'</section>').join("");
@@ -311,41 +327,133 @@ document.addEventListener("DOMContentLoaded", () => {
       $("markJournalRead").addEventListener("click",()=>{if(!state.progress.visited.includes(id)){state.progress.visited.push(id);saveProgress();updateProgressViews();selectJournalEvent(id,false);}});
       $("saveJournalReflection").addEventListener("click",()=>{saveJournalReflection(id,$("journalReflectionInput").value);$("journalReflectionStatus").textContent="Đã lưu cảm nhận trên thiết bị này.";});
       $("journalReflectionInput").addEventListener("input",()=>$("journalReflectionStatus").textContent="Có thay đổi chưa lưu.");
+      appendJournalConnections(id);
 
     };
     if(animate&&oldIndex!==-1&&oldIndex!==newIndex){const leaf=document.createElement("div");leaf.className="journal-page-leaf "+(newIndex>oldIndex?"forward":"backward");leaf.innerHTML=page.innerHTML;page.appendChild(leaf);setTimeout(()=>{render();leaf.addEventListener("animationend",()=>leaf.remove(),{once:true});setTimeout(()=>leaf.remove(),850);},35);}else render();
   }
+  async function appendJournalConnections(eventIdValue) {
+    const page = $("journalDetail");
+    if (!page || !window.ApiClient) return;
+    page.querySelectorAll(".journal-graph-connections").forEach(item => item.remove());
+    const marker = document.createElement("section");
+    marker.className = "journal-graph-connections";
+    marker.innerHTML = '<p class="discovery-loading">Đang lần theo nhân vật và tư liệu liên quan...</p>';
+    page.appendChild(marker);
+
+    try {
+      const response = await window.ApiClient.get(`/api/events/${encodeURIComponent(eventIdValue)}`);
+      if (state.selectedEventId !== eventIdValue || !marker.isConnected) return;
+      const detail = response?.data || response || {};
+      const people = Array.isArray(detail.people) ? detail.people : [];
+      const sources = Array.isArray(detail.sources) ? detail.sources : [];
+      marker.innerHTML = "";
+
+      if (people.length) {
+        const heading = document.createElement("h5");
+        heading.textContent = "Nhân vật có liên quan";
+        const list = document.createElement("div");
+        list.className = "journal-related-people";
+        people.forEach(person => {
+          const id = person?.id || person?.person_id;
+          const name = person?.name || person?.full_name;
+          if (!id || !name) return;
+          const link = document.createElement("a");
+          link.href = `characters.html?id=${encodeURIComponent(id)}`;
+          link.textContent = name;
+          list.appendChild(link);
+        });
+        if (list.children.length) marker.append(heading, list);
+      }
+
+      if (sources.length) {
+        const heading = document.createElement("h5");
+        heading.textContent = "Tư liệu tham khảo";
+        const list = document.createElement("ol");
+        sources.forEach(source => {
+          const title = source?.title || source?.name || source?.source_name;
+          if (!title) return;
+          const item = document.createElement("li");
+          const linkValue = source.link || source.url || source.reference_url;
+          if (typeof linkValue === "string") {
+            try {
+              const url = new URL(linkValue);
+              if (["http:", "https:"].includes(url.protocol)) {
+                const link = document.createElement("a");
+                link.href = url.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = title;
+                item.appendChild(link);
+              }
+            } catch (_) {}
+          }
+          if (!item.textContent) item.textContent = title;
+          const meta = [source.author, source.publication_year || source.year,
+            source.pages || source.page_number || source.note_page]
+            .filter(value => value !== null && value !== undefined && value !== "")
+            .map(value => Array.isArray(value) ? value.join(", ") : String(value));
+          if (meta.length) {
+            const small = document.createElement("small");
+            small.textContent = meta.join(" · ");
+            item.appendChild(small);
+          }
+          list.appendChild(item);
+        });
+        if (list.children.length) marker.append(heading, list);
+      }
+
+      if (!marker.children.length) {
+        marker.remove();
+      }
+    } catch (error) {
+      console.warn("[Discovery] Cannot load event connections:", error);
+      marker.remove();
+    }
+  }
+
   function moveJournal(direction){const i=state.events.findIndex(e=>eventId(e)===state.selectedEventId),next=state.events[i+direction];if(next)selectJournalEvent(eventId(next),true);}
   function openJournalProfile(key){if(!JOURNAL_VIEWPOINTS[key])return;journalProfile=key;$("journalCover").hidden=true;$("journalBookExperience").hidden=false;$("journalBookTitle").textContent=JOURNAL_VIEWPOINTS[key].label.toLocaleUpperCase("vi");$("journalSearch").value="";renderJournalList();const current=state.events.find(e=>eventId(e)===state.selectedEventId)||state.events[0];if(current)selectJournalEvent(eventId(current),false);}
   function closeJournalToCover(){$("journalBookExperience").hidden=true;$("journalCover").hidden=false;}
 
+  function getChallengeStats() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("tay-son-su-ky.relationship-challenge.v1") || "{}");
+      return {
+        roundsCompleted: Math.max(0, Number(saved.roundsCompleted) || 0),
+        relationsCompleted: Math.max(0, Number(saved.relationsCompleted) || 0)
+      };
+    } catch {
+      return { roundsCompleted: 0, relationsCompleted: 0 };
+    }
+  }
+
   function renderAchievements() {
     const missionCount = (state.progress.lettersCompleted || []).length;
-    const visitedCount = state.progress.visited.length;
+    const visitedCount = state.progress.visited.filter(id =>
+      state.events.some(item => eventId(item) === id)
+    ).length;
+    const challengeStats = getChallengeStats();
+    const archiveComplete = state.availableMissions.length > 0 && missionCount >= state.availableMissions.length;
     const achievements = [
-      {
-        title: "Người tìm về cội nguồn",
-        description: "Giải mã phong thư đầu tiên trong Hộp thư bí ẩn.",
-        unlocked: missionCount >= 1
-      },
-      {
-        title: "Người giải mã sử liệu",
-        description: "Giải mã toàn bộ phong thư hiện có trong kho lưu trữ.",
-        unlocked: state.availableMissions.length > 0 && missionCount >= state.availableMissions.length
-      },
-      {
-        title: "Người theo dấu thời gian",
-        description: "Đọc và ghi nhận ít nhất năm dấu mốc lịch sử.",
-        unlocked: visitedCount >= 5
-      }
+      { title: "Dấu chân đầu tiên", description: "Ghi nhận dấu mốc lịch sử đầu tiên trong Nhật ký xuyên thời gian.", unlocked: visitedCount >= 1 },
+      { title: "Người theo dấu thời gian", description: "Đọc và ghi nhận ít nhất 5 dấu mốc lịch sử.", unlocked: visitedCount >= 5 },
+      { title: "Nhà khảo cứu", description: "Ghi nhận ít nhất 10 dấu mốc lịch sử.", unlocked: visitedCount >= 10 },
+      { title: "Người lưu giữ sử liệu", description: "Ghi nhận ít nhất 20 dấu mốc lịch sử.", unlocked: visitedCount >= 20 },
+      { title: "Người tìm về cội nguồn", description: "Giải mã phong thư đầu tiên trong Hộp thư bí ẩn.", unlocked: missionCount >= 1 },
+      { title: "Người giải mã sử liệu", description: "Giải mã toàn bộ phong thư hiện có trong kho lưu trữ.", unlocked: archiveComplete },
+      { title: "Nối mạch lịch sử", description: "Hoàn thành lượt thử thách mạng lưới đầu tiên.", unlocked: challengeStats.roundsCompleted >= 1 },
+      { title: "Người kết nối", description: "Hoàn thành 3 lượt thử thách mạng lưới.", unlocked: challengeStats.roundsCompleted >= 3 },
+      { title: "Bậc thầy mạng lưới", description: "Hoàn thành 10 lượt thử thách mạng lưới.", unlocked: challengeStats.roundsCompleted >= 10 },
+      { title: "Mạch liên hệ vững vàng", description: "Hoàn thiện tổng cộng 50 mối quan hệ trong các lượt chơi.", unlocked: challengeStats.relationsCompleted >= 50 }
     ];
 
     $("achievementList").innerHTML = achievements.map(item => `
-      <div class="achievement-item ${item.unlocked ? "" : "locked"}">
+      <article class="achievement-item ${item.unlocked ? "unlocked" : "locked"}">
+        <span class="achievement-status">${item.unlocked ? "ĐÃ MỞ KHÓA" : "CHƯA MỞ KHÓA"}</span>
         <strong>${escapeHTML(item.title)}</strong>
         <p>${escapeHTML(item.description)}</p>
-        <p>${item.unlocked ? "Đã đạt được" : "Chưa đạt được"}</p>
-      </div>`).join("");
+      </article>`).join("");
   }
 
   function updateProgressViews() {
@@ -374,6 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".discovery-tab").forEach(tab => {
     tab.addEventListener("click", () => {
+      if (tab.tagName === "A") return;
       document.querySelectorAll(".discovery-tab").forEach(item => {
         const active = item === tab;
         item.classList.toggle("active", active);
@@ -408,18 +517,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("journalSearch").addEventListener("input", renderJournalList);
+  $("journalTypeFilter")?.addEventListener("change", renderJournalList);
 
-  $("resetProgress").addEventListener("click", () => {
-    if (!window.confirm("Bạn có chắc muốn xóa toàn bộ tiến độ đã lưu trên trình duyệt này?")) return;
-    state.progress = { missions: [], visited: [], caseStage: 0, lettersCompleted: [], pendingLetter: "" };
-    try { localStorage.removeItem(STORAGE_KEY); } catch (error) {
-      console.warn("[Discovery] Không thể xóa tiến độ:", error);
-    }
-    renderMissions();
-    renderJournalList();
-    if (state.selectedEventId) selectJournalEvent(state.selectedEventId);
-    updateProgressViews();
-  });
+
 
   const requestedTab = new URLSearchParams(window.location.search).get("tab");
   const requestedTabMap = {

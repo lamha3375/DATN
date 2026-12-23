@@ -20,7 +20,7 @@ const API_BASE = (
 const CHARACTERS_API = `${API_BASE}/api/characters/`;
 
   const PAGE_SIZE = 12;
-  const MAX_FETCH_LIMIT = 150;
+  const PAGE_FETCH_LIMIT = 200;
 
   const $ = (id) => document.getElementById(id);
 
@@ -44,7 +44,9 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     retry: $("retryCharacters"),
 
     modal: $("characterModal"),
-    modalBody: $("characterModalBody")
+    modalBody: $("characterModalBody"),
+    profilePage: $("characterProfilePage"),
+    profileContent: $("characterProfileContent")
   };
 
   /* ---------------------------------------------------------
@@ -271,16 +273,46 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     showLoading();
 
     try {
-      const url = new URL(CHARACTERS_API, window.location.origin);
-      url.searchParams.set("skip", "0");
-      url.searchParams.set("limit", String(MAX_FETCH_LIMIT));
+      const collected = [];
+      let skip = 0;
+      let expectedTotal = null;
+      let pageCount = 0;
 
-      const payload = await fetchJSON(url.toString());
-      allCharacters = extractCharacterArray(payload);
+      // Backend phân trang; tải lần lượt đến hết total thay vì
+      // chỉ lấy 150 hồ sơ đầu tiên rồi âm thầm bỏ phần còn lại.
+      while (pageCount < 100) {
+        const url = new URL(CHARACTERS_API, window.location.origin);
+        url.searchParams.set("skip", String(skip));
+        url.searchParams.set("limit", String(PAGE_FETCH_LIMIT));
 
-      if (!Array.isArray(allCharacters)) {
-        allCharacters = [];
+        const payload = await fetchJSON(url.toString());
+        const page = extractCharacterArray(payload);
+
+        if (expectedTotal === null && Number.isFinite(Number(payload?.total))) {
+          expectedTotal = Number(payload.total);
+        }
+
+        if (!page.length) break;
+
+        collected.push(...page);
+        skip += page.length;
+        pageCount += 1;
+
+        // Tương thích với backend cũ không trả total.
+        if (expectedTotal === null && page.length < PAGE_FETCH_LIMIT) break;
+        if (expectedTotal !== null && skip >= expectedTotal) break;
       }
+
+      // Khử trùng lặp theo ID nghiệp vụ, nhưng vẫn giữ hồ sơ chưa có ID
+      // để không tự ý loại bỏ dữ liệu nguồn.
+      const seenIds = new Set();
+      allCharacters = collected.filter(character => {
+        const id = getCharacterId(character);
+        if (!id) return true;
+        if (seenIds.has(id)) return false;
+        seenIds.add(id);
+        return true;
+      });
 
       populateFactionFilter();
       applyFilters();
@@ -304,6 +336,116 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     if (payload?.id || payload?.name) return payload;
 
     throw new Error("Không tìm thấy dữ liệu hồ sơ nhân vật.");
+  }
+
+  const RELATION_LABELS_VI = {
+    SIBLING_OF: "Anh chị em ruột với",
+    PARENT_OF: "Cha mẹ của",
+    CHILD_OF: "Con của",
+    SPOUSE_OF: "Vợ/chồng của",
+    MARRIED_TO: "Kết hôn với",
+    TEACHER_OF: "Dạy học cho",
+    STUDENT_OF: "Là học trò của",
+    COMMANDS: "Chỉ huy",
+    SERVES: "Phụng sự",
+    ALLIED_WITH: "Liên minh với",
+    OPPOSED_TO: "Đối địch với",
+    NEGOTIATES_WITH: "Đàm phán với",
+    SUCCESSOR_OF: "Kế tục",
+    PARTICIPATED_IN: "Tham gia sự kiện",
+    BELONGS_TO: "Thuộc về",
+    RELATED_TO: "Có quan hệ với"
+  };
+
+  async function resolveRelationshipContext(character) {
+    const raw = cleanText(character?.relationships_context);
+    if (!raw) return character;
+
+    const eventIds = [...new Set(raw.match(/\bEVT[_-]?\d+\b/gi) || [])];
+    const sourceIds = [...new Set(raw.match(/\bSRC[_-]?\d+\b/gi) || [])];
+    const replacements = new Map();
+
+    const requests = [];
+    sourceIds.forEach(id => {
+      requests.push(
+        window.ApiClient.get(`/api/sources/${encodeURIComponent(id)}`)
+          .then(payload => {
+            const source = payload?.data || payload;
+            const title = firstText(source?.title, source?.name, source?.source_name);
+            if (title) replacements.set(id.toUpperCase(), title);
+          })
+          .catch(error => console.warn("[Characters] Cannot resolve source title:", id, error))
+      );
+    });
+
+    eventIds.forEach(id => {
+      requests.push(
+        window.ApiClient.get(`/api/events/${encodeURIComponent(id)}`)
+          .then(payload => {
+            const event = payload?.data || payload;
+            const title = firstText(event?.event_name, event?.name, event?.title);
+            if (title) replacements.set(id.toUpperCase(), title);
+          })
+          .catch(error => console.warn("[Characters] Cannot resolve event title:", id, error))
+      );
+    });
+
+    await Promise.all(requests);
+
+    let readable = raw;
+    eventIds.forEach(id => {
+      const prefixPattern = new RegExp(id + "\\s*[—–-]\\s*", "gi");
+      readable = readable.replace(prefixPattern, "");
+      if (readable.includes(id)) {
+        readable = readable.replace(new RegExp(id, "gi"),
+          replacements.get(id.toUpperCase()) || "Sự kiện chưa có tên trong dữ liệu");
+      }
+    });
+
+    sourceIds.forEach(id => {
+      readable = readable.replace(new RegExp(id, "gi"),
+        replacements.get(id.toUpperCase()) || "Nguồn tư liệu chưa có tên trong danh mục");
+    });
+
+    Object.entries(RELATION_LABELS_VI).forEach(([code, label]) => {
+      readable = readable.replace(new RegExp(code, "gi"), ` — ${label} — `);
+    });
+
+    readable = readable
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/\s+([,.;:])/g, "$1")
+      .trim();
+
+    character.relationships_context = readable;
+    return character;
+  }
+
+  async function resolveRelatedEventNames(character) {
+    const rawEvents = getRelatedEvents(character);
+    if (!rawEvents.length) return character;
+
+    const resolved = await Promise.all(rawEvents.map(async item => {
+      const normalized = normalizeEvent(item);
+      if (!normalized.event_id || (normalized.event_name && normalized.event_name !== normalized.event_id)) {
+        return item;
+      }
+
+      try {
+        const payload = await fetchJSON(`${API_BASE}/api/events/${encodeURIComponent(normalized.event_id)}`);
+        const detail = payload?.data || payload;
+        return {
+          ...normalized,
+          event_name: firstText(detail?.event_name, detail?.name, detail?.title, "Sự kiện liên quan"),
+          start_date: firstText(detail?.start_date, detail?.startDate, normalized.start_date)
+        };
+      } catch (error) {
+        console.warn("[Characters] Cannot resolve related event:", normalized.event_id, error);
+        return { ...normalized, event_name: "Sự kiện liên quan" };
+      }
+    }));
+
+    character.related_events = resolved;
+    return character;
   }
 
   /* ---------------------------------------------------------
@@ -682,18 +824,24 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
   function renderRelationships(character) {
     const relationships = normalizeRelationshipItems(character);
     const context = cleanText(character?.relationships_context);
+    const contextItems = context.split(/\\r?\\n+/).map(item => item.trim()).filter(Boolean);
 
-    if (!relationships.length && !context) return "";
+    const personName = getCharacterName(character);
+    const graphUrl = `../pages/knowledge-graph.html?person=${encodeURIComponent(personName)}`;
 
     let itemsHTML = "";
 
     if (relationships.length) {
       itemsHTML = relationships.map((item) => {
         if (typeof item === "string") {
+          let readable = item;
+          Object.entries(RELATION_LABELS_VI).forEach(([code, label]) => {
+            readable = readable.replace(new RegExp(code, "gi"), label);
+          });
           return `
             <div class="profile-network-item">
               <span class="profile-network-dot"></span>
-              <span>${escapeHTML(item)}</span>
+              <span>${escapeHTML(readable)}</span>
             </div>
           `;
         }
@@ -705,12 +853,13 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
           item?.related_person
         );
 
-        const relation = firstText(
+        const relationRaw = firstText(
           item?.relationship,
           item?.relation,
           item?.type,
           item?.description
         );
+        const relation = RELATION_LABELS_VI[relationRaw.toUpperCase()] || relationRaw.replace(/_/g, " ");
 
         if (!name && !relation) return "";
 
@@ -727,7 +876,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     }
 
     return `
-      <section class="profile-section profile-network">
+      <section class="profile-section profile-network" id="profileNetwork">
         <div class="profile-section-heading">
           <span class="profile-section-icon">
             <i class="bi bi-diagram-3"></i>
@@ -738,9 +887,14 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
           </div>
         </div>
 
-        ${context ? `
-          <div class="profile-section-body profile-network-context">
-            <p>${formatMultiline(context)}</p>
+        ${contextItems.length ? `
+          <div class="profile-network-context-list">
+            ${contextItems.map(item => `
+              <article class="profile-network-context-item">
+                <span class="profile-network-dot"></span>
+                <p>${escapeHTML(item)}</p>
+              </article>
+            `).join("")}
           </div>
         ` : ""}
 
@@ -748,7 +902,23 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
           <div class="profile-network-list">
             ${itemsHTML}
           </div>
-        ` : ""}
+        ` : `<p class="profile-section-body">Chưa có mô tả quan hệ dạng văn bản. Có thể mở sơ đồ để xem các kết nối đã lưu.</p>`}
+
+        <div class="profile-relationship-visual">
+          <div class="profile-graph-status" id="profileGraphStatus" role="status">Đang chuẩn bị sơ đồ quan hệ...</div>
+          <div id="profile-relationship-graph" data-person-name="${escapeHTML(personName)}" aria-label="Sơ đồ quan hệ của ${escapeHTML(personName)}"></div>
+          <div class="profile-graph-legend" aria-label="Chú giải sơ đồ">
+            <span><i class="person"></i> Nhân vật</span>
+            <span><i class="event"></i> Sự kiện</span>
+            <span><i class="location"></i> Địa điểm</span>
+            <span><i class="faction"></i> Phe phái</span>
+            <span><i class="source"></i> Nguồn tư liệu</span>
+          </div>
+        </div>
+        <a class="profile-timeline-link" href="${graphUrl}">
+          Mở bản đồ tri thức tổng quan
+          <i class="bi bi-arrow-up-right"></i>
+        </a>
       </section>
     `;
   }
@@ -833,7 +1003,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
 
         <div class="profile-event-list">
           ${uniqueEvents.map((event, index) => {
-            const eventName = event.event_name || event.event_id;
+            const eventName = event.event_name || event.name || "Sự kiện liên quan";
 
             return `
               <a
@@ -848,7 +1018,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
                   <strong>${escapeHTML(eventName)}</strong>
                   ${event.start_date
                     ? `<small>${escapeHTML(event.start_date)}</small>`
-                    : `<small>Mã sự kiện: ${escapeHTML(event.event_id)}</small>`
+                    : `<small>Chưa xác định niên đại</small>`
                   }
                 </span>
 
@@ -907,8 +1077,6 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
   function renderSources(character) {
     const sources = getReadableSources(character);
 
-    if (!sources.length) return "";
-
     return `
       <section class="profile-section profile-sources">
         <div class="profile-section-heading">
@@ -922,9 +1090,10 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
         </div>
 
         <ol class="profile-source-list">
-          ${sources.map((source) => `
-            <li>${escapeHTML(source)}</li>
-          `).join("")}
+          ${sources.length
+            ? sources.map((source) => `<li>${escapeHTML(source)}</li>`).join("")
+            : "<li>Chưa có nguồn tư liệu được liên kết với hồ sơ này trong dữ liệu hiện tại.</li>"
+          }
         </ol>
       </section>
     `;
@@ -1029,6 +1198,8 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
 
           <div class="profile-hero-image-wrap">
             ${imageHTML}
+            ${window.HistoryImageManager?.buttonMarkup("person", getCharacterId(character), name) || ""}
+            ${portrait && character.image_source_url ? `<small class="history-image-credit">Ảnh: ${escapeHTML(character.image_author || "Chưa rõ tác giả")} · ${escapeHTML(character.image_license || "Chưa rõ giấy phép")} · <a href="${escapeHTML(character.image_source_url)}" target="_blank" rel="noopener noreferrer">Nguồn ảnh</a></small>` : ""}
           </div>
         </div>
 
@@ -1127,8 +1298,8 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
         </div>
 
         <footer class="profile-footer">
-          <span>TRUNG TÂM TƯ LIỆU SỐ</span>
-          <span>TÂY SƠN SỬ KÝ · 1737—1802</span>
+          <span>TƯ LIỆU LỊCH SỬ</span>
+          <span>TIỀN – HẬU TÂY SƠN</span>
         </footer>
       </article>
     `;
@@ -1139,68 +1310,46 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
   --------------------------------------------------------- */
 
   async function openCharacter(characterId) {
-    if (!characterId || !elements.modalBody) return;
+    if (!characterId) return;
+    // Mỗi hồ sơ có URL riêng theo ID, không mở Bootstrap modal.
+    window.location.href = `characters.html?id=${encodeURIComponent(characterId)}`;
+  }
 
-    elements.modalBody.innerHTML = `
-      <div class="profile-loading">
-        <div class="spinner-border" role="status"></div>
-        <p>Đang mở hồ sơ nhân vật...</p>
-      </div>
-    `;
+  async function loadCharacterProfilePage() {
+    const params = new URLSearchParams(window.location.search);
+    const characterId = (params.get("id") || params.get("personId") || "").trim();
+    if (!characterId || !elements.profilePage || !elements.profileContent) return false;
 
-    if (window.bootstrap && elements.modal) {
-      bootstrapModal = bootstrapModal ||
-        new bootstrap.Modal(elements.modal);
-
-      bootstrapModal.show();
-    }
+    document.querySelector(".character-hero")?.classList.add("d-none");
+    document.querySelector(".character-list-section")?.classList.add("d-none");
+    elements.profilePage.classList.remove("d-none");
+    elements.profileContent.innerHTML = '<div class="profile-loading"><div class="spinner-border" role="status"></div><p>Đang mở hồ sơ nhân vật...</p></div>';
 
     try {
       const character = await loadCharacterDetail(characterId);
-      elements.modalBody.innerHTML = renderCharacterProfile(character);
-
-      /*
-        Các liên kết điều hướng nội bộ trong hồ sơ
-        cuộn trong modal thay vì cuộn cả trang phía sau.
-      */
-      elements.modalBody
-        .querySelectorAll(".profile-local-nav a")
-        .forEach((link) => {
-          link.addEventListener("click", (event) => {
-            const targetId = link.getAttribute("href")?.slice(1);
-            const target = targetId
-              ? elements.modalBody.querySelector(`#${CSS.escape(targetId)}`)
-              : null;
-
-            if (!target) return;
-
-            event.preventDefault();
-
-            target.scrollIntoView({
-              behavior: "smooth",
-              block: "start"
-            });
-          });
+      await resolveRelatedEventNames(character);
+      await resolveRelationshipContext(character);
+      document.title = `${getCharacterName(character)} | Hồ sơ nhân vật`;
+      elements.profileContent.innerHTML = renderCharacterProfile(character);
+      document.dispatchEvent(new CustomEvent("character:profile-loaded", {
+        detail: { id: characterId, name: getCharacterName(character) }
+      }));
+      elements.profileContent.querySelectorAll(".profile-local-nav a").forEach(link => {
+        link.addEventListener("click", event => {
+          const id = link.getAttribute("href")?.slice(1);
+          const target = id ? document.getElementById(id) : null;
+          if (!target) return;
+          event.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          history.replaceState(null, "", `#${id}`);
         });
-
+      });
     } catch (error) {
       console.error("[Characters] Detail error:", error);
-
-      elements.modalBody.innerHTML = `
-        <div class="profile-error">
-          <i class="bi bi-exclamation-circle"></i>
-          <h3>Không thể tải hồ sơ</h3>
-          <p>${escapeHTML(error.message)}</p>
-          <button
-            type="button"
-            class="btn btn-outline-secondary"
-            data-retry-character="${escapeHTML(characterId)}"
-          >
-            Thử tải lại
-          </button>
-        </div>
-      `;
+      elements.profileContent.innerHTML = `<div class="profile-error"><i class="bi bi-exclamation-circle"></i><h3>Không thể tải hồ sơ</h3><p>${escapeHTML(error.message)}</p><button type="button" class="btn btn-outline-secondary" data-retry-character="${escapeHTML(characterId)}">Thử tải lại</button></div>`;
+      elements.profileContent.querySelector("[data-retry-character]")?.addEventListener("click", loadCharacterProfilePage);
     }
+    return true;
   }
 
   /* ---------------------------------------------------------
@@ -1289,9 +1438,10 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
      INIT
   --------------------------------------------------------- */
 
-  function init() {
+  async function init() {
     bindEvents();
-    loadCharacters();
+    const isProfilePage = await loadCharacterProfilePage();
+    if (!isProfilePage) loadCharacters();
   }
 
   document.addEventListener("DOMContentLoaded", init);

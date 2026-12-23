@@ -289,6 +289,7 @@ class ChunkingService:
         document: DocumentExtractionResponse,
         document_id: Optional[str] = None,
         content_hash: Optional[str] = None,
+        source_id: Optional[str] = None,
     ) -> ChunkingResponse:
 
         if not document.filename or not document.filename.strip():
@@ -361,7 +362,7 @@ class ChunkingService:
                         document_id=document_id,
                         document_name=filename,
                         page_number=page.page_number,
-                        source_id=None,
+                        source_id=(source_id.strip() if source_id and source_id.strip() else None),
                         content_hash=content_hash,
                         content=content,
                         character_count=len(content),

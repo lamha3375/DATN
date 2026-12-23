@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
         time.className = "message-time";
         time.textContent = formatTime(message.createdAt);
 
-        content.append(name, bubble, time);
+        content.append(name, bubble);
 
         if (!isUser) {
 
@@ -192,8 +192,82 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Bạn nên đối chiếu thêm với tài liệu lịch sử gốc.";
                 content.appendChild(warning);
             }
+
+            const sources = Array.isArray(message.sources) ? message.sources : [];
+            if (sources.length) {
+                const section = document.createElement("section");
+                section.className = "chat-message-sources";
+
+                const heading = document.createElement("strong");
+                heading.textContent = "Nguồn tham khảo";
+                section.appendChild(heading);
+
+                const list = document.createElement("ol");
+                sources.forEach(source => {
+                    if (!source || typeof source !== "object") return;
+
+                    const item = document.createElement("li");
+                    const title = source.title || source.document_name ||
+                        source.name || "Tài liệu tham khảo";
+                    const urlValue = source.link || source.url;
+                    let safeUrl = null;
+
+                    if (typeof urlValue === "string") {
+                        try {
+                            const parsed = new URL(urlValue);
+                            if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+                                safeUrl = parsed.href;
+                            }
+                        } catch (_) {}
+                    }
+
+                    if (safeUrl) {
+                        const link = document.createElement("a");
+                        link.href = safeUrl;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        link.textContent = title;
+                        item.appendChild(link);
+                    } else {
+                        const label = document.createElement("span");
+                        label.textContent = title;
+                        item.appendChild(label);
+                    }
+
+                    const details = [];
+                    if (source.author) details.push(source.author);
+                    if (source.year) details.push(String(source.year));
+                    const pages = source.pages?.length
+                        ? source.pages
+                        : (source.page_number != null ? [source.page_number] : []);
+                    if (pages.length) details.push("tr. " + pages.join(", "));
+                    if (source.document_names?.length) details.push(source.document_names.join(", "));
+
+                    if (details.length) {
+                        const meta = document.createElement("small");
+                        meta.textContent = details.join(" · ");
+                        item.appendChild(meta);
+                    }
+                    list.appendChild(item);
+                });
+
+                if (list.children.length) {
+                    section.appendChild(list);
+                    content.appendChild(section);
+                }
+            } else if (message.role === "assistant" && message.isHistoryRelated !== false) {
+                const section = document.createElement("section");
+                section.className = "chat-message-sources";
+                const heading = document.createElement("strong");
+                heading.textContent = "Nguồn tham khảo";
+                const note = document.createElement("p");
+                note.textContent = "Chưa truy xuất được nguồn có tên để dẫn cho câu trả lời này. Hãy đối chiếu thêm tài liệu gốc.";
+                section.append(heading, note);
+                content.appendChild(section);
+            }
         }
 
+        content.appendChild(time);
         wrapper.append(avatar, content);
         chatMessages.appendChild(wrapper);
     }
@@ -231,11 +305,48 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("typingIndicator")?.remove();
     }
 
-    function showError(message) {
+    function showError(message, retryHandler = null) {
         const error = document.createElement("div");
         error.className = "chat-error";
-        error.textContent = message;
+        const text = document.createElement("p");
+        text.textContent = message;
+        error.appendChild(text);
+
+        if (typeof retryHandler === "function") {
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "chat-error-retry";
+            retry.textContent = "Thử gửi lại";
+            retry.addEventListener("click", () => {
+                retry.disabled = true;
+                retry.textContent = "Đang thử lại...";
+                retryHandler().catch(() => {
+                    retry.disabled = false;
+                    retry.textContent = "Thử gửi lại";
+                });
+            });
+            error.appendChild(retry);
+        }
+
         chatMessages.appendChild(error);
+        scrollBottom();
+    }
+
+    async function retryAssistantAnswer(question) {
+        const result = await chat.ask(question);
+        const assistantMessage = {
+            role: "assistant",
+            content: result.answer,
+            sources: result.sources,
+            sufficient: result.sufficient,
+            isHistoryRelated: result.isHistoryRelated,
+            createdAt: new Date().toISOString()
+        };
+        chat.addMessage(activeConversationId, assistantMessage);
+        renderMessage(assistantMessage);
+        renderHistory();
+        const oldErrors = chatMessages.querySelectorAll(".chat-error");
+        oldErrors.forEach(item => item.remove());
         scrollBottom();
     }
 
@@ -248,7 +359,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getSourceTitle(source) {
         return source.name || source.title || source.document_name ||
-            source.file || source.filename || source.id || "Tài liệu chưa có tên";
+            source.file || source.filename || "Tài liệu chưa có tên";
     }
 
     function getSourceUrl(source) {
@@ -559,7 +670,8 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
             removeTyping();
             showError(
-                error.message || "Không thể kết nối đến hệ thống. Vui lòng thử lại."
+                error.message || "Không thể kết nối đến hệ thống. Vui lòng thử lại.",
+                () => retryAssistantAnswer(text)
             );
         } finally {
             isSending = false;

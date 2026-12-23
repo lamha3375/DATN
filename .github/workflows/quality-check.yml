@@ -1,0 +1,34 @@
+name: Code quality checks
+
+on:
+  push:
+    branches:
+      - main
+      - fix/system-logic-audit
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  syntax:
+    name: Python and JavaScript syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check Python syntax
+        run: python -m compileall -q backend/app
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check frontend JavaScript syntax
+        run: find frontend/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check

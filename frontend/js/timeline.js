@@ -179,6 +179,19 @@ function getRelatedNames(value) {
     }).filter(Boolean);
 }
 
+function getRelatedPeople(value) {
+    const items = Array.isArray(value) ? value : (value ? [value] : []);
+    return items.map(item => {
+        if (item && typeof item === "object") {
+            return {
+                id: item.business_id || item.person_id || item.id || "",
+                name: item.name || item.person_name || item.full_name || ""
+            };
+        }
+        return { id: "", name: String(item || "").trim() };
+    }).filter(item => item.name);
+}
+
 function formatList(value) {
     if (
         value === null ||
@@ -334,8 +347,13 @@ async function fetchTimeline() {
         return await window.ApiClient.get(TIMELINE_API_URL);
     }
 
+    const apiBaseUrl = (
+        window.APP_CONFIG?.API_BASE_URL ||
+        "http://127.0.0.1:8000"
+    ).replace(/\/+$/, "");
+
     const response = await fetch(
-        `http://127.0.0.1:8000${TIMELINE_API_URL}`,
+        `${apiBaseUrl}${TIMELINE_API_URL}`,
         {
             method: "GET",
             headers: {
@@ -517,11 +535,10 @@ function renderTimelineAxis(events) {
 function renderEventCard(event, index) {
     const category = classifyEvent(event);
 
-    const people = getRelatedNames(
-        event.people ??
-        event.characters ??
-        event.character
+    const relatedPeople = getRelatedPeople(
+        event.people ?? event.characters ?? event.character
     );
+    const people = relatedPeople.map(person => person.name);
 
     const places = getRelatedNames(
         event.location ??
@@ -533,7 +550,6 @@ function renderEventCard(event, index) {
     const endDate = getEndDate(event);
     const eventId = getEventId(event);
 
-    const tags = getRelatedNames(event.tags).slice(0, 3);
 
     const related = [
         ...people.slice(0, 2).map(name => `
@@ -553,11 +569,15 @@ function renderEventCard(event, index) {
     return `
         <article
             class="timeline-event-card"
+            data-event-index="${index}"
             data-category="${escapeHTML(category)}"
             data-event-id="${escapeHTML(eventId)}"
+            role="button"
+            tabindex="0"
+            aria-label="Mở hồ sơ sự kiện ${escapeHTML(getEventName(event))}"
         >
             <div class="timeline-card-art" aria-hidden="true">
-                <i class="bi ${categoryIcon(category)}"></i>
+                ${event.image_url ? `<img class="timeline-card-image" src="${escapeHTML(event.image_url)}" alt="" loading="lazy">` : `<i class="bi ${categoryIcon(category)}"></i>`}
                 <span class="timeline-card-year">
                     ${getEventYear(event) ?? "—"}
                 </span>
@@ -591,10 +611,7 @@ function renderEventCard(event, index) {
                 <div class="timeline-card-related">
                     ${
                         related ||
-                        tags.map(tag => `
-                            <span>${escapeHTML(tag)}</span>
-                        `).join("") ||
-                        "<span>Chưa có liên kết thực thể</span>"
+                        "<span>Chưa có liên kết nhân vật hoặc địa danh trong đồ thị.</span>"
                     }
                 </div>
 
@@ -609,14 +626,9 @@ function renderEventCard(event, index) {
                         )}
                     </span>
 
-                    <button
-                        type="button"
-                        class="timeline-event-detail"
-                        data-event-index="${index}"
-                    >
-                        Xem chi tiết
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </button>
+                    <span class="timeline-event-detail">
+                        Mở hồ sơ <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </span>
                 </div>
             </div>
         </article>
@@ -659,10 +671,21 @@ function renderTimeline(events) {
 
     const title = $("timelineSelectedPeriod");
 
+    const knownYears = allTimelineEvents.map(getEventYear).filter(year => year !== null);
+    const minYear = knownYears.length ? Math.min(...knownYears) : null;
+    const maxYear = knownYears.length ? Math.max(...knownYears) : null;
+
     if (title) {
         title.textContent = selectedTimelineYear
             ? `Những sự kiện năm ${selectedTimelineYear}`
-            : "Toàn bộ giai đoạn 1771 – 1802";
+            : (minYear !== null ? `Toàn bộ tư liệu (${minYear} – ${maxYear})` : "Toàn bộ sự kiện trong tư liệu");
+    }
+
+    const rangeLabel = $("timelineDataRange");
+    if (rangeLabel) {
+        rangeLabel.textContent = minYear !== null
+            ? `Niên đại ghi nhận: ${minYear} – ${maxYear}`
+            : "Chưa đủ dữ liệu xác định niên đại";
     }
 
     const sorted = [...events].sort((a, b) => {
@@ -840,11 +863,8 @@ function openEventDetail(index) {
 
     if (!event || !eventModalBody) return;
 
-    const people = getRelatedNames(
-        event.people ??
-        event.characters ??
-        event.character
-    );
+    const relatedPeople = getRelatedPeople(event.people ?? event.characters ?? event.character);
+    const people = relatedPeople.map(person => person.name);
 
     const places = getRelatedNames(
         event.location ??
@@ -853,20 +873,47 @@ function openEventDetail(index) {
     );
 
     const eventId = getEventId(event);
+    const relatedSources = Array.isArray(event.sources) ? event.sources : [];
 
-    const graphNodeId =
-        event.graph_node_id ??
-        event.node_id ??
-        event.id;
+    const sourceMarkup = relatedSources.map(item => {
+        const source = item?.source && typeof item.source === "object"
+            ? item.source
+            : (item?.properties && typeof item.properties === "object"
+                ? item.properties
+                : item || {});
+        const title = source.title || source.name || source.source_name ||
+            "Nguồn tư liệu chưa có tên";
+        const author = source.author || source.creator || "";
+        const year = source.publication_year || source.year || "";
+        const pages = source.note_page || source.pages || source.page_number || "";
+        const rawUrl = source.link || source.url || source.reference_url || "";
+        let safeUrl = "";
 
-    const graphLink = graphNodeId
-        ? `
-            <a href="knowledge-graph.html?nodeId=${encodeURIComponent(graphNodeId)}&nodeType=Event">
-                <i class="bi bi-diagram-3" aria-hidden="true"></i>
-                Mở trên bản đồ tri thức
-            </a>
-        `
+        if (typeof rawUrl === "string" && rawUrl.trim()) {
+            try {
+                const parsed = new URL(rawUrl.trim());
+                if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+                    safeUrl = parsed.href;
+                }
+            } catch (_) {}
+        }
+
+        const label = safeUrl
+            ? `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(title)}</a>`
+            : escapeHTML(title);
+        const metadata = [author, year, pages ? `tr. ${pages}` : ""]
+            .filter(Boolean).map(value => escapeHTML(value)).join(" · ");
+
+        return `<li>${label}${metadata ? `<small>${metadata}</small>` : ""}</li>`;
+    }).join("");
+
+    const imageMarkup = event.image_url
+        ? `<img class="event-detail-image" src="${escapeHTML(event.image_url)}" alt="${escapeHTML(getEventName(event))}">`
         : "";
+    const imageCredit = event.image_source_url
+        ? `<p class="event-detail-image-credit">Ảnh: ${escapeHTML(event.image_author || "Chưa rõ tác giả")} · ${escapeHTML(event.image_license || "Chưa rõ giấy phép")} · <a href="${escapeHTML(event.image_source_url)}" target="_blank" rel="noopener noreferrer">Nguồn ảnh</a></p>`
+        : "";
+    const imageManagerButton = window.HistoryImageManager?.buttonMarkup("event", eventId, getEventName(event)) || "";
 
     const detail = (heading, value) => `
         <section class="event-detail-section">
@@ -885,6 +932,10 @@ function openEventDetail(index) {
         <h2 class="event-detail-title">
             ${escapeHTML(getEventName(event))}
         </h2>
+
+        ${imageMarkup}
+        ${imageCredit}
+        ${imageManagerButton}
 
         <div class="event-detail-meta">
             <span>
@@ -921,12 +972,16 @@ function openEventDetail(index) {
             <div class="event-detail-related-list">
                 ${
                     people.length
-                        ? people.map(name => `
-                            <span>
+                        ? relatedPeople.map(person => {
+                            const label = `
                                 <i class="bi bi-person" aria-hidden="true"></i>
-                                ${escapeHTML(name)}
-                            </span>
-                        `).join("")
+                                ${escapeHTML(person.name)}
+                                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                            `;
+                            return person.id
+                                ? `<a class="event-related-person" href="characters.html?id=${encodeURIComponent(person.id)}">${label}</a>`
+                                : `<span class="event-related-person is-unlinked">${label}</span>`;
+                        }).join("")
                         : "<span>Chưa có liên kết nhân vật.</span>"
                 }
             </div>
@@ -949,33 +1004,12 @@ function openEventDetail(index) {
             </div>
         </section>
 
-        ${detail("TỪ KHÓA", formatList(event.tags))}
+        <section class="event-detail-section event-detail-sources">
+            <h4>TƯ LIỆU LIÊN QUAN</h4>
+            <ol>${sourceMarkup || "<li>Chưa có nguồn tư liệu được liên kết với sự kiện này trong dữ liệu hiện tại.</li>"}</ol>
+        </section>
 
-        ${
-            graphLink
-                ? `
-                    <div class="event-detail-graph-action">
-                        <div>
-                            <strong>
-                                <i class="bi bi-diagram-3" aria-hidden="true"></i>
-                                Tiếp tục khám phá mối liên hệ
-                            </strong>
-
-                            <p>
-                                Xem sự kiện cùng các nhân vật,
-                                địa danh và quan hệ trong Knowledge Graph.
-                            </p>
-                        </div>
-
-                        ${graphLink}
-                    </div>
-                `
-                : `
-                    <p class="timeline-no-graph-link">
-                        Sự kiện chưa có mã nút đồ thị để mở trực tiếp.
-                    </p>
-                `
-        }
+        
     `;
 
     eventModal?.show();
@@ -1201,11 +1235,29 @@ function initializeTimeline() {
     );
 
     timelineList?.addEventListener("click", event => {
-        const button = event.target.closest("[data-event-index]");
+        const card = event.target.closest(".timeline-event-card[data-event-index]");
+        if (card) openEventDetail(Number(card.dataset.eventIndex));
+    });
 
-        if (button) {
-            openEventDetail(Number(button.dataset.eventIndex));
-        }
+    timelineList?.addEventListener("keydown", event => {
+        const card = event.target.closest(".timeline-event-card[data-event-index]");
+        if (!card || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        openEventDetail(Number(card.dataset.eventIndex));
+    });
+
+    document.addEventListener("history-image:saved", event => {
+        const saved = event.detail || {};
+        if (saved.type !== "event") return;
+        const item = allTimelineEvents.find(candidate => getEventId(candidate) === saved.entity_id);
+        if (!item) return;
+        item.image_url = saved.image_url;
+        item.image_source_url = saved.image_source_url;
+        item.image_author = saved.image_author;
+        item.image_license = saved.image_license;
+        renderTimeline(currentTimelineEvents);
+        const index = currentTimelineEvents.findIndex(candidate => getEventId(candidate) === saved.entity_id);
+        if (index >= 0) openEventDetail(index);
     });
 
     $("timelinePrev")?.addEventListener("click", () => {

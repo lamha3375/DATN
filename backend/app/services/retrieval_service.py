@@ -1,4 +1,5 @@
 
+import logging
 from typing import Any, Dict, List, Optional
 
 from app.core.config import settings
@@ -6,6 +7,9 @@ from app.core.neo4j_connection import neo4j_connection
 from app.schemas.search import SearchRequest
 from app.services.search_service import SearchService
 from app.services.query_analysis_service import query_analysis_service
+
+
+logger = logging.getLogger(__name__)
 
 
 class RetrievalService:
@@ -170,94 +174,124 @@ class RetrievalService:
         vector_results: List[Dict[str, Any]],
     ) -> List[Dict[str, Any]]:
         """
-        Ánh xạ nguồn tài liệu:
+        Map vector chunks to the Source catalog.
 
-        ChromaDB document_id
-            -> DocumentFile.document_id
-            -> Source thông qua USES_FILE.
-
-        Một DocumentFile có thể liên kết nhiều Source.
-
-        Không tự gán một Source duy nhất cho PDF nếu có
-        nhiều nguồn liên kết.
+        The current CSV schema stores source_id directly in
+        Sources_Catalog.csv and Chroma chunk metadata. Resolve that
+        stable ID first. Keep the older DocumentFile/USES_FILE path
+        only as a compatibility fallback for previously indexed data.
         """
 
         if not vector_results:
             return vector_results
 
+        def normalize_ids(value):
+            if value is None:
+                return []
+            if isinstance(value, (list, tuple, set)):
+                raw_values = value
+            else:
+                raw_values = str(value).replace(",", ";").split(";")
+            return list(dict.fromkeys(
+                str(item).strip()
+                for item in raw_values
+                if item is not None and str(item).strip()
+            ))
+
+        source_ids = list(dict.fromkeys(
+            source_id
+            for item in vector_results
+            for source_id in normalize_ids(item.get("source_id"))
+        ))
         document_ids = list(dict.fromkeys(
-            str(item["document_id"]).strip()
+            str(item.get("document_id")).strip()
             for item in vector_results
             if item.get("document_id") is not None
-            and str(item["document_id"]).strip()
+            and str(item.get("document_id")).strip()
         ))
 
-        if not document_ids:
-
+        if not source_ids and not document_ids:
             for item in vector_results:
                 item["sources"] = []
-
             return vector_results
 
-        query = """
-        UNWIND $document_ids AS document_id
-
-        OPTIONAL MATCH (df:DocumentFile {
-            document_id: document_id
-        })
-
-        OPTIONAL MATCH (s:Source)-[:USES_FILE]->(df)
-
-        RETURN
-            document_id,
-            collect(
-                DISTINCT CASE
-                    WHEN s IS NULL THEN null
-                    ELSE properties(s)
-                END
-            ) AS sources
-        """
-
         driver = neo4j_connection.get_driver()
-
-        if driver is None:
-            raise RuntimeError(
-                "Neo4j chưa được kết nối, không thể ánh xạ Source."
-            )
-
         source_mapping = {}
+        document_mapping = {}
 
-        with driver.session(
-            database=settings.NEO4J_DATABASE
-        ) as session:
+        with driver.session(database=settings.NEO4J_DATABASE) as session:
+            if source_ids:
+                source_query = """
+                UNWIND $source_ids AS source_id
+                OPTIONAL MATCH (s:Source)
+                WHERE coalesce(s.source_id, s.id) = source_id
+                RETURN
+                    source_id,
+                    collect(
+                        DISTINCT CASE
+                            WHEN s IS NULL THEN null
+                            ELSE properties(s)
+                        END
+                    ) AS sources
+                """
+                for record in session.run(source_query, source_ids=source_ids):
+                    source_mapping[str(record["source_id"])] = [
+                        source for source in (record["sources"] or [])
+                        if source is not None
+                    ]
 
-            records = session.run(
-                query,
-                document_ids=document_ids,
-            )
-
-            for record in records:
-
-                sources = [
-                    source
-                    for source in (record["sources"] or [])
-                    if source is not None
-                ]
-
-                source_mapping[str(record["document_id"])] = sources
+            if document_ids:
+                document_query = """
+                UNWIND $document_ids AS document_id
+                OPTIONAL MATCH (df:DocumentFile {document_id: document_id})
+                OPTIONAL MATCH (linked:Source)-[:USES_FILE]->(df)
+                OPTIONAL MATCH (direct:Source {document_id: document_id})
+                // Exact catalog-to-file matching only: never fuzzy-match titles.
+                OPTIONAL MATCH (catalog:Source)
+                WHERE df IS NOT NULL AND (
+                    coalesce(catalog.file, catalog.filename, catalog.document_name) = df.filename
+                    OR catalog.link = df.filename
+                    OR (catalog.link IS NOT NULL AND catalog.link ENDS WITH df.filename)
+                )
+                RETURN
+                    document_id,
+                    collect(DISTINCT CASE WHEN linked IS NULL THEN null ELSE properties(linked) END) +
+                    collect(DISTINCT CASE WHEN direct IS NULL THEN null ELSE properties(direct) END) +
+                    collect(DISTINCT CASE WHEN catalog IS NULL THEN null ELSE properties(catalog) END) AS sources
+                """
+                for record in session.run(
+                    document_query,
+                    document_ids=document_ids
+                ):
+                    document_mapping[str(record["document_id"])] = [
+                        source for source in (record["sources"] or [])
+                        if source is not None
+                    ]
 
         for item in vector_results:
+            resolved = []
+            for source_id in normalize_ids(item.get("source_id")):
+                resolved.extend(source_mapping.get(source_id, []))
 
-            document_id = item.get("document_id")
+            if not resolved:
+                document_id = item.get("document_id")
+                if document_id is not None:
+                    resolved.extend(
+                        document_mapping.get(str(document_id).strip(), [])
+                    )
 
-            if document_id is None:
-                item["sources"] = []
-                continue
+            # Deduplicate sources by stable source_id/id, without
+            # discarding distinct catalog entries that lack an ID.
+            unique = {}
+            for source in resolved:
+                key = (
+                    source.get("source_id")
+                    or source.get("id")
+                    or repr(sorted(source.items()))
+                )
+                unique[str(key)] = source
 
-            item["sources"] = source_mapping.get(
-                str(document_id).strip(),
-                [],
-            )
+            item["sources"] = list(unique.values())
 
         return vector_results
 
@@ -732,32 +766,47 @@ class RetrievalService:
             min(graph_top_k, self.MAX_GRAPH_TOP_K),
         )
 
-        # 2. Vector Retrieval
+        # 2. Vector Retrieval. Một kho lỗi không được làm hỏng kết quả
+        # hợp lệ từ kho còn lại.
         vector_results = []
+        graph_results = []
+        retrieval_errors = []
+        attempted = 0
 
         if retrieval_strategy.get("vector_search", True):
-
-            vector_results = self.retrieve_vectors(
-                query=normalized_query,
-                top_k=vector_top_k,
-            )
-
-            # Ánh xạ DocumentFile -> Source.
-            vector_results = self.attach_sources_to_vectors(
-                vector_results
-            )
+            attempted += 1
+            try:
+                vector_results = self.retrieve_vectors(
+                    query=normalized_query,
+                    top_k=vector_top_k,
+                )
+                try:
+                    vector_results = self.attach_sources_to_vectors(vector_results)
+                except Exception:
+                    logger.exception("Source mapping failed; keep retrieved vector chunks")
+            except Exception:
+                logger.exception("Vector retrieval failed")
+                retrieval_errors.append("ChromaDB")
 
         # 3. Graph Retrieval
-        graph_results = []
-
         if retrieval_strategy.get("graph_search", True):
+            attempted += 1
+            try:
+                graph_results = self.retrieve_graph(
+                    keywords=keywords,
+                    top_k=graph_top_k,
+                    max_neighbors=self.MAX_NEIGHBORS,
+                    retrieval_strategy=retrieval_strategy,
+                    intent=intent,
+                )
+            except Exception:
+                logger.exception("Graph retrieval failed")
+                retrieval_errors.append("Neo4j")
 
-            graph_results = self.retrieve_graph(
-                keywords=keywords,
-                top_k=graph_top_k,
-                max_neighbors=self.MAX_NEIGHBORS,
-                retrieval_strategy=retrieval_strategy,
-                intent=intent,
+        if attempted > 0 and len(retrieval_errors) == attempted:
+            raise RuntimeError(
+                "Không thể truy xuất dữ liệu từ ChromaDB và Neo4j. "
+                "Kiểm tra trạng thái hai dịch vụ rồi thử lại."
             )
 
         # 4. Kết quả

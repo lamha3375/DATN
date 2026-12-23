@@ -1254,3 +1254,61 @@
     .timeline-modal-content .modal-body { padding: 22px 19px; }
     .event-detail-title { font-size: 24px; }
 }
+
+
+/* Source references in event detail modal */
+.event-detail-sources ol {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+.event-detail-sources li + li {
+    margin-top: 0.55rem;
+}
+.event-detail-sources a {
+    color: #70543b;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.event-detail-sources small {
+    display: block;
+    margin-top: 0.15rem;
+    color: #817366;
+    font-size: 0.82rem;
+}
+
+
+/* Clickable people references inside event dossiers */
+.event-detail-related-list .event-related-person {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    margin: .2rem .35rem .2rem 0;
+    padding: .45rem .7rem;
+    border: 1px solid rgba(105, 78, 45, .22);
+    border-radius: 999px;
+    color: #60472e;
+    background: rgba(255, 255, 255, .58);
+    text-decoration: none;
+    font-size: .92rem;
+}
+.event-detail-related-list a.event-related-person:hover {
+    border-color: #9c7545;
+    background: #f2e8d8;
+}
+.event-detail-related-list .is-unlinked {
+    cursor: default;
+    opacity: .8;
+}
+
+
+
+/* Whole event cards are interactive; image assets use the same editorial frame. */
+.timeline-event-card[role="button"]{cursor:pointer;outline:none}
+.timeline-event-card[role="button"]:focus-visible{outline:3px solid #b18a4a;outline-offset:3px}
+.timeline-card-art{position:relative;isolation:isolate}
+.timeline-card-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.timeline-card-art:has(.timeline-card-image)::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(35,27,18,.42),rgba(35,27,18,.05));z-index:1}.timeline-card-art .timeline-card-year{z-index:2}
+.event-detail-image{display:block;width:100%;max-height:360px;object-fit:contain;margin:18px 0 6px;background:#f0ece4}
+.event-detail-image-credit{margin:0 0 8px;color:#8a7c68;font-size:10px;line-height:1.6}
+.event-detail-image-credit a{color:#8a6235;text-decoration:underline}
+

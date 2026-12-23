@@ -215,8 +215,8 @@ class ContextBuilderService:
                         **source_info,
                         "source_id": source_id,
                         "title": self._get_source_name(source_info)
-                        if source_info
-                        else "Chưa đối chiếu được nguồn",
+                        if source_info and self._get_source_name(source_info) != "Không rõ tên nguồn"
+                        else (document_name or "Nguồn tư liệu chưa đối chiếu"),
                         "document_names": [],
                         "pages": [],
                     }

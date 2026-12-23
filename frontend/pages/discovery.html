@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Khám phá lịch sử Tây Sơn qua nhiệm vụ tư liệu, hành trình sự kiện và sổ theo dõi học tập.">
+  <meta name="description" content="Khám phá lịch sử Việt Nam qua tư liệu, sự kiện, nhân vật và những mối liên hệ.">
   <title>Không gian khám phá | Tây Sơn Sử Ký</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,8 @@
   <script src="../js/api.js"></script>
   <script src="../js/chat-core.js"></script>
   <script src="../js/chat-widget.js"></script>
-  <link rel="stylesheet" href="../css/ui-overrides.css">\n</head>
+  <link rel="stylesheet" href="../css/ui-overrides.css">
+</head>
 <body>
   <div class="topline"></div>
   <nav class="navbar navbar-expand-lg site-navbar sticky-top">
@@ -50,7 +51,7 @@
         <div class="discovery-hero-copy">
           <span class="section-kicker">HỌC TẬP QUA TƯ LIỆU VÀ KHÁM PHÁ</span>
           <h1>Mỗi dấu mốc mở ra<br><em>một hành trình lịch sử.</em></h1>
-          <p>Đọc tư liệu, lần theo các sự kiện và ghi nhận quá trình tìm hiểu lịch sử Tây Sơn từ năm 1771 đến năm 1802.</p>
+          <p>Đọc tư liệu, lần theo các sự kiện và ghi lại hành trình tìm hiểu những giai đoạn trước, trong và sau thời Tây Sơn.</p>
         </div>
       </div>
     </section>
@@ -64,8 +65,11 @@
           <button class="discovery-tab" type="button" role="tab" aria-selected="false" aria-controls="journalPanel" data-panel="journalPanel">
             <span class="tab-number">02</span><span><strong>Nhật ký xuyên thời gian</strong><small>Theo dấu các sự kiện lịch sử</small></span>
           </button>
+          <a class="discovery-tab discovery-tab-link" href="relationship-challenge.html" aria-label="Mở thử thách mạng lưới">
+            <span class="tab-number">03</span><span><strong>Thử thách mạng lưới</strong><small>Hoàn thiện sơ đồ quan hệ</small></span>
+          </a>
           <button class="discovery-tab" type="button" role="tab" aria-selected="false" aria-controls="recordPanel" data-panel="recordPanel">
-            <span class="tab-number">03</span><span><strong>Sổ thành tựu</strong><small>Theo dõi quá trình tìm hiểu</small></span>
+            <span class="tab-number">04</span><span><strong>Sổ thành tựu</strong><small>Theo dõi quá trình tìm hiểu</small></span>
           </button>
         </div>
       </div>
@@ -89,7 +93,7 @@
         <section class="discovery-panel" id="journalPanel" role="tabpanel" hidden>
           <div class="panel-heading">
             <div>
-              <span class="section-kicker">HÀNH TRÌNH 1771 — 1802</span>
+              <span class="section-kicker">DÒNG CHẢY LỊCH SỬ VIỆT NAM</span>
               <h2>Nhật ký xuyên thời gian</h2>
               <p>Chọn một dấu mốc để đọc diễn biến, kết quả và ý nghĩa được lưu trong dữ liệu sự kiện của hệ thống.</p>
             </div>
@@ -101,19 +105,60 @@
               <div class="journal-cover-kicker">MỘT CUỘC ĐỜI · MỘT GÓC NHÌN · MỘT THỜI ĐẠI</div><h3>Trước khi mở trang đầu...</h3>
               <p>Chọn người sẽ viết cuốn nhật ký này. Bốn cuộc đời, bốn cách cảm nhận thời cuộc; nhưng sự kiện lịch sử được ghi lại sẽ không thay đổi.</p>
               <div class="journal-personas" id="journalPersonas">
-                <button class="journal-persona" type="button" data-journal-profile="resident"><span class="persona-doodle">♧</span><strong>Người dân vùng Tây Sơn</strong><small>Nhìn thời cuộc từ mái nhà, ruộng đồng và những đổi thay trong đời sống.</small><em>Cuốn sổ của một người dân</em></button>
+                <button class="journal-persona" type="button" data-journal-profile="resident"><span class="persona-doodle">♧</span><strong>Người dân một vùng đất</strong><small>Nhìn thời cuộc từ mái nhà, ruộng đồng và những đổi thay trong đời sống.</small><em>Cuốn sổ của một người dân</em></button>
                 <button class="journal-persona" type="button" data-journal-profile="soldier"><span class="persona-doodle">⚔</span><strong>Người lính trong nghĩa quân</strong><small>Ghi lại bước chân hành quân, nỗi lo, lòng tin và cái giá của chiến trận.</small><em>Cuốn sổ của một người lính</em></button>
                 <button class="journal-persona" type="button" data-journal-profile="trader"><span class="persona-doodle">⚱</span><strong>Người buôn bán</strong><small>Quan sát thời cuộc qua đường sá, chợ búa, hàng hóa và những chuyến đi.</small><em>Cuốn sổ của người buôn</em></button>
                 <button class="journal-persona" type="button" data-journal-profile="recorder"><span class="persona-doodle">✎</span><strong>Người ghi chép</strong><small>Đứng giữa những lời kể, cố giữ lại mốc thời gian và điều mắt thấy tai nghe.</small><em>Cuốn sổ của người chép sử</em></button>
               </div><p class="journal-cover-footnote">Các nhân vật là hình tượng hư cấu, không đại diện cho nhân chứng lịch sử cụ thể.</p>
             </section>
             <section id="journalBookExperience" hidden>
-              <div class="journal-book-heading"><button type="button" class="journal-back-cover" id="journalChangeProfile">← Đổi người viết</button><div><span class="journal-book-overline">NHẬT KÝ CỦA</span><h3 id="journalBookTitle">NGƯỜI DU HÀNH</h3><p>Hành trình trở về thời Tây Sơn · 1771 — 1802</p></div><div class="journal-book-progress"><strong id="journalPageCounter">TRANG 1 / 1</strong><small id="journalReadCounter">0 dấu mốc đã đọc</small></div></div>
-              <div class="journal-book"><aside class="journal-toc"><div class="journal-toc-title"><span>NHỮNG TRANG ĐÃ ĐI QUA</span><strong>MỤC LỤC<br>HÀNH TRÌNH</strong></div><label for="journalSearch">Tìm năm hoặc sự kiện</label><input id="journalSearch" class="form-control" type="search" placeholder="Tìm trong nhật ký..."><div id="journalChapterList" class="journal-chapter-list"><div class="discovery-loading">Đang tải mục lục...</div></div><div class="journal-toc-note">Cùng một thời đại, mỗi người giữ lại trong sổ tay một điều khác nhau.</div></aside><article id="journalDetail" class="journal-page" aria-live="polite"><div class="discovery-loading">Đang mở trang nhật ký...</div></article></div>
-              <div class="journal-book-footer"><span>TÂY SƠN · 1771–1802</span><span>NHỮNG ĐIỀU CÒN Ở LẠI</span></div>
+              <div class="journal-book-heading"><button type="button" class="journal-back-cover" id="journalChangeProfile">← Đổi người viết</button><div><span class="journal-book-overline">NHẬT KÝ CỦA</span><h3 id="journalBookTitle">NGƯỜI DU HÀNH</h3><p>Lần theo các giai đoạn lịch sử Việt Nam</p></div><div class="journal-book-progress"><strong id="journalPageCounter">TRANG 1 / 1</strong><small id="journalReadCounter">0 dấu mốc đã đọc</small></div></div>
+              <div class="journal-book"><aside class="journal-toc"><div class="journal-toc-title"><span>NHỮNG TRANG ĐÃ ĐI QUA</span><strong>MỤC LỤC<br>HÀNH TRÌNH</strong></div><label for="journalSearch">Tìm năm hoặc sự kiện</label><input id="journalSearch" class="form-control" type="search" placeholder="Tìm trong nhật ký..."><label for="journalTypeFilter" class="journal-filter-label">Lọc theo loại sự kiện</label><select id="journalTypeFilter" class="form-select"><option value="">Tất cả loại sự kiện</option></select><div id="journalChapterList" class="journal-chapter-list"><div class="discovery-loading">Đang tải mục lục...</div></div><div class="journal-toc-note">Cùng một thời đại, mỗi người giữ lại trong sổ tay một điều khác nhau.</div></aside><article id="journalDetail" class="journal-page" aria-live="polite"><div class="discovery-loading">Đang mở trang nhật ký...</div></article></div>
+              <div class="journal-book-footer"><span>TIỀN KỲ · TÂY SƠN · HẬU KỲ</span><span>NHỮNG ĐIỀU CÒN Ở LẠI</span></div>
             </section>
           </div>
           <p class="discovery-footnote">Tên gọi “Nhật ký xuyên thời gian” là cách tổ chức trải nghiệm đọc. Nội dung hiển thị lấy từ dữ liệu sự kiện, không phải nhật ký có thật hay lời kể nguyên văn của nhân vật lịch sử.</p>
+        </section>
+
+        <section class="discovery-panel relationship-panel" id="relationshipPanel" role="tabpanel" hidden>
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">ĐỌC SƠ ĐỒ · NHẬN DIỆN · SUY LUẬN</span>
+              <h2>Thử thách mạng lưới lịch sử</h2>
+              <p>Hoàn thiện các mối quan hệ bị khuyết bằng dữ liệu đồ thị và những manh mối được cung cấp.</p>
+            </div>
+          </div>
+          <section class="relationship-setup" id="relationshipSetup">
+            <div class="relationship-setup-grid">
+              <label><span>Số câu trong lượt chơi</span><input id="relationshipCount" class="form-control" type="number" min="1" max="30" step="1" value="10" inputmode="numeric"><small>Chọn từ 1 đến 30 câu trong một lượt.</small></label>
+              <label><span>Phạm vi thử thách</span><select id="relationshipScope" class="form-select"><option value="mixed">Mạng lưới tổng hợp</option><option value="person">Xoay quanh một nhân vật</option></select></label>
+            </div>
+            <div class="relationship-anchor" id="relationshipAnchorWrap" hidden>
+              <label for="relationshipAnchorSearch">Tìm nhân vật trung tâm</label>
+              <input id="relationshipAnchorSearch" class="form-control" type="search" autocomplete="off" placeholder="Nhập tên nhân vật...">
+              <div id="relationshipAnchorResults" class="relationship-anchor-results" hidden></div>
+              <p id="relationshipAnchorSelected" class="relationship-anchor-selected">Chưa chọn nhân vật.</p>
+            </div>
+            <div class="relationship-rules"><span><strong>10 giây</strong> cho mỗi câu</span><span>Trả lời sai hoặc hết giờ: bắt đầu lại từ câu 1</span><span>Thứ tự câu và đáp án được xáo trộn</span></div>
+            <button type="button" class="btn relationship-start-btn" id="relationshipStart">Tạo thử thách</button>
+            <p class="relationship-feedback" id="relationshipSetupFeedback" role="status"></p>
+          </section>
+          <section class="relationship-game" id="relationshipGame" hidden>
+            <div class="relationship-game-top"><div><span class="section-kicker">LƯỢT THỬ THÁCH</span><strong id="relationshipProgress">Câu 1/10</strong></div><div class="relationship-clock" id="relationshipClock" aria-live="off">10</div><button type="button" class="relationship-exit" id="relationshipExit">Kết thúc lượt</button></div>
+            <div class="relationship-progress-track"><span id="relationshipProgressBar"></span></div>
+            <div class="relationship-question-heading"><span id="relationshipQuestionKind">QUAN HỆ TRỰC TIẾP</span><h3>Quan hệ nào đang bị khuyết?</h3><p id="relationshipQuestionHint">Quan sát hai thực thể và chọn mối quan hệ chính xác.</p></div>
+            <div class="relationship-diagram" id="relationshipDiagram"></div>
+            <div class="relationship-clues" id="relationshipClues" hidden></div>
+            <div class="relationship-options" id="relationshipOptions"></div>
+            <p class="relationship-feedback" id="relationshipGameFeedback" role="status"></p>
+          </section>
+          <section class="relationship-result" id="relationshipResult" hidden><span class="section-kicker">HOÀN THÀNH MẠNG LƯỚI</span><h3>Bạn đã hoàn thiện sơ đồ!</h3><p id="relationshipResultText"></p><button type="button" class="btn relationship-start-btn" id="relationshipPlayAgain">Tạo lượt mới</button></section>
+          <p class="discovery-footnote">Câu hỏi trực tiếp lấy từ quan hệ đã lưu trong Neo4j. Câu hỏi suy luận chỉ sử dụng quy tắc có thể giải thích từ chuỗi dữ kiện; đây là kết luận suy luận của hệ thống, không phải một cạnh lịch sử được lưu trực tiếp.</p>
+        </section>
+
+        <section class="discovery-panel" id="relationshipPanel" role="tabpanel" hidden>
+          <div class="panel-heading"><div><span class="section-kicker">THỬ THÁCH TỪ ĐỒ THỊ TRI THỨC</span><h2>Thử thách mạng lưới</h2><p>Hoàn thiện các quan hệ còn khuyết giữa nhân vật, sự kiện và những thực thể lịch sử. Mỗi câu có 10 giây; trả lời sai sẽ bắt đầu lại lượt chơi với bộ câu hỏi được xáo trộn.</p></div></div>
+          <div class="relationship-launch"><div><strong>Đọc sơ đồ. Tìm mối liên hệ. Hoàn thiện mạng lưới.</strong><p>Chọn số câu, thử thách toàn mạng lưới hoặc tập trung vào một nhân vật trung tâm.</p></div><a class="relationship-launch-link" href="relationship-challenge.html">Vào thử thách <i class="bi bi-arrow-right"></i></a></div>
         </section>
 
         <section class="discovery-panel" id="recordPanel" role="tabpanel" hidden>
@@ -137,10 +182,6 @@
             <h3>Ghi nhận</h3>
             <div id="achievementList" class="achievement-list"></div>
           </div>
-          <div class="record-actions">
-            <p>Tiến độ hiện được lưu trên trình duyệt của thiết bị này. Khi chưa có tài khoản người dùng, dữ liệu chưa đồng bộ giữa các thiết bị.</p>
-            <button type="button" class="record-reset-btn" id="resetProgress">Xóa tiến độ trên thiết bị này</button>
-          </div>
         </section>
       </div>
     </section>
@@ -163,6 +204,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/dossier-content.js"></script>
-  <script src="../js/discovery.js"></script>
+  <script src="../js/discovery.js"></script>\n  <script src="../js/relationship-challenge.js"></script>
 </body>
 </html>
