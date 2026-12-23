@@ -165,7 +165,11 @@ class CharacterService:
                 ELSE {
                     id: coalesce(p.id, p.person_id),
                     name: coalesce(p.name, p.full_name),
-                    relationship: type(r)
+                    relationship: type(r),
+                    direction: CASE
+                        WHEN startNode(r) = c THEN "OUTGOING"
+                        ELSE "INCOMING"
+                    END
                 }
             END) AS relationships
         }
