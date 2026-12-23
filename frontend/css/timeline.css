@@ -1275,3 +1275,27 @@
     color: #817366;
     font-size: 0.82rem;
 }
+
+
+/* Clickable people references inside event dossiers */
+.event-detail-related-list .event-related-person {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    margin: .2rem .35rem .2rem 0;
+    padding: .45rem .7rem;
+    border: 1px solid rgba(105, 78, 45, .22);
+    border-radius: 999px;
+    color: #60472e;
+    background: rgba(255, 255, 255, .58);
+    text-decoration: none;
+    font-size: .92rem;
+}
+.event-detail-related-list a.event-related-person:hover {
+    border-color: #9c7545;
+    background: #f2e8d8;
+}
+.event-detail-related-list .is-unlinked {
+    cursor: default;
+    opacity: .8;
+}
