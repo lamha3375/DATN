@@ -550,7 +550,6 @@ function renderEventCard(event, index) {
     const endDate = getEndDate(event);
     const eventId = getEventId(event);
 
-    const tags = getRelatedNames(event.tags).slice(0, 3);
 
     const related = [
         ...people.slice(0, 2).map(name => `
