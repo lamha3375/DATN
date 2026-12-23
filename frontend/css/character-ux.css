@@ -1023,3 +1023,47 @@
 @media (max-width: 768px) {
     #profile-relationship-graph { height: 420px; }
 }
+
+/* Character graph: roomy, progressively expandable relationship map. */
+.profile-relationship-visual {
+  position: relative;
+  overflow: hidden;
+}
+#profile-relationship-graph {
+  height: 650px;
+  min-height: 560px;
+  cursor: grab;
+}
+#profile-relationship-graph:active { cursor: grabbing; }
+.profile-graph-node-controls {
+  position: absolute;
+  inset: 35px 0 45px;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+}
+.profile-node-toggle {
+  position: absolute;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #8a6a45;
+  border-radius: 50%;
+  background: rgba(255, 253, 248, .98);
+  color: #493726;
+  box-shadow: 0 2px 7px rgba(40, 30, 20, .18);
+  font: 700 16px/1 'Be Vietnam Pro', sans-serif;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.profile-node-toggle.is-expanded {
+  background: #6f5235;
+  color: #fffdf8;
+}
+.profile-node-toggle:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 768px) {
+  #profile-relationship-graph { height: 520px; min-height: 460px; }
+  .profile-graph-node-controls { inset: 35px 0 45px; }
+}
