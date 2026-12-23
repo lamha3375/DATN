@@ -208,7 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     const item = document.createElement("li");
                     const title = source.title || source.document_name ||
-                        source.name || source.source_id || "Tài liệu tham khảo";
+                        source.name || "Tài liệu tham khảo";
                     const urlValue = source.link || source.url;
                     let safeUrl = null;
 
