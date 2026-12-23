@@ -32,6 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
         retry: $("graph-retry-btn"),
         clearFocus: $("clear-focus-btn"),
 
+        detailPanel: $("graph-detail-panel"),
         placeholder: $("detail-placeholder"),
         content: $("detail-content"),
         type: $("detail-type"),
@@ -944,6 +945,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function clearDetails() {
         state.selectedId = null;
+        if (el.detailPanel) el.detailPanel.style.display = "none";
         el.placeholder.hidden = false;
         el.content.hidden = true;
         if (el.clearFocus) el.clearFocus.hidden = true;
@@ -999,6 +1001,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!node) return;
 
         state.selectedId = nodeId;
+        if (el.detailPanel) el.detailPanel.style.display = "block";
 
         el.placeholder.hidden = true;
         el.content.hidden = false;
