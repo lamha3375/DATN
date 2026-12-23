@@ -953,3 +953,22 @@
     transition: none !important;
   }
 }
+
+
+/* Full-page profile navigation and Neo4j relationship entry point */
+#characterProfilePage {
+    padding-top: clamp(2rem, 4vw, 4rem);
+}
+.profile-network-link {
+    color: inherit;
+    text-decoration: none;
+}
+.profile-network-link:hover {
+    color: #76552f;
+}
+.profile-network .profile-timeline-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    margin-top: 1.25rem;
+}
