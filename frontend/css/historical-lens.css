@@ -18,7 +18,7 @@
 .lens-column{min-width:0;padding:16px;border:1px solid #e4dacb;border-radius:8px;background:#fffdf9}
 .lens-column h3{display:flex;justify-content:space-between;gap:8px;margin:0 0 14px;font-size:12px;font-weight:800;color:#514330}
 .lens-column h3 small{color:#9a876f;font-size:10px;font-weight:600}
-.lens-column-current{border-color:#c9ad83;background:#fffaf1;box-shadow:0 8px 24px #604b3410}
+.lens-column-current{border-color:#d5cfc3;background:#f7f4ee;box-shadow:0 5px 16px #342b1b08}
 .lens-event{display:grid;grid-template-columns:42px 1fr;gap:10px;padding:12px 10px;margin-bottom:9px;border:1px solid #e9e0d4;border-left:3px solid var(--lens-ink);border-radius:5px;background:var(--lens-paper)}
 .lens-event time{font-size:11px;font-weight:800;color:var(--lens-ink)}
 .lens-event strong{display:block;color:#443729;font-size:11px;line-height:1.5}
