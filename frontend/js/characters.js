@@ -338,6 +338,78 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     throw new Error("Không tìm thấy dữ liệu hồ sơ nhân vật.");
   }
 
+  const RELATION_LABELS_VI = {
+    SIBLING_OF: "Anh chị em ruột với",
+    PARENT_OF: "Cha mẹ của",
+    CHILD_OF: "Con của",
+    SPOUSE_OF: "Vợ/chồng của",
+    MARRIED_TO: "Kết hôn với",
+    TEACHER_OF: "Dạy học cho",
+    STUDENT_OF: "Là học trò của",
+    COMMANDS: "Chỉ huy",
+    SERVES: "Phụng sự",
+    ALLIED_WITH: "Liên minh với",
+    OPPOSED_TO: "Đối địch với",
+    NEGOTIATES_WITH: "Đàm phán với",
+    SUCCESSOR_OF: "Kế tục",
+    PARTICIPATED_IN: "Tham gia sự kiện",
+    BELONGS_TO: "Thuộc về",
+    RELATED_TO: "Có quan hệ với"
+  };
+
+  async function resolveRelationshipContext(character) {
+    const raw = cleanText(character?.relationships_context);
+    if (!raw) return character;
+
+    const eventIds = [...new Set(raw.match(/\\bEVT[_-]?\\d+\\b/gi) || [])];
+    const sourceIds = [...new Set(raw.match(/\\bSRC[_-]?\\d+\\b/gi) || [])];
+    const replacements = new Map();
+
+    const requests = [];
+    if (sourceIds.length) {
+      requests.push(
+        window.ApiClient.get("/api/sources/", { skip: 0, limit: 100 })
+          .then(payload => {
+            const list = Array.isArray(payload?.data) ? payload.data : [];
+            list.forEach(source => {
+              const id = firstText(source?.source_id, source?.id);
+              const title = firstText(source?.title, source?.name, source?.source_name);
+              if (id && title) replacements.set(id.toUpperCase(), title);
+            });
+          })
+          .catch(error => console.warn("[Characters] Cannot resolve source titles:", error))
+      );
+    }
+
+    eventIds.forEach(id => {
+      requests.push(
+        window.ApiClient.get(`/api/events/${encodeURIComponent(id)}`)
+          .then(payload => {
+            const event = payload?.data || payload;
+            const title = firstText(event?.event_name, event?.name, event?.title);
+            if (title) replacements.set(id.toUpperCase(), title);
+          })
+          .catch(error => console.warn("[Characters] Cannot resolve event title:", id, error))
+      );
+    });
+
+    await Promise.all(requests);
+
+    let readable = raw;
+    [...eventIds, ...sourceIds].forEach(id => {
+      const title = replacements.get(id.toUpperCase());
+      readable = readable.replace(new RegExp(id.replace(/[.*+?^${}()|[\]\\]/g, "\\  async function resolveRelatedEventNames(character) {"), "gi"),
+        title || (id.startsWith("EVT") ? "Sự kiện chưa có tên trong dữ liệu" : "Nguồn tư liệu chưa có tên trong danh mục"));
+    });
+
+    Object.entries(RELATION_LABELS_VI).forEach(([code, label]) => {
+      readable = readable.replace(new RegExp(`\\b${code}\\b`, "gi"), label);
+    });
+
+    character.relationships_context = readable;
+    return character;
+  }
+
   async function resolveRelatedEventNames(character) {
     const rawEvents = getRelatedEvents(character);
     if (!rawEvents.length) return character;
@@ -766,12 +838,13 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
           item?.related_person
         );
 
-        const relation = firstText(
+        const relationRaw = firstText(
           item?.relationship,
           item?.relation,
           item?.type,
           item?.description
         );
+        const relation = RELATION_LABELS_VI[relationRaw.toUpperCase()] || relationRaw.replace(/_/g, " ");
 
         if (!name && !relation) return "";
 
@@ -1233,6 +1306,7 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     try {
       const character = await loadCharacterDetail(characterId);
       await resolveRelatedEventNames(character);
+      await resolveRelationshipContext(character);
       document.title = `${getCharacterName(character)} | Hồ sơ nhân vật`;
       elements.profileContent.innerHTML = renderCharacterProfile(character);
       document.dispatchEvent(new CustomEvent("character:profile-loaded", {
