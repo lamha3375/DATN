@@ -396,16 +396,28 @@ const CHARACTERS_API = `${API_BASE}/api/characters/`;
     await Promise.all(requests);
 
     let readable = raw;
-    [...eventIds, ...sourceIds].forEach(id => {
-      const title = replacements.get(id.toUpperCase());
+    eventIds.forEach(id => {
+      const prefixPattern = new RegExp(id + "\\s*[—–-]\\s*", "gi");
+      readable = readable.replace(prefixPattern, "");
+      if (readable.includes(id)) {
+        readable = readable.replace(new RegExp(id, "gi"),
+          replacements.get(id.toUpperCase()) || "Sự kiện chưa có tên trong dữ liệu");
+      }
+    });
+
+    sourceIds.forEach(id => {
       readable = readable.replace(new RegExp(id, "gi"),
-        title || (id.startsWith("EVT") ? "Sự kiện chưa có tên trong dữ liệu" : "Nguồn tư liệu chưa có tên trong danh mục"));
-        title || (id.startsWith("EVT") ? "Sự kiện chưa có tên trong dữ liệu" : "Nguồn tư liệu chưa có tên trong danh mục"));
+        replacements.get(id.toUpperCase()) || "Nguồn tư liệu chưa có tên trong danh mục");
     });
 
     Object.entries(RELATION_LABELS_VI).forEach(([code, label]) => {
-      readable = readable.replace(new RegExp(`\\b${code}\\b`, "gi"), label);
+      readable = readable.replace(new RegExp(code, "gi"), ` — ${label} — `);
     });
+
+    readable = readable
+      .replace(/[ \\t]{2,}/g, " ")
+      .replace(/\\s+([,.;:])/g, "$1")
+      .trim();
 
     character.relationships_context = readable;
     return character;
