@@ -352,6 +352,30 @@ def _save_manifest(manifest: dict[str, Any]) -> None:
         raise
 
 
+def _validate_source_id(source_id: Optional[str]) -> Optional[str]:
+    """Chỉ chấp nhận Source ID đã tồn tại trong Neo4j; không tự suy đoán mapping."""
+    normalized = source_id.strip() if source_id else None
+    if not normalized:
+        return None
+
+    driver = neo4j_connection.get_driver()
+    query = """
+    MATCH (source:Source)
+    WHERE source.source_id = $source_id
+       OR source.id = $source_id
+    RETURN count(source) AS matches
+    """
+    with driver.session(database=settings.NEO4J_DATABASE) as session:
+        record = session.run(query, source_id=normalized).single()
+
+    if not record or record["matches"] != 1:
+        raise ValueError(
+            f"source_id '{normalized}' không tồn tại hoặc không duy nhất trong Source catalog."
+        )
+
+    return normalized
+
+
 # ============================================================
 # PDF PROCESSING PIPELINE
 # ============================================================
@@ -939,11 +963,16 @@ async def process_document(
         filename = _validate_pdf_filename(file.filename)
 
         pdf_bytes = await _read_pdf_upload(file)
+        verified_source_id = await run_in_threadpool(
+            _validate_source_id,
+            source_id,
+        )
 
         return await run_in_threadpool(
             _process_pdf_in_batches,
             pdf_bytes,
             filename,
+            source_id=verified_source_id,
         )
 
     except HTTPException:
