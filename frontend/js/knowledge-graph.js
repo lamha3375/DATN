@@ -1459,8 +1459,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function matchesSearchType(item, selectedType) {
         if (!selectedType || selectedType === "all") return true;
-        const labels = Array.isArray(item.labels) ? item.labels : [item.labels || item.entity_type || item.node_type];
-        if (item.display_labels) labels.push(...(Array.isArray(item.display_labels) ? item.display_labels : [item.display_labels]));
+        const labels = Array.isArray(item.labels)
+            ? [...item.labels]
+            : [item.labels || item.entity_type || item.node_type];
+        if (item.display_labels) {
+            labels.push(...(Array.isArray(item.display_labels)
+                ? item.display_labels
+                : [item.display_labels]));
+        }
         const aliases = {
             NhanVat: ["NhanVat", "Person"], Person: ["NhanVat", "Person"],
             SuKien: ["SuKien", "Event"], Event: ["SuKien", "Event"],
