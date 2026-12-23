@@ -1735,3 +1735,35 @@ body.chat-page-body > .chat-app {
     color: var(--chat-muted);
     margin-top: 2px;
 }
+
+/* Chat reliability states */
+.chat-error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: min(760px, calc(100% - 28px));
+  margin: 14px auto;
+  padding: 13px 15px;
+  border: 1px solid #e8c8bd;
+  border-radius: 9px;
+  background: #fff7f3;
+  color: #74372d;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.chat-error p { margin: 0; }
+.chat-error-retry {
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  border: 1px solid #b77a68;
+  border-radius: 6px;
+  background: #fff;
+  color: #74372d;
+  font-size: 11px;
+  font-weight: 700;
+}
+.chat-error-retry:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 600px) {
+  .chat-error { flex-direction: column; }
+}
