@@ -1963,3 +1963,15 @@ html, body,
   .graph-canvas-wrapper, #knowledge-network { height: 72vh; min-height: 560px; }
   .graph-detail-panel { left: 8px; bottom: 48px; width: min(310px, calc(100% - 16px)); max-height: 42vh; }
 }
+
+
+
+/* Search controls: separate entity type filter from the name field. */
+.graph-search { display:block; width:100%; }
+.graph-search-filters { display:grid; grid-template-columns:minmax(170px,.34fr) minmax(240px,1fr) auto; align-items:end; gap:12px; width:100%; }
+.graph-search-field { display:flex; flex-direction:column; gap:7px; min-width:0; color:#77684f; font-size:10px; font-weight:700; letter-spacing:.04em; }
+.graph-search-field select,.graph-search-field input { width:100%; min-height:43px; padding:10px 12px; border:1px solid #ded4c4; border-radius:4px; background:#fffefa; color:#352d22; font:500 12px 'Be Vietnam Pro',sans-serif; }
+.graph-search-field input:focus,.graph-search-field select:focus { outline:2px solid rgba(154,117,67,.18); border-color:#a78350; }
+.graph-search-filters #graph-search-btn { min-height:43px; padding:0 19px; white-space:nowrap; }
+@media(max-width:700px){.graph-search-filters{grid-template-columns:1fr 1fr}.graph-search-name{grid-column:1/-1}.graph-search-filters #graph-search-btn{grid-column:1/-1;width:100%}}
+
