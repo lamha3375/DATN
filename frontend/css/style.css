@@ -145,3 +145,73 @@ h1, h2, h3 { font-family: 'Be Vietnam Pro', sans-serif; }
   .timeline-preview { grid-template-columns: 1fr; }
   .person-portrait { height: 190px; }
 }
+
+/* Live homepage content: less static, more inviting and data-led. */
+.home-story-section {
+  padding: 26px 0 10px;
+  background: #f7f4ed;
+}
+.home-story-card {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 28px;
+  border: 1px solid #e5dccd;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #fffdf8, #f0e8da);
+  box-shadow: 0 10px 28px rgba(52, 42, 28, .05);
+}
+.home-story-mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9dfcc;
+  color: #8f3d30;
+  font-size: 22px;
+}
+.home-story-copy { min-width: 0; flex: 1; }
+.home-story-copy h2 { margin: 5px 0 6px; color: #30291f; font-size: 20px; }
+.home-story-copy p { margin: 0; color: #62594d; font-size: 12px; line-height: 1.75; }
+.home-story-card .btn { flex: 0 0 auto; }
+.home-loading, .home-empty {
+  width: 100%;
+  padding: 20px;
+  color: #62594d;
+  font-size: 13px;
+  text-align: center;
+}
+.home-milestone {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  transition: transform .2s ease;
+}
+.home-milestone:hover { color: inherit; transform: translateY(-4px); }
+.home-milestone h3 { color: #30291f; }
+.home-milestone p { color: #62594d; }
+.home-card-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: #8f3d30;
+  font-size: 11px;
+  font-weight: 700;
+}
+.home-person-card { height: 100%; }
+.home-person-card .person-info { display: flex; flex-direction: column; align-items: flex-start; }
+.home-person-card .person-info p { min-height: 0; flex: 1; }
+.home-person-card .home-alias {
+  display: block;
+  margin: 0 0 12px;
+  color: #756b5e;
+  font-size: 10px;
+  line-height: 1.6;
+}
+@media (max-width: 767.98px) {
+  .home-story-card { align-items: flex-start; flex-wrap: wrap; padding: 20px; }
+  .home-story-copy { flex-basis: calc(100% - 74px); }
+  .home-story-card .btn { width: 100%; }
+}
