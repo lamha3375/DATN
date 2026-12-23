@@ -270,6 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     ? source.pages
                     : (source.page_number != null ? [source.page_number] : []);
                 if (pages.length) details.push("tr. " + pages.join(", "));
+                if (source.document_names?.length) details.push(source.document_names.join(", "));
                 if (source.source_id) details.push(source.source_id);
                 if (details.length) {
                     const meta = document.createElement("small");
