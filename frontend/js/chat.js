@@ -359,7 +359,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getSourceTitle(source) {
         return source.name || source.title || source.document_name ||
-            source.file || source.filename || source.id || "Tài liệu chưa có tên";
+            source.file || source.filename || "Tài liệu chưa có tên";
     }
 
     function getSourceUrl(source) {
