@@ -843,9 +843,21 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         state.network.on("click", params => {
-            if (params.nodes.length) {
-                focusNode(params.nodes[0]);
+            if (!params.nodes.length) return;
+            const nodeId = normalizeId(params.nodes[0]);
+            const node = state.nodeMap.get(nodeId);
+            if (!node) return;
+            const type = getNodeType(node);
+            const businessId = node.business_id || node.properties?.id || node.properties?.person_id || node.properties?.event_id;
+            if (type === "Person" && businessId) {
+                window.location.href = `characters.html?id=${encodeURIComponent(businessId)}`;
+                return;
             }
+            if (type === "Event" && businessId) {
+                window.location.href = `timeline.html?eventId=${encodeURIComponent(businessId)}`;
+                return;
+            }
+            focusNode(nodeId);
         });
 
         // Mở rộng/thu gọn được thực hiện bằng nút +/- nổi trên từng nút.
