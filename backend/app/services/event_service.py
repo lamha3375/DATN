@@ -78,23 +78,23 @@ class EventService:
         OPTIONAL MATCH (e)-[:PARTICIPATED_IN|COMMANDS]-(p:Person)
         WITH e, collect(DISTINCT CASE
             WHEN p IS NULL THEN NULL
-            ELSE {
+            ELSE {{
                 id: coalesce(p.id, p.person_id),
                 name: p.name
-            }
+            }}
         END) AS people
 
         OPTIONAL MATCH (e)-[:SOURCED_FROM]-(s:Source)
         WITH e, people, collect(DISTINCT CASE
             WHEN s IS NULL THEN NULL
-            ELSE {
+            ELSE {{
                 source_id: coalesce(s.source_id, s.id),
                 title: coalesce(s.title, s.name, s.source_name),
                 author: s.author,
                 publication_year: coalesce(s.publication_year, s.year),
                 link: coalesce(s.link, s.url, s.reference_url),
                 pages: coalesce(s.pages, s.page_number, s.note_page)
-            }
+            }}
         END) AS sources
 
         RETURN
@@ -184,20 +184,20 @@ class EventService:
         query = f"""
         MATCH (e:Event {{event_id: $event_id}})
 
-        CALL {
+        CALL {{
             WITH e
             OPTIONAL MATCH (e)-[r:PARTICIPATED_IN|COMMANDS]-(p:Person)
             RETURN collect(DISTINCT CASE
                 WHEN p IS NULL THEN NULL
-                ELSE { id: coalesce(p.id, p.person_id), name: coalesce(p.name, p.full_name), relationship: type(r) }
+                ELSE {{ id: coalesce(p.id, p.person_id), name: coalesce(p.name, p.full_name), relationship: type(r) }}
             END) AS related_people
-        }
+        }}
 
-        CALL {
+        CALL {{
             WITH e
             OPTIONAL MATCH (e)-[:SOURCED_FROM]-(s:Source)
             RETURN collect(DISTINCT CASE WHEN s IS NULL THEN NULL ELSE properties(s) END) AS related_sources
-        }
+        }}
 
         RETURN
             {self.EVENT_FIELDS},
