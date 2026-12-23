@@ -667,3 +667,5 @@ body.letter-modal-open { overflow:hidden; }
   color: #766c5f;
   font-size: 10px;
 }
+
+.relationship-launch{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:24px;padding:24px 26px;border:1px solid #e5dac8;border-radius:12px;background:#fbf7ef}.relationship-launch>div{min-width:0}.relationship-launch strong{color:#3d3024;font-size:15px}.relationship-launch p{margin:7px 0 0;color:#776b5b;font-size:12px;line-height:1.7}.relationship-launch-link{display:inline-flex;align-items:center;gap:12px;flex:0 0 auto;padding:12px 17px;border-radius:7px;background:#4c3828;color:#fff;text-decoration:none;font-size:12px;font-weight:700}.relationship-launch-link:hover{background:#967244;color:#fff}@media(max-width:640px){.relationship-launch{align-items:flex-start;flex-direction:column}.relationship-launch-link{width:100%;justify-content:center}}
