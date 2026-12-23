@@ -1254,3 +1254,24 @@
     .timeline-modal-content .modal-body { padding: 22px 19px; }
     .event-detail-title { font-size: 24px; }
 }
+
+
+/* Source references in event detail modal */
+.event-detail-sources ol {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+.event-detail-sources li + li {
+    margin-top: 0.55rem;
+}
+.event-detail-sources a {
+    color: #70543b;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.event-detail-sources small {
+    display: block;
+    margin-top: 0.15rem;
+    color: #817366;
+    font-size: 0.82rem;
+}
